@@ -553,7 +553,7 @@ Finja</textarea>
         </section>
         <details class="fold" id="foldList">
           <summary>Klassenliste <span class="cnt" id="listCnt"></span></summary>
-          <p class="hint">Namen antippen zum Ändern. Geschlecht antippen zum Wechseln: m → w → d („d“ zählt bei „m/w im Wechsel“ nicht).</p>
+          <p class="hint">Namen antippen zum Ändern. Geschlecht antippen zum Wechseln: m → w → d. „d“ gilt bei „m/w im Wechsel“ als neutral und darf neben allen sitzen.</p>
           <div class="studlist" id="studlist2"></div>
           <div class="listact"><button class="link" data-panel="klasse">Namen bearbeiten …</button><button class="link danger" id="btnClearList">Liste löschen</button></div>
           <div class="confirmbox" id="clearAsk" hidden><strong id="clearAskTxt"></strong><span class="hint">Tische und Look bleiben, alle Namen, Plätze und Regeln dieser Klasse sind danach weg.</span><div class="row"><button class="danger-btn" id="clearYes">Ja, alle löschen</button><button id="clearNo">Abbrechen</button></div></div>
@@ -1065,7 +1065,7 @@ function altBreaks(c,seats,geo,gmap){
 }
 // kleinstmögliche Zahl gleicher Nachbarn, wenn eine Gruppe größer ist
 function altMin(c,geo){
-  const m=c.students.filter(s=>s.g==='m').length,w=c.students.filter(s=>s.g==='w').length;return Math.max(0,Math.abs(m-w)-1);
+  const m=c.students.filter(s=>s.g==='m').length,w=c.students.filter(s=>s.g==='w').length,x=c.students.length-m-w;return Math.max(0,Math.abs(m-w)-1-x);
 }
 function renderRules(c){
   const opts=[...c.students].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -1103,7 +1103,10 @@ function randomize(c){
       geo.rows.forEach(k=>{const y=Math.round(geo.pos[k].y/100);if(y!==lastY){lastY=y;last=null;}
         if(!freeSet.has(k)){last=gmap[seats[k]]||null;return;}
         let want=last==='m'?'w':last==='w'?'m':(flip?'m':'w');const src=want==='m'?pm:pw,oth=want==='m'?pw:pm;
-        const id=src.length?src.pop():(px.length?px.pop():oth.pop());if(id){seats[k]=id;last=gmap[id]||null;}else left.push(k);});
+        // Neutrale (d / ohne Angabe) frei im Raum verteilen, aber genug als Puffer für die größere Gruppe aufheben
+        const need=Math.max(0,Math.abs(pm.length-pw.length)-1),spare=px.length-need,rest=pm.length+pw.length+px.length;
+        const useX=px.length&&(!src.length||(spare>0&&Math.random()<spare/rest));
+        const id=useX?px.pop():(src.length?src.pop():oth.pop());if(id){seats[k]=id;last=gmap[id]||null;}else left.push(k);});
       [...pm,...pw,...px].forEach(id=>{const k=free.find(k=>!seats[k]);if(k)seats[k]=id;});
     }else{
       const f=shuffle([...free]),pl=shuffle([...pool]),ff=f.filter(k=>geo.front.has(k)),rest=f.filter(k=>!geo.front.has(k));
