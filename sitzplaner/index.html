@@ -3135,7 +3135,7 @@ function pick3D(key){if(!SP3D)return;const c=cur();
   if(sel3===key){sel3=null;SP3D.select(null);msg3('');return;}
   const a=(student(c,c.seats[sel3])||{}).name,bId=c.seats[key],b=bId&&(student(c,bId)||{}).name;
   placeOn(c,c.seats[sel3],key);sel3=null;SP3D.select(null);commit();SP3D.update(plan3D(c));msg3(b?`${a} und ${b} haben getauscht.`:`${a} sitzt jetzt auf dem freien Platz.`);}
-function stop3DGame(){if(G3){G3.off&&G3.off();G3=null;}if(SP3D)SP3D.game(null);document.querySelector('.v3dbar .seg').hidden=false;$('v3dHint').textContent='Name antippen, dann Zielplatz antippen = tauschen · Ziehen dreht · zwei Finger zoomen';}
+function stop3DGame(){if(SP3D)SP3D.game(null);document.querySelector('.v3dbar .seg').hidden=false;$('v3dHint').textContent='Name antippen, dann Zielplatz antippen = tauschen · Ziehen dreht · zwei Finger zoomen';}
 $('btn3D').onclick=open3D;$('v3dClose').onclick=close3D;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('v3d').hidden){e.stopPropagation();close3D();}},true);
 document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-cam3]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(SP3D)SP3D.cam(b.dataset.cam3);});
