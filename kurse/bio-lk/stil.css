@@ -47,7 +47,9 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:15px;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.def{margin-top:10px;padding:12px 14px;border-radius:10px;background:#f4f6f9;border:1px solid var(--line);font-size:16px}
+.chip.begriff{background:#ecfccb;border-color:#bef264;color:#365314}
+.chip.begriff[aria-pressed="true"]{background:#84cc16;border-color:#65a30d;color:#1a2e05}
+.def{margin-top:10px;padding:12px 14px;border-radius:10px;background:#f7fee7;border:1px solid #d9f99d;font-size:16px}
 .def b{display:block;margin-bottom:2px}
 .erkl p,.erkl li{margin:0 0 8px}
 .erkl ol,.erkl ul{padding-left:22px;margin:0 0 8px}
@@ -122,3 +124,4 @@ table.vgl td:first-child{font-weight:700;background:#fafbfc}
 .antw button.falsch{border-color:var(--rot);background:#fde9e9}
 .fortschritt{color:var(--muted);font-size:14px;font-weight:700;margin-bottom:8px}
 .rueck{margin-top:12px}
+.karte a{color:var(--t1);font-weight:700}

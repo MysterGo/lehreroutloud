@@ -283,7 +283,7 @@ window.KLAUSUR = {
       titel: "Proteinbiosynthese bei Eukaryoten",
       karten: [
       {
-        id: "capping", titel: "Prozessierung: Capping und Poly-A-Schwanz",
+        id: "capping", titel: "Capping und Polyadenylierung",
         merksatz: "Bei Eukaryoten entsteht zuerst eine prä-mRNA. Sie bekommt am 5'-Ende eine Kappe und am 3'-Ende einen Poly-A-Schwanz. Beide schützen vor Abbau und sind Voraussetzung für den Export und die Translation.",
         begriffe: [
           ["prä-mRNA", "Unreifes Primärtranskript im Zellkern, das noch Introns enthält und noch nicht modifiziert ist."],
@@ -293,7 +293,7 @@ window.KLAUSUR = {
           ["Exonukleasen", "Enzyme, die RNA vom Ende her abbauen. Kappe und Poly-A-Schwanz schützen davor."],
           ["Kernexport", "Nur fertig prozessierte mRNA darf durch die Kernporen ins Cytoplasma. Unvollständige mRNA bleibt im Kern und wird abgebaut."]
         ],
-        erklaerung: "<p>Kappe und Poly-A-Schwanz haben drei Aufgaben:</p><ul><li><b>Schutz:</b> Sie verhindern den Abbau durch Exonukleasen. Die mRNA lebt deshalb Stunden bis Tage statt Minuten.</li><li><b>Signal:</b> Nur so markierte mRNA wird aus dem Kern exportiert.</li><li><b>Start:</b> Über die Kappe findet die kleine Ribosomen-Untereinheit die mRNA und sucht dann das erste AUG.</li></ul>",
+        erklaerung: "<p>Kappe und Poly-A-Schwanz haben drei Aufgaben:</p><ul><li><b>Schutz:</b> Sie verhindern den Abbau durch Exonukleasen. Die mRNA lebt deshalb Stunden bis Tage statt Minuten.</li><li><b>Signal:</b> Nur so markierte mRNA wird aus dem Kern exportiert.</li><li><b>Start:</b> Über die Kappe findet die kleine Ribosomen-Untereinheit die mRNA und sucht dann das erste AUG.</li></ul><p>Danach ist die mRNA aber noch nicht fertig: Sie bleibt im Kern, denn als Nächstes werden die Introns herausgespleißt. Weiter geht es beim Punkt <a href='#karte-spleissen'>Spleißen</a>.</p>",
         anim: "capping",
         denk: {
           op: "Hypothese aufstellen",
@@ -303,39 +303,41 @@ window.KLAUSUR = {
         buch: "S. 360/361"
       },
       {
-        id: "spleissen", titel: "Spleißen und alternatives Spleißen",
-        merksatz: "Beim Spleißen schneidet das Spleißosom die Introns aus der prä-mRNA heraus und verknüpft die Exons. Beim alternativen Spleißen entstehen aus einem Gen verschiedene reife mRNAs und damit verschiedene Proteine.",
+        id: "spleissen", titel: "Spleißen (Introns und Exons)",
+        merksatz: "Ein eukaryotisches Gen besteht aus Exons (codierend) und Introns (nicht codierend). Beim Spleißen schneidet das Spleißosom die Introns aus der prä-mRNA heraus und verknüpft die Exons zur reifen mRNA.",
         begriffe: [
+          ["Exon", "Abschnitt eines Gens, der in der reifen mRNA erhalten bleibt (exprimierte Sequenz)."],
+          ["Intron", "Nicht codierender Abschnitt zwischen Exons (intervenierende Sequenz, 50–3000 Nukleotide), wird beim Spleißen entfernt."],
+          ["Mosaikgen", "Eukaryotisches Gen, in dem Exons und Introns abwechseln. Prokaryotische Gene sind dagegen durchgehend codierend."],
           ["Spleißen", "Entfernen der Introns und Verknüpfen der Exons zur reifen mRNA, im Zellkern (engl. splice = verbinden)."],
-          ["Spleißosom", "RNA-Protein-Komplex, der die Spleißstellen erkennt und die Introns herausschneidet."],
-          ["reife mRNA", "Fertig prozessierte mRNA: Kappe, nur Exons, Poly-A-Schwanz."],
-          ["alternatives Spleißen", "Unterschiedliche Kombination der Exons einer prä-mRNA; auch einzelne Exons können herausgeschnitten werden. Betrifft beim Menschen ca. 95 % der Gene."]
+          ["Spleißosom", "RNA-Protein-Komplex, der die Spleißstellen an den Intron-Grenzen erkennt und die Introns herausschneidet."],
+          ["reife mRNA", "Fertig prozessierte mRNA: Kappe, nur Exons, Poly-A-Schwanz. Erst sie wird durch die Kernporen ins Cytoplasma exportiert."]
         ],
-        erklaerung: "<p>Nach der Transkription enthält die prä-mRNA noch alle Introns. Das <b>Spleißosom</b> schneidet sie heraus und klebt die Exons in der richtigen Reihenfolge zusammen.</p><p>Beim <b>alternativen Spleißen</b> werden je nach Zelltyp oder Situation unterschiedliche Exons verwendet. So entstehen aus einem Gen mehrere Proteinvarianten. Mit nur ca. 20 000 Genen kann der Mensch so geschätzt mehrere 100 000 verschiedene Proteine herstellen. Das spart Platz im Genom und macht die Zelle flexibel.</p>",
+        erklaerung: "<p>Nach Capping und Polyadenylierung enthält die prä-mRNA noch alle <b>Introns</b>. Das <b>Spleißosom</b> erkennt die Grenzen zwischen Exon und Intron, schneidet die Introns heraus und verknüpft die <b>Exons</b> in der richtigen Reihenfolge. Erst diese reife mRNA verlässt den Zellkern.</p><p>Ein eukaryotisches Gen ist deshalb oft viel länger als seine reife mRNA: Im Durchschnitt hat ein Gen etwa 27 000 Basenpaare, die reife mRNA nur ca. 1200 Nukleotide.</p><p>Introns sind nicht nutzlos. Sie ermöglichen <b>alternatives Spleißen</b> (nächster Punkt), sind an der <b>Genregulation</b> beteiligt und senken das Risiko, dass beim Crossing-over Gene zerstört werden. Mutationen an den Spleißstellen können über fehlerhaftes Spleißen Krankheiten auslösen.</p><table class='vgl'><tr><th></th><th>Prokaryoten</th><th>Eukaryoten</th></tr><tr><td>DNA</td><td>frei im Cytoplasma (Nucleoid)</td><td>im Zellkern, mit Histonen</td></tr><tr><td>Transkription / Translation</td><td>gleichzeitig, gleicher Raum</td><td>getrennt: Kern / Cytoplasma</td></tr><tr><td>Gene</td><td>ohne Introns, oft mehrere pro Promotor</td><td>Exons + Introns, ein Gen pro Promotor</td></tr><tr><td>Prozessierung</td><td>keine</td><td>Kappe, Poly-A, Spleißen</td></tr><tr><td>mRNA-Lebensdauer</td><td>Minuten</td><td>Stunden bis Tage</td></tr><tr><td>Ribosomen</td><td>70S</td><td>80S</td></tr><tr><td>Erste Aminosäure</td><td>fMet</td><td>Met</td></tr><tr><td>Ein Gen – mehrere Proteine</td><td>nein</td><td>ja (alternatives Spleißen)</td></tr></table>",
         anim: "spleissen",
+        denk: {
+          op: "Erklären",
+          frage: "Ein menschliches Gen wird in ein Bakterium eingebaut. Die Bakterien bilden zwar Protein, aber es funktioniert nicht. Erkläre den Befund.",
+          loesung: "<p>Das menschliche Gen enthält <b>Introns</b>. Bakterien haben kein Spleißosom und können die Introns nicht entfernen. Die Introns werden mit übersetzt, die Aminosäuresequenz ist falsch (oft mit vorzeitigem Stoppcodon). Deshalb verwendet die Gentechnik für Bakterien eine intronfreie Version des Gens (cDNA).</p>"
+        },
+        buch: "S. 360–363"
+      },
+      {
+        id: "alternativ", titel: "Alternatives Spleißen",
+        merksatz: "Beim alternativen Spleißen werden die Exons einer prä-mRNA unterschiedlich kombiniert. So entstehen aus einem Gen verschiedene reife mRNAs und damit verschiedene Proteine.",
+        begriffe: [
+          ["alternatives Spleißen", "Unterschiedliche Kombination der Exons einer prä-mRNA; einzelne Exons können mit herausgeschnitten werden. Betrifft beim Menschen ca. 95 % der Gene."],
+          ["Proteinvarianten (Isoformen)", "Verschiedene Proteine, die durch alternatives Spleißen aus demselben Gen entstehen."],
+          ["Ein-Gen-ein-Polypeptid", "Alte Hypothese: Jedes Gen codiert genau ein Polypeptid. Durch alternatives Spleißen gilt sie bei Eukaryoten so nicht mehr."]
+        ],
+        erklaerung: "<p>Je nach Zelltyp oder Situation entscheidet die Zelle, welche Exons in die reife mRNA kommen. Ein Exon kann also wie ein Intron mit herausgeschnitten werden. Die Reihenfolge der Exons bleibt dabei immer gleich.</p><p>So entstehen aus einem Gen mehrere Proteinvarianten. Mit nur ca. 20 000 Genen kann der Mensch so geschätzt mehrere 100 000 verschiedene Proteine herstellen. Das spart Platz im Genom und macht die Zelle flexibel.</p>",
+        anim: "altspleissen",
         denk: {
           op: "Erklären",
           frage: "Ein Gen besteht aus den Exons 1, 2, 3 und 4. Wie viele verschiedene reife mRNAs sind möglich, wenn Exon 1 und Exon 4 immer enthalten sein müssen? Erkläre, was das für die Zahl der Proteine bedeutet.",
           loesung: "<p>Exon 2 und Exon 3 können jeweils drin sein oder fehlen: 1-2-3-4, 1-2-4, 1-3-4, 1-4. Das sind <b>4 verschiedene reife mRNAs</b>.</p><p>Aus einem einzigen Gen können also bis zu vier verschiedene Polypeptide entstehen. So erklärt sich, warum der Mensch viel mehr Proteine als Gene hat.</p>"
         },
         buch: "S. 360/361"
-      },
-      {
-        id: "introns", titel: "Introns vs. Exons",
-        merksatz: "Exons sind die codierenden Abschnitte eines eukaryotischen Gens und bleiben in der reifen mRNA. Introns sind nicht codierende Abschnitte dazwischen und werden herausgespleißt.",
-        begriffe: [
-          ["Exon", "Abschnitt eines Gens, der in der reifen mRNA erhalten bleibt (exprimierte Sequenz)."],
-          ["Intron", "Nicht codierender Abschnitt zwischen Exons (intervenierende Sequenz, 50–3000 Nukleotide), wird beim Spleißen entfernt."],
-          ["Mosaikgen", "Eukaryotisches Gen, in dem Exons und Introns abwechseln. Prokaryotische Gene sind dagegen durchgehend codierend."]
-        ],
-        erklaerung: "<p>Ein eukaryotisches Gen ist oft viel länger als seine reife mRNA: Im Durchschnitt hat der codogene Strang etwa 27 000 Basenpaare, die reife mRNA nur ca. 1200 Nukleotide.</p><p>Introns sind nicht nutzlos. Sie ermöglichen <b>alternatives Spleißen</b>, sind an der <b>Genregulation</b> beteiligt und senken das Risiko, dass beim Crossing-over Gene zerstört werden. Mutationen in Introns können über fehlerhaftes Spleißen sogar Krankheiten auslösen.</p><table class='vgl'><tr><th></th><th>Prokaryoten</th><th>Eukaryoten</th></tr><tr><td>DNA</td><td>frei im Cytoplasma (Nucleoid)</td><td>im Zellkern, mit Histonen</td></tr><tr><td>Transkription / Translation</td><td>gleichzeitig, gleicher Raum</td><td>getrennt: Kern / Cytoplasma</td></tr><tr><td>Gene</td><td>ohne Introns, oft mehrere pro Promotor</td><td>Exons + Introns, ein Gen pro Promotor</td></tr><tr><td>Prozessierung</td><td>keine</td><td>Kappe, Spleißen, Poly-A</td></tr><tr><td>mRNA-Lebensdauer</td><td>Minuten</td><td>Stunden bis Tage</td></tr><tr><td>Ribosomen</td><td>70S</td><td>80S</td></tr><tr><td>Erste Aminosäure</td><td>fMet</td><td>Met</td></tr><tr><td>Ein Gen – mehrere Proteine</td><td>nein</td><td>ja (alternatives Spleißen)</td></tr></table>",
-        anim: null,
-        denk: {
-          op: "Vergleichen",
-          frage: "Ein menschliches Gen wird in ein Bakterium eingebaut. Die Bakterien bilden zwar Protein, aber es funktioniert nicht. Erkläre den Befund.",
-          loesung: "<p>Das menschliche Gen enthält <b>Introns</b>. Bakterien haben kein Spleißosom und können die Introns nicht entfernen. Die Introns werden mit übersetzt, die Aminosäuresequenz ist falsch (oft mit vorzeitigem Stoppcodon). Deshalb verwendet die Gentechnik für Bakterien eine intronfreie Version des Gens (cDNA).</p>"
-        },
-        buch: "S. 360–363"
       }]
     }]
   }],

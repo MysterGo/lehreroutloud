@@ -48,45 +48,69 @@
 
   // 1 Doppelhelix: Leiter ↔ Helix
   A.helix = function (box) {
-    const seq = "ATGCGTACCGATGC".split("");
+    const seq = "ATGCGTACCGATGCAATCGG".split("");
     const bild = h("div"), text = h("div", { class: "text" });
     const st = h("div", { class: "steuer" });
     const lab = h("span", { style: "font-weight:700;font-size:14px" }, "Strickleiter");
-    const r = h("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Verdrillung" });
-    const lab2 = h("span", { style: "font-weight:700;font-size:14px" }, "Doppelhelix");
-    st.append(lab, r, lab2);
+    const r = h("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Verdrillung und Drehung" });
+    const lab2 = h("span", { style: "font-weight:700;font-size:14px" }, "Helix drehen");
+    const play = h("button", { class: "knopf" }, "▶ Drehen");
+    st.append(lab, r, lab2, play);
     box.append(bild, st, text);
-    const W = 640, H = 220, mid = 110, amp = 70, x0 = 50, dx = 42;
+    const W = 640, H = 230, mid = 115, amp = 62, x0 = 54, dx = 28, GRENZE = 50;
+    let timer = null, rot = 0;
+    const yAt = (ph, s) => mid - (s ? -1 : 1) * amp * Math.cos(ph);
     function zeichne() {
-      const t = r.value / 100;
-      let hinten = "", vorne = "", stränge = ["", ""];
-      const pts = seq.map((b, i) => {
-        const ph = i * 0.62 * t * Math.PI / 1.2;
-        const c = Math.cos(ph);
-        return { x: x0 + i * dx, y1: mid - amp * c, y2: mid + amp * c, z: Math.sin(ph), b };
-      });
-      pts.forEach((p, i) => {
-        const p2 = PAAR[p.b];
-        const ym = (p.y1 + p.y2) / 2;
-        const hb = (p.b === "G" || p.b === "C") ? 3 : 2;
-        let lines = `<line x1="${p.x}" y1="${p.y1}" x2="${p.x}" y2="${ym}" stroke="${FARBE[p.b]}" stroke-width="9" stroke-linecap="round"/><line x1="${p.x}" y1="${ym}" x2="${p.x}" y2="${p.y2}" stroke="${FARBE[p2]}" stroke-width="9" stroke-linecap="round"/>`;
-        if (t < 0.15) {
-          for (let k = 0; k < hb; k++) lines += `<line x1="${p.x - 7}" y1="${ym - 4 + k * 4 - (hb - 2) * 2}" x2="${p.x + 7}" y2="${ym - 4 + k * 4 - (hb - 2) * 2}" stroke="#fff" stroke-width="1.5"/>`;
-          lines += txt(p.x, p.y1 + 22 * Math.sign(mid - p.y1 || 1) * -1 + 4, p.b, { s: 12, f: "#fff" }).replace(/y="[^"]+"/, `y="${p.y1 + 18}"`);
-          lines += txt(p.x, p.y2 - 10, p2, { s: 12, f: "#fff" });
+      const v = +r.value;
+      const t = Math.min(1, v / GRENZE);                     // Verdrillung bis 10 BP pro Windung
+      const off = (v > GRENZE ? (v - GRENZE) / (100 - GRENZE) * 2 * Math.PI : 0) + rot; // danach dreht sich die ganze Helix
+      const step = t * 2 * Math.PI / 10;                     // max. 36° pro Basenpaar
+      const phase = x => (x - x0) / dx * step + off;
+      // Rückgrat fein abtasten, nach vorne/hinten getrennt
+      let hintenR = "", vorneR = "";
+      const xs = []; for (let x = x0 - 14; x <= x0 + (seq.length - 1) * dx + 14; x += 2) xs.push(x);
+      [0, 1].forEach(s => {
+        const farbe = s ? "#94a3b8" : "#5e6b7b";
+        for (let i = 1; i < xs.length; i++) {
+          const p0 = phase(xs[i - 1]), p1 = phase(xs[i]);
+          const z = (s ? -1 : 1) * Math.sin((p0 + p1) / 2);
+          const seg = `<line x1="${xs[i - 1]}" y1="${yAt(p0, s).toFixed(1)}" x2="${xs[i]}" y2="${yAt(p1, s).toFixed(1)}" stroke="${farbe}" stroke-width="7" stroke-linecap="round" opacity="${z < -0.05 ? 0.45 : 1}"/>`;
+          z < -0.05 ? (hintenR += seg) : (vorneR += seg);
         }
-        (p.z < -0.2 ? (hinten += lines) : (vorne += lines));
       });
-      const pfad = k => pts.map((p, i) => `${i ? "L" : "M"}${p.x},${k ? p.y2 : p.y1}`).join(" ");
-      const rueck = `<path d="${pfad(0)}" fill="none" stroke="#5e6b7b" stroke-width="7" stroke-linejoin="round"/><path d="${pfad(1)}" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linejoin="round"/>`;
-      const ends = txt(x0 - 26, pts[0].y1 + 5, "5'", { f: "#5e6b7b" }) + txt(x0 + (seq.length - 1) * dx + 26, pts[seq.length - 1].y1 + 5, "3'", { f: "#5e6b7b" }) +
-        txt(x0 - 26, pts[0].y2 + 5, "3'", { f: "#94a3b8" }) + txt(x0 + (seq.length - 1) * dx + 26, pts[seq.length - 1].y2 + 5, "5'", { f: "#94a3b8" });
-      bild.innerHTML = svg(W, H, hinten + rueck + vorne + ends);
-      text.innerHTML = t < 0.15
-        ? "<b>Strickleiter:</b> Die Holme sind das Zucker-Phosphat-Rückgrat, die Sprossen die Basenpaare. Weiße Striche = Wasserstoffbrücken (A–T: 2, G–C: 3). Die Stränge laufen antiparallel."
-        : "<b>Doppelhelix:</b> Der Doppelstrang windet sich wie eine Wendeltreppe, etwa 10 Basenpaare pro Windung. Die Basen liegen innen, geschützt vom Rückgrat.";
+      let sprossen = "";
+      seq.forEach((b, i) => {
+        const x = x0 + i * dx, ph = phase(x), y1 = yAt(ph, 0), y2 = yAt(ph, 1), ym = (y1 + y2) / 2, p2 = PAAR[b];
+        sprossen += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${ym}" stroke="${FARBE[b]}" stroke-width="8"/><line x1="${x}" y1="${ym}" x2="${x}" y2="${y2}" stroke="${FARBE[p2]}" stroke-width="8"/>`;
+        if (t < 0.12) {
+          const hb = (b === "G" || b === "C") ? 3 : 2;
+          for (let k = 0; k < hb; k++) { const yy = ym - (hb - 1) * 3 + k * 6; sprossen += `<line x1="${x - 6}" y1="${yy}" x2="${x + 6}" y2="${yy}" stroke="#fff" stroke-width="1.5"/>`; }
+          sprossen += txt(x, y1 + 20, b, { s: 11, f: "#fff" }) + txt(x, y2 - 12, p2, { s: 11, f: "#fff" });
+        }
+      });
+      const xe = x0 + (seq.length - 1) * dx;
+      let s = hintenR + sprossen + vorneR;
+      s += txt(x0 - 26, yAt(phase(x0), 0) + 5, "5'", { f: "#5e6b7b" }) + txt(xe + 26, yAt(phase(xe), 0) + 5, "3'", { f: "#5e6b7b" }) +
+        txt(x0 - 26, yAt(phase(x0), 1) + 5, "3'", { f: "#94a3b8" }) + txt(xe + 26, yAt(phase(xe), 1) + 5, "5'", { f: "#94a3b8" });
+      if (t >= 1) {
+        const xa = x0, xb = x0 + 10 * dx;
+        s += `<line x1="${xa}" y1="215" x2="${xb}" y2="215" stroke="#2a5cad" stroke-width="2"/><line x1="${xa}" y1="209" x2="${xa}" y2="221" stroke="#2a5cad" stroke-width="2"/><line x1="${xb}" y1="209" x2="${xb}" y2="221" stroke="#2a5cad" stroke-width="2"/>` + txt((xa + xb) / 2, 210, "1 Windung = 10 Basenpaare (3,4 nm)", { s: 12, f: "#2a5cad" });
+      }
+      bild.innerHTML = svg(W, H, s);
+      text.innerHTML = t < 0.12
+        ? "<b>Strickleiter:</b> Die Holme sind das Zucker-Phosphat-Rückgrat, die Sprossen die Basenpaare. Weiße Striche = Wasserstoffbrücken (A–T: 2, G–C: 3). Die Stränge laufen antiparallel. Schiebe den Regler nach rechts."
+        : t < 1
+          ? "<b>Verdrillen:</b> Die Leiter windet sich zur Wendeltreppe, bis eine volle Windung genau 10 Basenpaare lang ist."
+          : "<b>Doppelhelix:</b> Rechtsgängige Wendeltreppe mit 10 Basenpaaren pro Windung (3,4 nm). Weiter rechts dreht sich die ganze Helix um ihre Längsachse. Die Basen liegen innen, geschützt vom Rückgrat.";
     }
-    r.addEventListener("input", zeichne);
+    const stop = () => { clearInterval(timer); timer = null; play.textContent = "▶ Drehen"; };
+    play.onclick = () => {
+      if (timer) return stop();
+      if (+r.value < GRENZE) r.value = GRENZE;
+      play.textContent = "❚❚ Stopp";
+      timer = setInterval(() => { if (!box.isConnected) return stop(); rot += 0.08; zeichne(); }, 50);
+    };
+    r.addEventListener("input", () => { if (+r.value < GRENZE) { rot = 0; stop(); } zeichne(); });
     zeichne();
     const leg = h("div", { class: "buch" }, Object.entries({ A: "Adenin", T: "Thymin", G: "Guanin", C: "Cytosin" }).map(([b, n]) => `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${FARBE[b]};margin:0 4px 0 10px"></span>${n}`).join(""));
     box.appendChild(leg);
@@ -96,7 +120,7 @@
   A.verpackung = function (box) {
     const stufen = [
       ["Doppelhelix", "2 nm", "Die nackte DNA-Doppelhelix."],
-      ["Perlenschnur (Nukleosomen)", "11 nm", "Die DNA wickelt sich knapp zweimal um je ein Histon-Oktamer. Dazwischen liegt Linker-DNA."],
+      ["Perlenschnur (Nukleosomen)", "11 nm", "Die DNA wickelt sich knapp zweimal um je ein Histon-Oktamer aus 8 Histon-Proteinen (je zweimal H2A, H2B, H3 und H4). Dazwischen liegt Linker-DNA."],
       ["30-nm-Faser", "30 nm", "Die Perlenschnur wird zu einer dickeren Chromatinfaser aufgewickelt."],
       ["Schleifendomänen", "300 nm", "Die Faser bildet Schleifen, die an einem Proteingerüst hängen."],
       ["Gefaltete Schleifen", "700 nm", "Die Schleifen werden weiter gefaltet und verdichtet."],
@@ -111,7 +135,31 @@
     const W = 640, H = 220;
     const bilder = [
       () => { let a = "", b = ""; for (let x = 20; x <= 620; x += 4) { a += `${x === 20 ? "M" : "L"}${x},${110 + 18 * Math.sin(x / 14)}`; b += `${x === 20 ? "M" : "L"}${x},${110 - 18 * Math.sin(x / 14)}`; } let s = ""; for (let x = 24; x < 620; x += 11) s += `<line x1="${x}" y1="${110 + 18 * Math.sin(x / 14)}" x2="${x}" y2="${110 - 18 * Math.sin(x / 14)}" stroke="#cbd5e1" stroke-width="3"/>`; return s + `<path d="${a}" stroke="#2a5cad" stroke-width="4" fill="none"/><path d="${b}" stroke="#7aa0dd" stroke-width="4" fill="none"/>`; },
-      () => { let s = `<path d="M10,110 ${Array.from({ length: 8 }, (_, i) => `Q${60 + i * 76},${i % 2 ? 80 : 140} ${86 + i * 76},110`).join(" ")}" stroke="#2a5cad" stroke-width="4" fill="none"/>`; for (let i = 0; i < 7; i++) { const x = 86 + i * 76; s += `<circle cx="${x}" cy="110" r="22" fill="#a78bfa"/><ellipse cx="${x}" cy="110" rx="26" ry="10" fill="none" stroke="#2a5cad" stroke-width="4"/><ellipse cx="${x}" cy="104" rx="26" ry="10" fill="none" stroke="#2a5cad" stroke-width="4" opacity=".6"/>`; } return s + txt(320, 190, "Histon-Oktamer mit DNA = Nukleosom", { s: 13, f: "#5e6b7b", w: 600 }); },
+      () => {
+        // 3 Nukleosomen, jedes aus 8 Histon-Untereinheiten (je 2× H2A, H2B, H3, H4)
+        const HF = { H2A: "#ddd6fe", H2B: "#a78bfa", H3: "#7c3aed", H4: "#4c1d95" };
+        const xs = [140, 320, 500], y = 100, RX = 54, RY = 26;
+        const arc = (x, yy, oben, col, w) => `<path d="M${x - RX},${yy} A${RX},${RY} 0 0,${oben ? 1 : 0} ${x + RX},${yy}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+        let s = "";
+        // Linker-DNA
+        s += `<path d="M10,${y + 14} C40,${y + 14} 60,${y - 6} ${xs[0] - RX},${y - 6}" fill="none" stroke="#2a5cad" stroke-width="4.5"/>`;
+        for (let i = 0; i < 2; i++) s += `<path d="M${xs[i] + RX},${y + 6} C${xs[i] + RX + 40},${y + 6} ${xs[i + 1] - RX - 40},${y - 6} ${xs[i + 1] - RX},${y - 6}" fill="none" stroke="#2a5cad" stroke-width="4.5"/>`;
+        s += `<path d="M${xs[2] + RX},${y + 6} C${xs[2] + RX + 30},${y + 6} 600,${y + 14} 630,${y + 14}" fill="none" stroke="#2a5cad" stroke-width="4.5"/>`;
+        xs.forEach(x => {
+          // hintere Hälften der beiden DNA-Windungen
+          s += arc(x, y - 6, true, "#7aa0dd", 4) + arc(x, y + 6, true, "#7aa0dd", 4);
+          // hintere Lage: 4 Histone
+          [["H2A", -13, -13], ["H2B", 13, -13], ["H4", -13, 13], ["H3", 13, 13]].forEach(([n, dx, dy]) => s += `<circle cx="${x + dx + 12}" cy="${y + dy - 12}" r="13" fill="${HF[n]}" stroke="#2e1065" stroke-width="1.2" opacity=".8"/>`);
+          // vordere Lage: 4 Histone
+          [["H3", -13, -13], ["H4", 13, -13], ["H2B", -13, 13], ["H2A", 13, 13]].forEach(([n, dx, dy]) => s += `<circle cx="${x + dx - 5}" cy="${y + dy + 5}" r="13" fill="${HF[n]}" stroke="#2e1065" stroke-width="1.2"/>`);
+          // vordere Hälften der DNA-Windungen
+          s += arc(x, y - 6, false, "#2a5cad", 4.5) + arc(x, y + 6, false, "#2a5cad", 4.5);
+        });
+        s += `<line x1="320" y1="58" x2="320" y2="40" stroke="#94a3b8" stroke-dasharray="3 3"/>` + txt(320, 32, "Nukleosom: Histon-Oktamer (8 Histone) + knapp 2 DNA-Windungen", { s: 12, f: "#5e6b7b", w: 700 });
+        s += `<line x1="410" y1="104" x2="410" y2="160" stroke="#94a3b8" stroke-dasharray="3 3"/>` + txt(410, 174, "Linker-DNA", { s: 12, f: "#5e6b7b", w: 600 });
+        let lx = 150; Object.entries(HF).forEach(([n, f]) => { s += `<circle cx="${lx}" cy="205" r="7" fill="${f}" stroke="#2e1065" stroke-width="1"/>` + txt(lx + 12, 209, n + " (2×)", { s: 12, a: "start", f: "#475569", w: 600 }); lx += 92; });
+        return s;
+      },
       () => { let s = ""; for (let i = 0; i < 26; i++) { const x = 40 + i * 22, y = 110 + (i % 2 ? 22 : -22); s += `<circle cx="${x}" cy="${y}" r="20" fill="#a78bfa" stroke="#2a5cad" stroke-width="3"/>`; } return `<rect x="20" y="70" width="600" height="80" rx="40" fill="#ede9fe"/>` + s; },
       () => { let s = `<rect x="40" y="104" width="560" height="12" rx="6" fill="#94a3b8"/>`; for (let i = 0; i < 9; i++) { const x = 70 + i * 62, up = i % 2; s += `<path d="M${x - 18},110 C${x - 30},${up ? 10 : 210} ${x + 30},${up ? 10 : 210} ${x + 18},110" fill="none" stroke="#7c3aed" stroke-width="10" stroke-linecap="round"/>`; } return s; },
       () => { let s = `<rect x="170" y="30" width="300" height="160" rx="70" fill="#ede9fe"/>`; for (let r2 = 0; r2 < 4; r2++) for (let i = 0; i < 9; i++) { const x = 200 + i * 30, y = 55 + r2 * 37; s += `<path d="M${x},${y} c-10,8 -10,22 0,26 c10,-4 10,-18 0,-26" fill="none" stroke="#7c3aed" stroke-width="6"/>`; } return s; },
@@ -368,43 +416,64 @@
 
   // 9 Transkription
   A.transkription = function (box) {
-    const cod = "TACGGTCATCTA"; // codogener Strang 3'->5'
-    const W = 640;
+    const cod = "TACGGTCATCTA"; // codogener Strang, links 3' → rechts 5'
+    const W = 760, H = 320;
+    const XS = 160, XE = 740, x0 = 236, dx = 34;
+    const yT = [118, 76], yB = [148, 190]; // [geschlossen, offen]
     const frame = (k) => {
-      // k: 0 Initiation, 1-3 Elongation, 4 Termination
-      const pos = [0, 4, 8, 12, 12][k]; // Anzahl transkribierter Basen
-      const x0 = 110, dx = 36;
+      // k: 0 Bindung, 1 Öffnen, 2–4 Elongation, 5 Termination
+      const pos = [0, 0, 4, 8, 12, 12][k];
+      const offen = k >= 1 && k <= 4;
+      const px = k === 5 ? XE - 70 : x0 + pos * dx + (k === 0 ? -30 : 0);
+      const c = px - 24, half = 92; // Blase um die Polymerase
+      const o = x => !offen ? 0 : Math.max(0, Math.min(1, (half - Math.abs(x - c)) / 26));
+      const yt = x => yT[0] + (yT[1] - yT[0]) * o(x), yb = x => yB[0] + (yB[1] - yB[0]) * o(x);
       let s = "";
-      // Promotor und Terminator
-      s += `<rect x="20" y="58" width="80" height="80" rx="8" fill="#e4ecf8"/>` + txt(60, 155, "Promotor", { s: 12, f: "#2a5cad" });
-      s += `<rect x="${x0 + 12 * dx}" y="58" width="70" height="80" rx="8" fill="#fde2e2"/>` + txt(x0 + 12 * dx + 35, 155, "Terminator", { s: 12, f: "#dc2626" });
-      // nicht-codogener Strang oben, codogener unten
-      s += `<rect x="20" y="66" width="600" height="8" rx="4" fill="#94a3b8"/>` + txt(14, 74, "5'", { s: 12, a: "end" }) + txt(626, 74, "3'", { s: 12, a: "start" });
-      s += `<rect x="20" y="122" width="600" height="8" rx="4" fill="#475569"/>` + txt(14, 130, "3'", { s: 12, a: "end" }) + txt(626, 130, "5'", { s: 12, a: "start" });
+      // Polymerase (hinter der DNA)
+      s += `<ellipse cx="${k === 5 ? px + 20 : c}" cy="133" rx="${k === 5 ? 44 : 104}" ry="${k === 5 ? 40 : 82}" fill="#fdba74" opacity="${k === 5 ? 0.45 : 0.55}"/>` + txt(Math.min(k === 5 ? px + 20 : c, W - 70), 40, "RNA-Polymerase", { s: 12, f: "#c2410c" });
+      // Promotor und Terminator als Abschnitte
+      s += `<rect x="${XS + 6}" y="${yT[0] - 10}" width="58" height="${yB[0] - yT[0] + 20}" rx="6" fill="#dbeafe"/>` + txt(XS + 35, yB[0] + 30, "Promotor", { s: 11, f: "#2a5cad" });
+      s += `<rect x="${x0 + 12 * dx + 6}" y="${yT[0] - 10}" width="62" height="${yB[0] - yT[0] + 20}" rx="6" fill="#fde2e2"/>` + txt(x0 + 12 * dx + 37, yB[0] + 30, "Terminator", { s: 11, f: "#dc2626" });
+      // Basen
       for (let i = 0; i < 12; i++) {
-        const b = cod[i], x = x0 + i * dx + 18;
-        s += `<rect x="${x - 7}" y="98" width="14" height="24" rx="3" fill="${FARBE[b]}"/>` + txt(x, 147, b, { s: 11, f: "#475569" });
-        s += `<rect x="${x - 7}" y="74" width="14" height="22" rx="3" fill="${FARBE[PAAR[b]]}" opacity="${i < pos ? 0.35 : 1}"/>`;
+        const b = cod[i], x = x0 + i * dx + 17, ot = yt(x), ob = yb(x);
+        s += `<rect x="${x - 6}" y="${ot}" width="12" height="15" rx="3" fill="${FARBE[PAAR[b]]}"/>`;
+        s += `<rect x="${x - 6}" y="${ob - 15}" width="12" height="15" rx="3" fill="${FARBE[b]}"/>`;
       }
-      // Polymerase
-      const px = k === 4 ? x0 + 12 * dx + 40 : x0 + pos * dx;
-      s += `<ellipse cx="${px}" cy="100" rx="${k === 4 ? 40 : 52}" ry="${k === 4 ? 34 : 50}" fill="#fdba74" opacity="${k === 4 ? 0.5 : 0.8}"/>` + txt(px, 40, "RNA-Polymerase", { s: 12, f: "#c2410c" });
-      // mRNA
+      // Stränge
+      const pfad = f => { let d = ""; for (let x = XS; x <= XE; x += 4) d += `${x === XS ? "M" : "L"}${x},${f(x).toFixed(1)}`; return d; };
+      s += `<path d="${pfad(yt)}" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="${pfad(yb)}" fill="none" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round"/>`;
+      s += txt(XS - 6, yT[0] + 4, "5'", { s: 12, a: "end", f: "#64748b" }) + txt(XE + 6, yT[0] + 4, "3'", { s: 12, a: "start", f: "#64748b" });
+      s += txt(XS - 6, yB[0] + 4, "3'", { s: 12, a: "end", f: "#1e3a8a" }) + txt(XE + 6, yB[0] + 4, "5'", { s: 12, a: "start", f: "#1e3a8a" });
+      // Strangbeschriftung links
+      s += txt(8, yT[0] - 6, "nicht-codogener", { s: 11, a: "start", f: "#64748b" }) + txt(8, yT[0] + 8, "Strang", { s: 11, a: "start", f: "#64748b" });
+      s += txt(8, yB[0] - 2, "codogener Strang", { s: 11, a: "start", f: "#1e3a8a", w: 800 }) + txt(8, yB[0] + 12, "(Matrize)", { s: 11, a: "start", f: "#1e3a8a" });
+      // Leserichtung am codogenen Strang
+      if (offen || k === 0) {
+        const ya = yB[1] + 40;
+        s += `<defs><marker id="trpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#1e3a8a"/></marker></defs>`;
+        s += `<line x1="${XS + 70}" y1="${ya}" x2="${XS + 190}" y2="${ya}" stroke="#1e3a8a" stroke-width="2.5" marker-end="url(#trpf)"/>` + txt(XS + 198, ya + 4, "Leserichtung: codogener Strang 3' → 5'", { s: 12, a: "start", f: "#1e3a8a" });
+      }
+      // mRNA: im Hybrid an der Matrize, dahinter abgelöst
       let m = "";
       for (let i = 0; i < pos; i++) {
-        const b = RNA[cod[i]], x = x0 + i * dx + 18, y = k === 4 ? 200 : 178 + (pos - i) * 2;
-        m += `<rect x="${x - 15}" y="${y}" width="30" height="24" rx="5" fill="${FARBE[b]}"/>` + txt(x, y + 17, b, { s: 13, f: "#fff" });
+        const b = RNA[cod[i]], x = x0 + i * dx + 17;
+        if (offen && o(x) > 0.5) m += `<rect x="${x - 6}" y="${yB[1] - 32}" width="12" height="15" rx="3" fill="${FARBE[b]}" stroke="#fff" stroke-width="1"/>` + txt(x, yB[1] - 37, b, { s: 11, f: "#c2410c" });
+        else m += `<rect x="${x - 13}" y="${H - 34}" width="26" height="22" rx="5" fill="${FARBE[b]}"/>` + txt(x, H - 18, b, { s: 12, f: "#fff" });
       }
-      if (pos) m += txt(x0 - 4, (k === 4 ? 216 : 194), "5'", { s: 12, a: "end", f: "#ea7a1e" }) + txt(x0 + pos * dx + 6, (k === 4 ? 216 : 194), "3'", { s: 12, a: "start", f: "#ea7a1e" });
+      const frei = [...Array(pos).keys()].filter(i => !(offen && o(x0 + i * dx + 17) > 0.5));
+      if (frei.length) m += txt(x0 + 17 - 18, H - 18, "5'", { s: 12, a: "end", f: "#ea7a1e" }) + txt(x0 + frei[frei.length - 1] * dx + 36, H - 18, k === 5 ? "3'" : "", { s: 12, a: "start", f: "#ea7a1e" }) + txt(x0 - 60, H - 18, "mRNA", { s: 12, a: "end", f: "#ea7a1e" });
       s += m;
-      return svg(W, 240, s);
+      return svg(W, H, s);
     };
     stepper(box, [
-      { svg: frame(0), text: "<b>Initiation:</b> Die RNA-Polymerase bindet am <b>Promotor</b> und öffnet die DNA. Der untere, <b>codogene Strang</b> wird abgelesen (3'→5')." },
-      { svg: frame(1), text: "<b>Elongation:</b> Komplementäre RNA-Nukleotide lagern sich an: A gegenüber T wird zu <b>U</b>! Die mRNA wächst in 5'→3'-Richtung." },
-      { svg: frame(2), text: "<b>Elongation:</b> Die Polymerase wandert weiter. Hinter ihr schließt sich die Doppelhelix wieder, die mRNA löst sich ab." },
-      { svg: frame(3), text: "<b>Elongation:</b> Die Sequenz der mRNA entspricht dem <b>nicht-codogenen</b> Strang, nur mit U statt T." },
-      { svg: frame(4), text: "<b>Termination:</b> Am <b>Terminator</b> löst sich die Polymerase. Die fertige mRNA 5'-AUG CCA GUA GAU-3' wird frei." }
+      { svg: frame(0), text: "<b>Initiation:</b> Die RNA-Polymerase erkennt den <b>Promotor</b> und bindet dort an die noch geschlossene Doppelhelix." },
+      { svg: frame(1), text: "<b>Öffnen:</b> Die Polymerase entwindet die DNA und trennt die Wasserstoffbrücken. Es entsteht eine <b>Transkriptionsblase</b>. Nur der untere, <b>codogene Strang</b> (Matrize) wird abgelesen, und zwar in <b>3'→5'-Richtung</b>." },
+      { svg: frame(2), text: "<b>Elongation:</b> Komplementäre RNA-Nukleotide lagern sich am codogenen Strang an: gegenüber A wird <b>U</b> eingebaut! Die mRNA wächst in <b>5'→3'-Richtung</b>." },
+      { svg: frame(3), text: "<b>Elongation:</b> Die Blase wandert mit der Polymerase. Dahinter schließt sich die Doppelhelix wieder, die mRNA löst sich ab." },
+      { svg: frame(4), text: "<b>Elongation:</b> Die Sequenz der mRNA entspricht dem <b>nicht-codogenen</b> Strang, nur mit U statt T." },
+      { svg: frame(5), text: "<b>Termination:</b> Am <b>Terminator</b> löst sich die Polymerase, die DNA ist wieder geschlossen. Die fertige mRNA 5'-AUG CCA GUA GAU-3' wird frei." }
     ]);
   };
 
@@ -538,32 +607,38 @@
   // 13 Capping und Poly-A
   A.capping = function (box) {
     const frame = k => {
-      let s = `<path d="M20,30 L260,30 Q300,30 300,70 L300,200 Q300,240 260,240 L20,240" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="3"/>` + txt(60, 54, "Zellkern", { s: 13, f: "#be185d" });
-      s += `<rect x="292" y="122" width="16" height="36" fill="#fff"/>` + txt(330, 96, "Kernpore", { s: 11, f: "#5e6b7b", a: "start", w: 600 }) + txt(470, 54, "Cytoplasma", { s: 13, f: "#5e6b7b" });
-      const x = k >= 3 ? 330 : 30, y = 140, L = 160, PA = 60;
-      s += `<rect x="${x + 20}" y="${y}" width="${L}" height="16" rx="5" fill="#16a34a"/>` + txt(x + 20 + L / 2, y + 38, k >= 3 ? "reife mRNA" : "prä-mRNA", { s: 12, f: "#475569" });
-      s += txt(x + 4, y + 12, k >= 1 ? "" : "5'", { s: 11, a: "end" }) + txt(x + 26 + L + (k >= 2 ? PA : 0), y + 12, "3'", { s: 11, a: "start" });
-      if (k >= 1) s += `<circle cx="${x + 12}" cy="${y + 8}" r="12" fill="#9ca3af"/>` + txt(x + 12, y + 12, "G", { s: 11, f: "#fff" }) + (k === 1 ? txt(x + 12, y - 18, "Kappe", { s: 12, f: "#2a5cad" }) : "");
-      if (k >= 2) s += `<rect x="${x + 20 + L}" y="${y}" width="${PA}" height="16" rx="5" fill="#f59e0b"/>` + txt(x + 20 + L + PA / 2, y + 12, "AAAA…", { s: 10, f: "#fff" }) + (k === 2 ? txt(x + 20 + L + PA / 2, y - 18, "Poly-A-Schwanz", { s: 12, f: "#c2410c" }) : "");
-      if (k >= 3) s += `<ellipse cx="${x + 36}" cy="${y + 22}" rx="22" ry="12" fill="#fdba74"/>` + txt(x + 4, y - 22, "Ribosom bindet an der Kappe", { s: 12, f: "#c2410c", a: "start" });
-      if (k === 4) {
-        s = `<rect x="20" y="30" width="600" height="200" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>` + txt(320, 60, "ohne Kappe und Poly-A-Schwanz", { s: 14, f: "#dc2626" });
+      let s = `<path d="M20,30 L330,30 Q370,30 370,70 L370,200 Q370,240 330,240 L20,240" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="3"/>` + txt(64, 54, "Zellkern", { s: 13, f: "#be185d" });
+      s += `<rect x="362" y="122" width="16" height="36" fill="#fff"/>` + txt(392, 112, "Kernpore", { s: 11, f: "#5e6b7b", a: "start", w: 600 }) + txt(520, 54, "Cytoplasma", { s: 13, f: "#5e6b7b" });
+      if (k === 3) {
+        s = `<rect x="20" y="30" width="600" height="210" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>` + txt(320, 60, "Was wäre ohne Kappe und Poly-A-Schwanz?", { s: 14, f: "#dc2626" });
         s += `<rect x="170" y="130" width="200" height="16" rx="5" fill="#16a34a"/><rect x="140" y="130" width="30" height="16" rx="5" fill="#16a34a" opacity=".25"/><rect x="370" y="130" width="40" height="16" rx="5" fill="#16a34a" opacity=".25"/>`;
-        s += `<path d="M110,138 m-26,0 a26,26 0 1,0 52,0 l-26,0z" fill="#7c3aed"/><path d="M450,138 m-26,0 a26,26 0 1,1 52,0 l-26,0z" fill="#7c3aed"/>` + txt(280, 200, "Exonukleasen bauen von beiden Enden her ab", { s: 12, f: "#7c3aed" });
+        s += `<path d="M110,138 m-26,0 a26,26 0 1,0 52,0 l-26,0z" fill="#7c3aed"/><path d="M450,138 m-26,0 a26,26 0 1,1 52,0 l-26,0z" fill="#7c3aed"/>` + txt(290, 205, "Exonukleasen bauen die RNA von beiden Enden her ab", { s: 12, f: "#7c3aed" });
+        return svg(640, 260, s);
+      }
+      const x = 60, y = 140;
+      // prä-mRNA: Exons (grün) und Introns (grau)
+      [[0, 40, 1], [40, 20, 0], [60, 40, 1], [100, 20, 0], [120, 40, 1]].forEach(([a, l, e]) => s += `<rect x="${x + 20 + a}" y="${y + (e ? 0 : 4)}" width="${l}" height="${e ? 16 : 8}" rx="4" fill="${e ? "#16a34a" : "#cbd5e1"}"/>`);
+      s += txt(x + 100, y + 40, "prä-mRNA (mit Introns)", { s: 12, f: "#475569" });
+      s += txt(x + 4, y + 12, k >= 1 ? "" : "5'", { s: 11, a: "end" }) + txt(x + 26 + 160 + (k >= 2 ? 60 : 0), y + 12, "3'", { s: 11, a: "start" });
+      if (k >= 1) s += `<circle cx="${x + 8}" cy="${y + 8}" r="12" fill="#9ca3af"/>` + txt(x + 8, y + 12, "G", { s: 11, f: "#fff" }) + (k === 1 ? txt(x + 8, y - 18, "5'-Kappe", { s: 12, f: "#2a5cad" }) : "");
+      if (k >= 2) s += `<rect x="${x + 180}" y="${y}" width="60" height="16" rx="5" fill="#f59e0b"/>` + txt(x + 210, y + 12, "AAAA…", { s: 10, f: "#fff" }) + (k === 2 ? txt(x + 210, y - 18, "Poly-A-Schwanz", { s: 12, f: "#c2410c" }) : "");
+      if (k === 4) {
+        s += `<line x1="330" y1="140" x2="410" y2="140" stroke="#dc2626" stroke-width="3"/><line x1="356" y1="126" x2="384" y2="154" stroke="#dc2626" stroke-width="4"/><line x1="384" y1="126" x2="356" y2="154" stroke="#dc2626" stroke-width="4"/>`;
+        s += `<rect x="410" y="168" width="214" height="56" rx="12" fill="#ecfccb" stroke="#84cc16" stroke-width="2"/>` + txt(517, 191, "Noch nicht fertig!", { s: 13, f: "#365314" }) + txt(517, 211, "Weiter beim Punkt „Spleißen“ ➜", { s: 12, f: "#365314", w: 600 });
       }
       return svg(640, 260, s);
     };
     stepper(box, [
-      { svg: frame(0), text: "Im Zellkern entsteht durch Transkription zuerst eine <b>prä-mRNA</b>." },
-      { svg: frame(1), text: "<b>Capping:</b> Schon während der Transkription bekommt das 5'-Ende eine <b>Kappe</b> aus einem veränderten Guanin-Nukleotid." },
-      { svg: frame(2), text: "<b>Polyadenylierung:</b> Hinter dem Signal AAUAAA wird geschnitten und ein <b>Poly-A-Schwanz</b> (50–200 A) angehängt. (Das Spleißen läuft auch im Kern ab, siehe nächste Karte.)" },
-      { svg: frame(3), text: "Die fertige mRNA verlässt den Kern durch eine Kernpore. Im Cytoplasma erkennt die kleine Ribosomen-Untereinheit die <b>Kappe</b>." },
-      { svg: frame(4), text: "<b>Vergleich:</b> Ohne Kappe und Schwanz bauen <b>Exonukleasen</b> die mRNA von den Enden her schnell ab." }
+      { svg: frame(0), text: "Im Zellkern entsteht durch Transkription zuerst eine <b>prä-mRNA</b>. Sie enthält noch Exons (grün) und Introns (grau)." },
+      { svg: frame(1), text: "<b>Capping:</b> Schon während der Transkription bekommt das 5'-Ende eine <b>Kappe</b> aus einem veränderten (methylierten) Guanin-Nukleotid." },
+      { svg: frame(2), text: "<b>Polyadenylierung:</b> Hinter dem Signal AAUAAA wird geschnitten und ein <b>Poly-A-Schwanz</b> (50–200 A) angehängt." },
+      { svg: frame(3), text: "<b>Wozu?</b> Ohne Kappe und Schwanz würden <b>Exonukleasen</b> die mRNA von den Enden her schnell abbauen. Außerdem erkennt später das Ribosom die mRNA an der Kappe." },
+      { svg: frame(4), text: "Die mRNA bleibt aber <b>noch im Zellkern</b>, denn sie enthält noch Introns. Als Nächstes wird gespleißt. <a href='#karte-spleissen'>Weiter beim Punkt Spleißen ➜</a>" }
     ]);
   };
 
   // 14 Spleißen und alternatives Spleißen
-  A.spleissen = function (box) {
+  A.spleissen = function (box, alt) {
     const ex = [["1", "#1d4ed8"], ["2", "#16a34a"], ["3", "#ea7a1e"], ["4", "#9333ea"]];
     let an = [true, true, true, true], gespl = false;
     const bild = h("div"), text = h("div", { class: "text" });
@@ -575,7 +650,7 @@
       b.onclick = () => { an[j + 1] = !an[j + 1]; b.setAttribute("aria-pressed", an[j + 1] ? "true" : "false"); gespl = true; zeichne(); };
       seg.appendChild(b);
     });
-    st.append(sp, h("span", { style: "font-weight:700;font-size:14px;margin-left:6px" }, "Alternativ:"), seg);
+    if (alt) st.append(sp, h("span", { style: "font-weight:700;font-size:14px;margin-left:6px" }, "Exons wählen:"), seg); else st.append(sp);
     box.append(bild, text, st);
     sp.onclick = () => { gespl = !gespl; sp.textContent = gespl ? "Zurück zur prä-mRNA" : "Spleißen"; zeichne(); };
     function zeichne() {
@@ -593,22 +668,31 @@
         s += `<circle cx="28" cy="155" r="9" fill="#9ca3af"/>`;
         ex.forEach(([n, f], i) => { if (!an[i]) return; s += `<rect x="${x2}" y="142" width="80" height="26" rx="5" fill="${f}"/>` + txt(x2 + 40, 160, "Exon " + n, { s: 12, f: "#fff" }); x2 += 80; });
         s += `<rect x="${x2}" y="149" width="40" height="12" rx="4" fill="#f59e0b"/>`;
+        if (!alt) s += `<path d="M${x2 + 60},155 L${x2 + 140},155" stroke="#94a3b8" stroke-width="3" marker-end="url(#sppf)"/><defs><marker id="sppf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#94a3b8"/></marker></defs>` + txt(x2 + 100, 185, "durch die Kernpore", { s: 11, f: "#5e6b7b" }) + txt(x2 + 100, 200, "ins Cytoplasma", { s: 11, f: "#5e6b7b" });
         // Protein-Symbol
+        if (alt) {
         let px = 60;
         ex.forEach(([n, f], i) => { if (!an[i]) return; s += `<path d="M${px},215 q15,-22 30,0 t30,0" stroke="${f}" stroke-width="7" fill="none" stroke-linecap="round"/>`; px += 60; });
         const v = an.map((a, i) => a ? i + 1 : null).filter(Boolean).join("-");
         s += txt(px + 20, 220, "Protein " + ({ "1-2-3-4": "A", "1-3-4": "B", "1-2-4": "C", "1-4": "D" }[v] || ""), { s: 14, a: "start" });
+        }
       }
       bild.innerHTML = svg(640, 250, s);
       const v = an.map((a, i) => a ? i + 1 : null).filter(Boolean).join("-");
-      text.innerHTML = !gespl
-        ? "Die prä-mRNA enthält noch alle <b>Introns</b> (grau). Kappe (links) und Poly-A-Schwanz (rechts) sind schon dran."
-        : v === "1-2-3-4"
-          ? "Das <b>Spleißosom</b> hat die Introns herausgeschnitten und die Exons verknüpft. Probiere jetzt das <b>alternative Spleißen</b> aus."
-          : `<b>Alternatives Spleißen:</b> Exons ${v} bleiben drin. Ein anderes Exon fehlt, also entsteht ein anderes Protein aus demselben Gen.`;
+      text.innerHTML = !alt
+        ? (!gespl
+          ? "Nach Capping und Polyadenylierung enthält die prä-mRNA noch alle <b>Introns</b> (grau). Tippe auf <b>Spleißen</b>."
+          : "Das <b>Spleißosom</b> hat die Introns herausgeschnitten und die <b>Exons</b> verknüpft. Jetzt ist die mRNA reif und verlässt den Zellkern durch eine Kernpore.")
+        : !gespl
+          ? "Die prä-mRNA enthält Exon 1 bis 4. Schalte unten Exon 2 oder Exon 3 aus und schau, welche reife mRNA entsteht."
+          : v === "1-2-3-4"
+            ? "Alle Exons sind drin: Es entsteht Protein A. Schalte jetzt Exon 2 oder 3 aus."
+            : `<b>Alternatives Spleißen:</b> Exons ${v} bleiben drin. Das fehlende Exon wurde mit herausgeschnitten, also entsteht aus demselben Gen ein anderes Protein.`;
     }
     zeichne();
   };
+
+  A.altspleissen = box => A.spleissen(box, true);
 
   window.ANIM = A;
 })();
