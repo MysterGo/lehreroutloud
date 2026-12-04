@@ -1,17 +1,21 @@
-// Passwortschutz für den Bereich „Klassen & Kurse“ (/kurse).
-// Das Passwort steht NICHT im Code, sondern als Secret „KURS_PASSWORT“
-// in Cloudflare (Pages-Projekt → Einstellungen → Variablen und Geheimnisse).
-// Wird das Passwort dort geändert, sind alle bisherigen Anmeldungen ungültig.
+// Passwortschutz pro Kurs unter „Klassen & Kurse“.
+// Die Übersicht /kurse/ ist offen. Jeder Kursordner /kurse/<kurs>/ hat ein eigenes
+// Passwort. Es steht NICHT im Code, sondern als Secret in Cloudflare
+// (Pages-Projekt → Einstellungen → Variablen und Geheimnisse):
+//   /kurse/bio-lk/  →  KURS_PASSWORT_BIO_LK
+// Name = KURS_PASSWORT_ + Ordnername in Großbuchstaben, Bindestrich wird Unterstrich.
+// Wird ein Passwort geändert, sind alle bisherigen Anmeldungen für diesen Kurs ungültig.
+// Ein Kurs ohne Secret bleibt zu.
 
-const COOKIE = "kurse_zugang";
+const COOKIE = "kurs_zugang";
 const TAGE = 60;
 
-async function token(secret) {
+async function token(secret, kurs) {
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("kurse-zugang-v1"));
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("kurs-zugang-v1:" + kurs));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -28,16 +32,24 @@ function cookieWert(request) {
   return m ? m[1] : "";
 }
 
-function sichererPfad(p) {
-  return typeof p === "string" && p.startsWith("/kurse") && !p.startsWith("//") ? p : "/kurse/";
+function sichererPfad(p, basis) {
+  return typeof p === "string" && p.startsWith(basis) ? p : basis;
 }
 
-function loginSeite(ziel, fehler, status = 200) {
+// Anzeigename auf der Passwortseite (neuen Kurs hier ergänzen)
+const KURSNAMEN = { "bio-lk": "Bio LK" };
+function kursName(kurs) {
+  return KURSNAMEN[kurs] || kurs;
+}
+
+function loginSeite(kurs, ziel, fehler, status = 200) {
+  const basis = `/kurse/${kurs}/`;
+  const name = kursName(kurs);
   const html = `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Klassen &amp; Kurse – Anmeldung</title>
+<title>${name} – Anmeldung</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#2a5cad">
@@ -55,15 +67,15 @@ button{width:100%;margin-top:12px;font:inherit;font-weight:700;font-size:18px;pa
 .fehler{color:#b42318;font-weight:600;margin:10px 0 0}
 a{display:inline-block;margin-top:18px;color:#5e6b7b;font-weight:600;text-decoration:none}
 </style></head>
-<body><form class="karte" method="post" action="/kurse/anmelden">
+<body><form class="karte" method="post" action="${basis}anmelden">
 <div class="tuer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></svg></div>
-<h1>Klassen &amp; Kurse</h1>
-<p>Bitte gib das Passwort ein, das du im Unterricht bekommen hast.</p>
+<h1>${name}</h1>
+<p>Bitte gib das Kurspasswort ein, das du im Unterricht bekommen hast.</p>
 <input type="hidden" name="ziel" value="${ziel.replace(/"/g, "&quot;")}">
 <input name="passwort" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Passwort" aria-label="Passwort" required autofocus>
 ${fehler ? `<p class="fehler">${fehler}</p>` : ""}
 <button type="submit">Eintreten</button>
-<a href="/">← Zur Startseite</a>
+<a href="/kurse/">← Klassen &amp; Kurse</a>
 </form></body></html>`;
   return new Response(html, {
     status,
@@ -74,29 +86,34 @@ ${fehler ? `<p class="fehler">${fehler}</p>` : ""}
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
-  if (!url.pathname.startsWith("/kurse")) return next();
+  const m = url.pathname.match(/^\/kurse\/([a-z0-9-]+)(\/.*)?$/);
+  // Übersicht /kurse/ und alles außerhalb eines Kursordners ist offen
+  if (!m || m[1] === "index.html") return next();
+  const kurs = m[1];
+  const rest = m[2] || "";
+  const basis = `/kurse/${kurs}/`;
 
-  const secret = (env.KURS_PASSWORT || "").trim();
+  const secret = (env["KURS_PASSWORT_" + kurs.toUpperCase().replace(/-/g, "_")] || "").trim().toUpperCase();
   if (!secret) {
-    return loginSeite("/kurse/", "Der Bereich ist noch nicht eingerichtet (Passwort fehlt in Cloudflare).", 503);
+    return loginSeite(kurs, basis, "Dieser Kurs ist noch nicht freigeschaltet.", 503);
   }
-  const erwartet = await token(secret.toUpperCase());
+  const erwartet = await token(secret, kurs);
 
   // Anmeldung absenden
-  if (url.pathname === "/kurse/anmelden") {
-    if (request.method !== "POST") return Response.redirect(url.origin + "/kurse/", 303);
+  if (rest === "/anmelden") {
+    if (request.method !== "POST") return Response.redirect(url.origin + basis, 303);
     const form = await request.formData();
-    const ziel = sichererPfad(form.get("ziel"));
+    const ziel = sichererPfad(form.get("ziel"), basis);
     const eingabe = String(form.get("passwort") || "").trim().toUpperCase();
-    if (!gleich(eingabe, secret.toUpperCase())) {
+    if (!gleich(eingabe, secret)) {
       await new Promise(r => setTimeout(r, 800)); // bremst Durchprobieren etwas
-      return loginSeite(ziel, "Das Passwort stimmt leider nicht.", 401);
+      return loginSeite(kurs, ziel, "Das Passwort stimmt leider nicht.", 401);
     }
     return new Response(null, {
       status: 303,
       headers: {
         Location: ziel,
-        "Set-Cookie": `${COOKIE}=${erwartet}; Path=/kurse; Max-Age=${TAGE * 86400}; HttpOnly; Secure; SameSite=Lax`,
+        "Set-Cookie": `${COOKIE}=${erwartet}; Path=${basis}; Max-Age=${TAGE * 86400}; HttpOnly; Secure; SameSite=Lax`,
         "Cache-Control": "no-store",
       },
     });
@@ -110,5 +127,5 @@ export async function onRequest(context) {
     return neu;
   }
 
-  return loginSeite(sichererPfad(url.pathname + url.search), "");
+  return loginSeite(kurs, sichererPfad(url.pathname + url.search, basis), "");
 }

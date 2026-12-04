@@ -39,16 +39,18 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <a class="back" href="../">← Startseite</a>
   <header>
     <h1>Klassen &amp; Kurse</h1>
-    <p>Material und Begleiter für meine Klassen und Kurse.</p>
+    <p>Material und Begleiter für meine Klassen und Kurse. Jeder Kurs hat sein eigenes Passwort.</p>
   </header>
   <main class="grid">
     <a class="tile cat" href="bio-lk/" style="--c:var(--t3);--cs:var(--t3s)">
       <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6"/><path d="M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg></span>
       <h2>Bio LK</h2>
       <p>Klausurbegleiter: Das kommt vor, mit Erklärungen und Übungen zum Aufklappen.</p>
-      <span class="go">Öffnen →</span>
+      <span class="go">🔒 Mit Kurspasswort öffnen →</span>
     </a>
-    <!-- Neue Kachel: diesen Block kopieren, href und Texte anpassen
+    <!-- Neue Kachel: diesen Block kopieren, href und Texte anpassen.
+         Passwort: in Cloudflare Secret KURS_PASSWORT_<ORDNERNAME> anlegen (Bindestrich = Unterstrich),
+         Anzeigename in functions/_middleware.js bei KURSNAMEN ergänzen.
     <a class="tile cat" href="ordnername/">
       <span class="ico"></span>
       <h2>Name</h2>
