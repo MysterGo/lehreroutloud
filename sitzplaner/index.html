@@ -41,6 +41,17 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 #vidDlg .vidfoot p{margin:0;flex:1;min-width:200px;font-size:14px;color:var(--muted)}
 #vidDlg .vidfoot b{color:var(--ink)}
 @media print{.vidbtn,#vidDlg{display:none!important}}
+.helpbtn{margin-left:0}
+.helpbtn span{font-size:12px;padding-left:0;font-weight:800}
+.helpbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.helpbtn[aria-pressed="true"] span{background:#fff;color:var(--accent)}
+#helpTip{position:fixed;z-index:10001;max-width:270px;background:#1f2a3a;color:#fff;font-size:13.5px;line-height:1.4;padding:9px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+#helpBox{position:fixed;z-index:10000;border:2px dashed var(--accent);border-radius:8px;pointer-events:none;transition:all .08s}
+#helpBar{position:fixed;z-index:10002;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:600;padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100vw - 24px)}
+#helpBar button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:26px;height:26px;font:inherit;font-weight:800;cursor:pointer;flex:none}
+body.help-on .app{cursor:help}
+@media print{.helpbtn,#helpTip,#helpBox,#helpBar{display:none!important}}
+
 .classbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .ctabs{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:thin;padding-bottom:2px}
 .ctab{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 16px;font-weight:800;font-size:16px;white-space:nowrap;color:var(--ink)}
@@ -364,6 +375,7 @@ details[open] summary{margin-bottom:10px}
   <header>
     <h1><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="2" width="16" height="3" rx="1" fill="#fff"/><rect x="2" y="8" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="10" y="8" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="2" y="13" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="10" y="13" width="6" height="3" rx="1" fill="#f3e2c4"/></svg></span>Der Sitzplaner</h1>
     <button class="vidbtn" id="btnVideo" title="Das Erklärvideo ansehen"><span aria-hidden="true">▶</span> Video: So geht’s</button>
+    <button class="vidbtn helpbtn" id="btnHelp" aria-pressed="false" title="Hilfsmodus: über ein Feld fahren zeigt eine Erklärung"><span aria-hidden="true">?</span> Hilfe</button>
   </header>
   <div class="classbar">
     <select id="classSel" aria-label="Klasse wählen" hidden></select>
@@ -3158,7 +3170,7 @@ document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.quer
     <source src="media/sitzplaner-video.mp4?v=2" type="video/mp4">
   </video>
   <div class="vidfoot">
-    <p><b>Der Sitzplaner in 45 Sekunden.</b> Später findest du das Video oben rechts unter „Video: So geht’s“.</p>
+    <p><b>Der Sitzplaner in 45 Sekunden.</b> Später findest du das Video oben rechts unter „Video: So geht’s“. Daneben schaltet „Hilfe“ den Hilfsmodus an: Dann erklärt jedes Feld sich selbst, wenn du darüber fährst.</p>
     <button class="primary" id="vidClose">Los geht’s</button>
   </div>
 </dialog>
@@ -3175,6 +3187,119 @@ document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.quer
   dlg.addEventListener('close',()=>v.pause());
   let seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
   if(!seen&&!/[?&]novideo\b/.test(location.search)){try{localStorage.setItem(KEY,'1');}catch(e){}setTimeout(open,400);}
+})();
+</script>
+<div id="helpTip" role="tooltip" hidden></div><div id="helpBox" hidden></div>
+<div id="helpBar" hidden><span>Hilfsmodus: Über ein Feld fahren (Tablet: antippen) zeigt eine Erklärung.</span><button id="helpX" aria-label="Hilfsmodus beenden">✕</button></div>
+<script>
+/* Hilfsmodus: ueber ein Feld fahren (Tablet: antippen) zeigt eine kurze Erklaerung */
+(function(){
+  const nm=el=>{const t=el.querySelector('title');return t?t.textContent:'';};
+  const H=[
+    ['#btnHelp','Schaltet den Hilfsmodus an und aus. Esc beendet ihn auch.'],
+    ['#btnVideo','Spielt das 45-Sekunden-Erklärvideo ab. Ideal für alle, die lieber gucken als lesen.'],
+    ['#helpBar','Der Hilfsmodus ist an. Fahr über ein Feld, dann erscheint hier eine Erklärung. Mit ✕ oder Esc beendest du ihn.'],
+    ['#classTabs .ctab','Deine Klassen. Antippen wechselt die Klasse. Jede Klasse hat ihre eigenen Tische, Namen und Regeln.'],
+    ['#btnAddClass','Neue Klasse anlegen: Namen eintippen oder eine Spalte aus Excel hineinkopieren.'],
+    ['#btnKlasse','Klassen umbenennen, Namen ergänzen, ändern oder löschen.'],
+    ['#btnUndoAll','Macht die letzte Änderung rückgängig. Mehrmals tippen geht weiter zurück.'],
+    ['[data-panel="tische"]','Tischordnung: Vorlage wählen (Reihen, U-Form, Kammform …), Anzahl der Tische einstellen und einzelne Tische verschieben.'],
+    ['[data-panel="plan"]','Verteilen: Alle per Zufall auf die Plätze setzen, Namen von Hand ziehen und Regeln festlegen.'],
+    ['[data-panel="lose"]','Losgenerator: Wer ist dran? Oder die Klasse per Zufall in Paare und Gruppen einteilen.'],
+    ['[data-panel="spiel"]','Minispiel: Papierflieger in den Papierkorb werfen, ohne von der Lehrkraft erwischt zu werden. Auch als Klassen-Wettkampf.'],
+    ['[data-panel="export"]','Export: Drucken, als Bild speichern, Liste für Excel oder eine Sitzplan-Datei zum Sichern und Weitergeben.'],
+    ['#btnLook','Aussehen des Raums: Klassenraum, Schlicht, Fachraum, Disco oder ganz eigene Farben.'],
+    ['[data-look="klasse"]','Der klassische Klassenraum mit Holztischen und Kreidetafel.'],
+    ['[data-look="schlicht"]','Schwarz-weiß und klar. Spart Druckerfarbe.'],
+    ['[data-look="fach"]','Fachraum-Look mit hellen Tischen, z. B. für Bio, Chemie oder Physik.'],
+    ['[data-look="custom"]','Eigene Farben und Materialien für Tische, Stühle, Boden, Tafel und Wand. Dazu Extras wie Deko.'],
+    ['[data-look="disco"]','Für Stunden mit Stimmung. Die Sitzordnung bleibt dieselbe, nur das Licht ist besser.'],
+    ['#btnBonus','Psst … ein geheimes Bonus-Spiel.'],
+    ['#customPanel .cfield','Farbe und Material für diesen Teil des Raums wählen.'],
+    ['[data-fx="hund"]','Schulhund Eddy legt sich mit in den Raum.'],
+    ['[data-fx="lern"]','Legt Lernmaterial wie Hefte und iPads auf die Tische.'],
+    ['[data-fx="deko"]','Deko an oder aus.'],
+    ['#btnDeko','Deko-Thema wählen, zum Beispiel passend zur Jahreszeit.'],
+    ['#customReset','Setzt alle eigenen Farben und Materialien zurück.'],
+    ['#btnView','Dreht den Plan: Tafel oben (wie die Schüler sie sehen) oder unten (wie vom Pult aus).'],
+    ['#btn3D','Zeigt den Sitzplan in 3D. Praktisch für Vertretungen: So sieht man sofort, wer wo sitzt.'],
+    ['#btnPrintTop','Druckt den Sitzplan auf A4, mit Klasse und Datum.'],
+    ['#roomG .seat-hit:not(.empty)',el=>`${nm(el)?nm(el)+': ':''}Ziehen, um den Platz zu tauschen. Einmal antippen fixiert den Platz, dann bleibt die Person beim Mischen sitzen.`],
+    ['#roomG .seat-hit','Freier Platz. Einen Namen aus der Liste rechts hierher ziehen, oder Namen antippen und dann den Platz.'],
+    ['#roomG [data-table]','Ein Tisch. Unter „Tischordnung“ kannst du ihn verschieben und drehen.'],
+    ['#room','Dein Klassenraum von oben. Die Tafel ist vorne.'],
+    ['#btnRandom','Verteilt alle per Zufall auf die Plätze und hält sich dabei an deine Regeln. Fixierte Plätze bleiben.'],
+    ['#btnClear','Nimmt alle Namen von den Plätzen. Tische und Regeln bleiben.'],
+    ['#btnFit','Passt die Anzahl der Tische an die Zahl der Schüler an.'],
+    ['#status','Kurzer Überblick: Wie viele Plätze besetzt sind und ob alle Regeln eingehalten werden.'],
+    ['#roster .chip','Hat noch keinen Platz. In den Raum ziehen, oder antippen und dann einen Platz antippen.'],
+    ['#rosterSec','Hier stehen alle, die noch keinen Platz haben. Einen Namen aus dem Plan hierher ziehen entfernt ihn vom Platz.'],
+    ['#foldList','Die ganze Klassenliste. Namen antippen zum Ändern, Geschlecht antippen zum Wechseln (m → w → d).'],
+    ['#btnAddRule','Neue Regel: Wer nicht nebeneinander sitzen soll, wer nach vorne muss, oder Jungen und Mädchen im Wechsel.'],
+    ['#ruleList .rule','Eine aktive Regel. Rot heißt: Gerade nicht eingehalten. Mit × löschen.'],
+    ['[data-rt="apart"]','Zwei Personen sitzen nicht am selben oder direkt benachbarten Tisch.'],
+    ['[data-rt="front"]','Diese Person bekommt einen Platz in der ersten Reihe.'],
+    ['[data-rt="alt"]','Jungen und Mädchen sitzen im Wechsel. „d“ darf neben allen sitzen.'],
+    ['#tpl','Vorlagen für die Anordnung der Tische. Antippen, und der Raum wird neu gestellt.'],
+    ['.stepper','Anzahl der Einzel- oder Doppeltische einstellen.'],
+    ['#foldFine','Einzelne Tische hinzufügen, im Raum ziehen und drehen. Auf freiem Boden ein Feld aufziehen markiert mehrere.'],
+    ['[data-lg="lose"]','Lost eine Person aus. Ihr Platz leuchtet im Plan auf.'],
+    ['[data-lg="gruppen"]','Teilt die Klasse per Zufall in Gruppen ein.'],
+    ['#btnPick','Lost jemanden aus. Mit „Niemanden doppelt“ kommt jeder erst einmal dran.'],
+    ['#noRepeat','Ist der Haken gesetzt, kommt niemand doppelt dran, bis alle einmal gelost wurden.'],
+    ['#gsize','Größe der Gruppen wählen.'],
+    ['#btnGroups','Bildet neue Gruppen per Zufall. Regeln wie „nicht neben“ werden beachtet.'],
+    ['#showGroups','Zeigt die Gruppen farbig im Plan.'],
+    ['#pf_toggles .tg','Schalter fürs Minispiel. Antippen schaltet ein oder aus.'],
+    ['#pf_btnRestart','Startet eine neue Runde Papierflieger.'],
+    ['#xPrint','Drucken auf A4, schlicht oder im gewählten Aussehen.'],
+    ['#xImg','Speichert den Plan als Bild, z. B. für Teams oder die Klassenbuch-App.'],
+    ['#xCsv','Liste für Excel: Namen mit Tischnummer und Gruppe.'],
+    ['#xFile','Sitzplan-Datei speichern, um sie zu sichern, an Kollegen weiterzugeben oder auf einem anderen Gerät zu öffnen.'],
+    ['#ncName','Name der neuen Klasse, z. B. 8a.'],
+    ['#ncNames, #newNames','Ein Name pro Zeile. Mit (m), (w) oder (d) dahinter ist das Geschlecht gleich gesetzt.'],
+    ['#ncCsv, #csvNames','Eine Liste als Datei laden, z. B. aus Excel als CSV gespeichert.'],
+    ['.snrow','Datenschutz: Nachnamen ganz, abgekürzt oder gar nicht speichern.'],
+    ['#ncCreate','Legt die Klasse mit allen Namen an.'],
+    ['#classList','Alle deine Klassen. Antippen zum Bearbeiten.'],
+    ['#klassName','Hier kannst du die Klasse umbenennen.'],
+    ['#studlist','Alle Namen dieser Klasse. Antippen zum Ändern.'],
+    ['.fixnames','Ändert alle Namen auf einmal, z. B. Nachnamen abkürzen.'],
+    ['#btnClearList, #btnClearList2','Löscht alle Namen dieser Klasse. Tische und Aussehen bleiben.'],
+    ['#btnSaveFile','Speichert die gewählten Klassen in einer Datei.'],
+    ['#btnOpen','Öffnet eine Sitzplan-Datei. Die Klassen daraus kommen dazu.']
+  ];
+  const btn=document.getElementById('btnHelp'),tip=document.getElementById('helpTip'),box=document.getElementById('helpBox'),bar=document.getElementById('helpBar');
+  let on=false,curEl=null;
+  function find(t){
+    if(!t||!t.closest)return null;
+    for(const [s,txt] of H){const el=t.closest(s);if(el)return {el,txt:typeof txt==='function'?txt(el):txt};}
+    const el=t.closest('[title],[aria-label]');
+    if(el&&el.id!=='layout'){const x=el.getAttribute('title')||el.getAttribute('aria-label');if(x)return {el,txt:x};}
+    return null;
+  }
+  function show(h,x,y){
+    if(!h){hide();return;}
+    curEl=h.el;tip.textContent=h.txt;tip.hidden=false;
+    const r=h.el.getBoundingClientRect();box.hidden=false;
+    Object.assign(box.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
+    const w=tip.offsetWidth,hh=tip.offsetHeight,vw=innerWidth,vh=innerHeight;
+    let lx=x+16,ly=y+18;if(lx+w>vw-8)lx=Math.max(8,x-w-12);if(ly+hh>vh-8)ly=Math.max(8,y-hh-12);
+    tip.style.left=lx+'px';tip.style.top=ly+'px';
+  }
+  function hide(){curEl=null;tip.hidden=true;box.hidden=true;}
+  function set(v){on=v;document.body.classList.toggle('help-on',on);btn.setAttribute('aria-pressed',on);bar.hidden=!on;if(!on)hide();}
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!on);});
+  document.getElementById('helpX').addEventListener('click',e=>{e.stopPropagation();set(false);});
+  document.addEventListener('pointermove',e=>{if(!on||e.pointerType==='touch')return;show(find(e.target),e.clientX,e.clientY);},true);
+  /* Tablet: Antippen zeigt die Erklaerung, statt die Funktion auszuloesen */
+  const block=e=>{if(!on||e.target.closest('#btnHelp,#helpX'))return;if(e.pointerType==='touch'||e.type==='click'&&touchTap){e.preventDefault();e.stopPropagation();}};
+  let touchTap=false;
+  window.addEventListener('pointerdown',e=>{if(!on||e.target.closest('#btnHelp,#helpX'))return;touchTap=e.pointerType==='touch';if(touchTap){e.preventDefault();e.stopPropagation();show(find(e.target),e.clientX,e.clientY);}},true);
+  window.addEventListener('pointerup',block,true);
+  window.addEventListener('click',block,true);
+  document.addEventListener('keydown',e=>{if(on&&e.key==='Escape')set(false);});
+  addEventListener('scroll',()=>{if(on)hide();},true);
 })();
 </script>
 </body>
