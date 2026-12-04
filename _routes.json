@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/kurse/*"],
+  "exclude": ["/kurse/", "/kurse/index.html"]
+}
