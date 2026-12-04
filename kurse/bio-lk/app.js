@@ -2,8 +2,8 @@
   "use strict";
   const K = window.KLAUSUR;
   const KEY = "biolk-k2-ampel";
-  const STATUS = { gruen: "kann ich", gelb: "komme klar, muss nochmal reinschauen", rot: "check ich (noch) nicht" };
-  const KURZ = { gruen: "Kann ich", gelb: "Muss nochmal rein", rot: "Check ich noch nicht" };
+  const STATUS = { gruen: "kann ich", gelb: "Komme klar, muss ich aber nochmal vertiefen", rot: "check ich (noch) nicht" };
+  const KURZ = { gruen: "Kann ich", gelb: "Nochmal vertiefen", rot: "Check ich noch nicht" };
 
   let stand = {};
   try { stand = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { stand = {}; }
@@ -37,7 +37,7 @@
       sec.appendChild(kopf);
       t.gruppen.forEach(g => {
         const gd = el("details", { class: "gruppe" });
-        gd.appendChild(el("summary", null, `${CHEV}<span>${g.titel}</span><span class="anz">${g.karten.length} ${g.karten.length === 1 ? "Punkt" : "Punkte"}</span>`));
+        gd.appendChild(el("summary", null, `${CHEV}<span>${g.titel}</span>`));
         const gi = el("div", { class: "gruppe-inhalt" });
         g.karten.forEach(k => gi.appendChild(baueKarte(k)));
         gd.appendChild(gi);
@@ -68,7 +68,7 @@
     const chips = el("div", { class: "chips" });
     const def = el("div", { class: "def", hidden: "" });
     k.begriffe.forEach(([b, text]) => {
-      const c = el("button", { class: "chip", "aria-pressed": "false" }, b);
+      const c = el("button", { class: "chip begriff", "aria-pressed": "false" }, b);
       c.addEventListener("click", () => {
         const an = c.getAttribute("aria-pressed") === "true";
         chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
@@ -158,7 +158,7 @@
     const z = { gruen: 0, gelb: 0, rot: 0, offen: 0 };
     KARTEN.forEach(({ k }) => z[stand[k.id] || "offen"]++);
     const zs = el("div", { class: "zusammen" });
-    zs.innerHTML = `<div><b>${z.gruen}</b>kann ich</div><div><b>${z.gelb}</b>nochmal rein</div><div><b>${z.rot}</b>noch nicht</div><div><b>${z.offen}</b>offen</div>`;
+    zs.innerHTML = `<div><b>${z.gruen}</b>kann ich</div><div><b>${z.gelb}</b>nochmal vertiefen</div><div><b>${z.rot}</b>noch nicht</div><div><b>${z.offen}</b>offen</div>`;
     v.appendChild(zs);
     const f = el("div", { class: "filter" });
     [["alle", "Alle"], ["gelbrot", "Nur Gelb und Rot"], ["rot", "Nur Rot"], ["offen", "Noch offen"]].forEach(([w, t]) => {
@@ -287,4 +287,5 @@
 
   baueThemen();
   if (location.hash.startsWith("#karte-")) oeffneKarte(location.hash.slice(7));
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#karte-")) oeffneKarte(location.hash.slice(7)); });
 })();
