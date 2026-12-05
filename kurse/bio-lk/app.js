@@ -8,6 +8,11 @@
   let stand = {};
   try { stand = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { stand = {}; }
   const speichern = () => { try { localStorage.setItem(KEY, JSON.stringify(stand)); } catch (e) {} };
+  // Notizen: eigener Schlüssel, Ampel-Daten bleiben unberührt
+  const NKEY = "biolk-k2-notizen";
+  let notizen = {};
+  try { notizen = JSON.parse(localStorage.getItem(NKEY) || "{}") || {}; } catch (e) { notizen = {}; }
+  const nspeichern = () => { try { localStorage.setItem(NKEY, JSON.stringify(notizen)); } catch (e) {} };
 
   const el = (tag, attrs, html) => {
     const e = document.createElement(tag);
@@ -50,7 +55,7 @@
 
   function baueKarte(k) {
     const d = el("details", { class: "karte", id: "karte-" + k.id });
-    d.appendChild(el("summary", null, `${CHEV}<span>${k.titel}</span><span class="dot" data-dot="${k.id}" aria-hidden="true"></span>`));
+    d.appendChild(el("summary", null, `${CHEV}<span>${k.titel}</span><span class="hatnotiz" data-notiz="${k.id}" title="Notiz vorhanden" hidden>📝</span><span class="dot" data-dot="${k.id}" aria-hidden="true"></span>`));
     const inh = el("div", { class: "karte-inhalt" });
     let gebaut = false;
     d.addEventListener("toggle", () => {
@@ -124,6 +129,24 @@
       amp.appendChild(b);
     });
     inh.appendChild(amp);
+
+    // Eigene Notizen (eigener Schlüssel, nur auf diesem Gerät)
+    inh.appendChild(el("div", { class: "block-t" }, "Meine Notizen"));
+    const ta = el("textarea", { class: "notiz", rows: "3", placeholder: "Fragen, Erinnerungen, Links … (nur auf diesem Gerät gespeichert)", "aria-label": "Meine Notizen zu " + k.titel });
+    ta.value = notizen[k.id] || "";
+    const links = el("div", { class: "notiz-links" });
+    const zeigeLinks = () => {
+      const urls = (ta.value.match(/https?:\/\/[^\s<>"']+/g) || []);
+      links.innerHTML = "";
+      urls.forEach(u => { const a = el("a", { href: u, target: "_blank", rel: "noopener" }); a.textContent = "🔗 " + u.replace(/^https?:\/\//, "").slice(0, 60); links.appendChild(a); });
+    };
+    let t0;
+    ta.addEventListener("input", () => {
+      clearTimeout(t0);
+      t0 = setTimeout(() => { const v = ta.value.trim(); if (v) notizen[k.id] = ta.value; else delete notizen[k.id]; nspeichern(); zeigeLinks(); aktualisiereDots(); }, 400);
+    });
+    zeigeLinks();
+    inh.appendChild(ta); inh.appendChild(links);
   }
 
   function setzeStatus(id, s) {
@@ -138,6 +161,7 @@
     document.querySelectorAll("[data-dot]").forEach(d => {
       d.className = "dot" + (stand[d.dataset.dot] ? " " + stand[d.dataset.dot] : "");
     });
+    document.querySelectorAll("[data-notiz]").forEach(n => { n.hidden = !(notizen[n.dataset.notiz] || "").trim(); });
   }
 
   // Öffnet eine Karte aus anderen Ansichten heraus
@@ -161,7 +185,7 @@
     zs.innerHTML = `<div><b>${z.gruen}</b>kann ich</div><div><b>${z.gelb}</b>nochmal vertiefen</div><div><b>${z.rot}</b>noch nicht</div><div><b>${z.offen}</b>offen</div>`;
     v.appendChild(zs);
     const f = el("div", { class: "filter" });
-    [["alle", "Alle"], ["gelbrot", "Nur Gelb und Rot"], ["rot", "Nur Rot"], ["offen", "Noch offen"]].forEach(([w, t]) => {
+    [["alle", "Alle"], ["gelbrot", "Nur Gelb und Rot"], ["rot", "Nur Rot"], ["offen", "Noch offen"], ["notiz", "Mit Notiz"]].forEach(([w, t]) => {
       const b = el("button", { class: "chip", "aria-pressed": filter === w ? "true" : "false" }, t);
       b.addEventListener("click", () => { filter = w; baueStand(); });
       f.appendChild(b);
@@ -172,6 +196,7 @@
       const s = stand[id] || "offen";
       if (filter === "alle") return true;
       if (filter === "gelbrot") return s === "gelb" || s === "rot";
+      if (filter === "notiz") return !!notizen[id];
       return s === filter;
     };
     let n = 0;
@@ -179,13 +204,13 @@
       if (!passt(k.id)) return;
       n++;
       const s = stand[k.id];
-      const a = el("a", { class: "zeile", href: "#karte-" + k.id }, `<span class="dot ${s || ""}"></span><span>${k.titel}</span><small>${t.nr} ${t.titel} · ${g.titel}${s ? "<br>" + KURZ[s] : ""}</small>`);
+      const a = el("a", { class: "zeile", href: "#karte-" + k.id }, `<span class="dot ${s || ""}"></span><span>${k.titel}${notizen[k.id] ? " 📝" : ""}</span><small>${t.nr} ${t.titel} · ${g.titel}${s ? "<br>" + KURZ[s] : ""}</small>`);
       a.addEventListener("click", e => { e.preventDefault(); oeffneKarte(k.id); });
       l.appendChild(a);
     });
     if (!n) l.appendChild(el("div", { class: "leer" }, filter === "alle" ? "Noch nichts da." : "Hier ist gerade nichts. Gut so!"));
     v.appendChild(l);
-    v.appendChild(el("p", { class: "buch" }, "Deine Einschätzung wird nur in diesem Browser gespeichert. Niemand sonst sieht sie."));
+    v.appendChild(el("p", { class: "buch" }, "Deine Einschätzung und deine Notizen werden nur in diesem Browser gespeichert. Niemand sonst sieht sie."));
   }
 
   // ---------- Ansicht: Glossar ----------
@@ -218,59 +243,128 @@
   }
 
   // ---------- Ansicht: Mini-Check ----------
+  // Fragenstatistik nur lokal: { frageId: { r: richtig, f: falsch } } – eigener Schlüssel, Ampel bleibt unberührt
+  const FKEY = "biolk-k2-fragen";
+  let fstat = {};
+  try { fstat = JSON.parse(localStorage.getItem(FKEY) || "{}") || {}; } catch (e) { fstat = {}; }
+  const fspeichern = () => { try { localStorage.setItem(FKEY, JSON.stringify(fstat)); } catch (e) {} };
+  const POOL = (window.FRAGEN || []).filter(q => KARTEN.some(x => x.k.id === q.k));
+  const themaVon = id => (KARTEN.find(x => x.k.id === id) || {}).t;
+  let auswahl = "alle";
+
+  function gewicht(q) {
+    const s = fstat[q.id] || { r: 0, f: 0 };
+    let w = 1 + 2.5 * s.f - 0.6 * s.r;              // falsch beantwortete kommen öfter
+    if (s.zuletzt === "f") w += 2;
+    if (!s.r && !s.f) w += 0.5;                      // noch nie gesehene etwas bevorzugen
+    return Math.max(0.25, w);
+  }
+  function ziehe(liste, n) {
+    const rest = liste.slice(), out = [];
+    while (out.length < n && rest.length) {
+      const sum = rest.reduce((a, q) => a + gewicht(q), 0);
+      let r = Math.random() * sum, i = 0;
+      for (; i < rest.length - 1; i++) { r -= gewicht(rest[i]); if (r <= 0) break; }
+      out.push(rest.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  const mische = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
   function baueCheck() {
     const v = document.getElementById("view-check");
     v.innerHTML = "";
-    let i = 0; const falsch = [];
-    const intro = el("div", { class: "frage" }, `<h3>Mini-Check</h3><p>Zehn kurze Fragen quer durch alle Themen. Freiwillig, ohne Note. Am Ende siehst du, welche Karten du dir nochmal anschauen könntest.</p>`);
-    const start = el("button", { class: "knopf prim" }, "Los geht's");
-    start.addEventListener("click", frage);
+    const intro = el("div", { class: "frage" }, `<h3>Mini-Check</h3><p>Zehn zufällige Fragen aus einem Pool von ${POOL.length} Fragen. Freiwillig, ohne Note. Fragen, die du falsch hattest, kommen öfter wieder. Bei jeder Frage gibt es eine Hilfe und die Lösung.</p>`);
+    intro.appendChild(el("div", { class: "block-t" }, "Welche Fragen?"));
+    const f = el("div", { class: "filter" });
+    const opts = [["alle", "Alle Themen"]].concat(K.themen.map(t => [t.id, t.nr + " " + t.titel]), [["gelbrot", "Meine gelben und roten Punkte"]]);
+    opts.forEach(([w, t]) => {
+      const b = el("button", { class: "chip", "aria-pressed": auswahl === w ? "true" : "false" }, t);
+      b.addEventListener("click", () => { auswahl = w; baueCheck(); });
+      f.appendChild(b);
+    });
+    intro.appendChild(f);
+    const kandidaten = POOL.filter(q => auswahl === "alle" ? true : auswahl === "gelbrot" ? (stand[q.k] === "gelb" || stand[q.k] === "rot") : (themaVon(q.k) || {}).id === auswahl);
+    const start = el("button", { class: "knopf prim", style: "margin-top:12px" }, "Los geht's");
+    if (!kandidaten.length) { start.disabled = true; intro.appendChild(el("p", { class: "buch" }, "Du hast noch keine Punkte auf Gelb oder Rot gesetzt.")); }
+    start.addEventListener("click", () => runde(ziehe(kandidaten, 10)));
     intro.appendChild(start);
-    v.appendChild(intro);
-    function frage() {
-      v.innerHTML = "";
-      const [f, antworten, richtig, karte, erk] = K.check[i];
-      const box = el("div", { class: "frage" });
-      box.appendChild(el("div", { class: "fortschritt" }, `Frage ${i + 1} von ${K.check.length}`));
-      box.appendChild(el("h3", null, f));
-      const an = el("div", { class: "antw" });
-      const rueck = el("div", { class: "rueck" });
-      antworten.forEach((a, j) => {
-        const b = el("button", null, a);
-        b.addEventListener("click", () => {
-          if (an.dataset.fertig) return;
-          an.dataset.fertig = "1";
-          an.children[richtig].classList.add("richtig");
-          if (j !== richtig) { b.classList.add("falsch"); falsch.push(karte); }
-          rueck.innerHTML = `<p>${j === richtig ? "<b>Richtig!</b> " : "<b>Nicht ganz.</b> "}${erk}</p>`;
-          const w = el("button", { class: "knopf prim" }, i + 1 < K.check.length ? "Weiter" : "Auswertung");
-          w.addEventListener("click", () => { i++; i < K.check.length ? frage() : ende(); });
-          rueck.appendChild(w);
-        });
-        an.appendChild(b);
-      });
-      box.appendChild(an); box.appendChild(rueck);
-      v.appendChild(box);
+    const gesehen = Object.keys(fstat).length;
+    if (gesehen) {
+      const reset = el("button", { class: "knopf", style: "margin:12px 0 0 8px" }, "Statistik zurücksetzen");
+      reset.addEventListener("click", () => { if (confirm("Deine Fragen-Statistik löschen? Ampel und Notizen bleiben.")) { fstat = {}; fspeichern(); baueCheck(); } });
+      intro.appendChild(reset);
+      intro.appendChild(el("p", { class: "buch" }, `Du hast schon ${gesehen} von ${POOL.length} Fragen gesehen. Das wird nur auf diesem Gerät gespeichert.`));
     }
-    function ende() {
-      v.innerHTML = "";
-      const r = K.check.length - falsch.length;
-      const box = el("div", { class: "frage" }, `<h3>${r} von ${K.check.length} richtig</h3>`);
-      if (falsch.length) {
-        box.appendChild(el("p", null, "Diese Karten könntest du dir nochmal anschauen:"));
-        const l = el("div", { class: "liste" });
-        [...new Set(falsch)].forEach(id => {
-          const x = KARTEN.find(y => y.k.id === id);
-          const a = el("a", { class: "zeile", href: "#karte-" + id }, `<span class="dot ${stand[id] || ""}"></span><span>${x.k.titel}</span><small>${x.t.titel}</small>`);
-          a.addEventListener("click", e => { e.preventDefault(); oeffneKarte(id); });
-          l.appendChild(a);
+    v.appendChild(intro);
+
+    function runde(fragen) {
+      let i = 0; const falsch = [];
+      frage();
+      function frage() {
+        v.innerHTML = "";
+        const q = fragen[i];
+        const richtig = q.a[0];
+        const antworten = mische(q.a);
+        const box = el("div", { class: "frage" });
+        const kt = KARTEN.find(x => x.k.id === q.k);
+        box.appendChild(el("div", { class: "fortschritt" }, `Frage ${i + 1} von ${fragen.length} · ${kt.k.titel}`));
+        box.appendChild(el("h3", null, q.f));
+        const an = el("div", { class: "antw" });
+        const hilfe = el("div", { class: "steuer", style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" });
+        const tb = el("button", { class: "knopf" }, "💡 Hilfe");
+        const lb = el("button", { class: "knopf" }, "Lösung zeigen");
+        const tbox = el("div", { class: "tipp", hidden: "" }, q.t);
+        const rueck = el("div", { class: "rueck" });
+        tb.addEventListener("click", () => { tbox.hidden = !tbox.hidden; });
+        const fertig = (ok, gezeigt) => {
+          an.dataset.fertig = "1";
+          [...an.children].forEach(b => { if (b.dataset.ok) b.classList.add("richtig"); });
+          const s = fstat[q.id] || { r: 0, f: 0 };
+          if (ok) s.r++; else { s.f++; falsch.push(q.k); }
+          s.zuletzt = ok ? "r" : "f";
+          fstat[q.id] = s; fspeichern();
+          hilfe.remove();
+          rueck.innerHTML = `<div class="loesung"><p>${gezeigt ? "<b>Lösung:</b> " + richtig + "<br>" : ok ? "<b>Richtig!</b> " : "<b>Nicht ganz.</b> "}${q.e}</p></div>`;
+          const w = el("button", { class: "knopf prim", style: "margin-top:10px" }, i + 1 < fragen.length ? "Weiter" : "Auswertung");
+          w.addEventListener("click", () => { i++; i < fragen.length ? frage() : ende(); });
+          rueck.appendChild(w);
+        };
+        lb.addEventListener("click", () => { if (!an.dataset.fertig) fertig(false, true); });
+        antworten.forEach(a => {
+          const b = el("button", null, a);
+          if (a === richtig) b.dataset.ok = "1";
+          b.addEventListener("click", () => {
+            if (an.dataset.fertig) return;
+            if (a !== richtig) b.classList.add("falsch");
+            fertig(a === richtig, false);
+          });
+          an.appendChild(b);
         });
-        box.appendChild(l);
-      } else box.appendChild(el("p", null, "Stark! Alles richtig."));
-      const n = el("button", { class: "knopf", style: "margin-top:12px" }, "Nochmal");
-      n.addEventListener("click", baueCheck);
-      box.appendChild(n);
-      v.appendChild(box);
+        hilfe.append(tb, lb);
+        box.append(an, hilfe, tbox, rueck);
+        v.appendChild(box);
+      }
+      function ende() {
+        v.innerHTML = "";
+        const r = fragen.length - falsch.length;
+        const box = el("div", { class: "frage" }, `<h3>${r} von ${fragen.length} richtig</h3>`);
+        if (falsch.length) {
+          box.appendChild(el("p", null, "Diese Karten könntest du dir nochmal anschauen:"));
+          const l = el("div", { class: "liste" });
+          [...new Set(falsch)].forEach(id => {
+            const x = KARTEN.find(y => y.k.id === id);
+            const a = el("a", { class: "zeile", href: "#karte-" + id }, `<span class="dot ${stand[id] || ""}"></span><span>${x.k.titel}</span><small>${x.t.titel}</small>`);
+            a.addEventListener("click", e => { e.preventDefault(); oeffneKarte(id); });
+            l.appendChild(a);
+          });
+          box.appendChild(l);
+        } else box.appendChild(el("p", null, "Stark! Alles richtig."));
+        const n = el("button", { class: "knopf prim", style: "margin-top:12px" }, "Neue Runde");
+        n.addEventListener("click", baueCheck);
+        box.appendChild(n);
+        v.appendChild(box);
+      }
     }
   }
 
