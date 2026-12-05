@@ -340,19 +340,6 @@ window.KLAUSUR = {
         buch: "S. 360/361"
       }]
     }]
-  }],
+  }]
 
-  // Mini-Check: 10 kurze Fragen, je [Frage, [Antworten], Index richtig, Karten-ID, Erklärung]
-  check: [
-    ["Welche Basen sind durch drei Wasserstoffbrücken verbunden?", ["A und T", "G und C", "A und U", "G und T"], 1, "dna-aufbau", "G–C bildet drei, A–T nur zwei Wasserstoffbrücken."],
-    ["Was ist ein Nukleosom?", ["Ein Abschnitt der mRNA", "DNA um ein Histon-Oktamer gewickelt", "Ein Teil des Ribosoms", "Ein Enzym der Replikation"], 1, "dna-verpackung", "Ein Nukleosom ist die kleinste Verpackungseinheit: DNA um acht Histone."],
-    ["Was zeigte Meselson-Stahl nach der 1. Teilung?", ["eine schwere und eine leichte Bande", "nur eine mittlere Bande", "nur eine leichte Bande", "drei Banden"], 1, "rep-meselson", "Eine mittlere Bande widerlegt das konservative Modell."],
-    ["Welches Enzym setzt die RNA-Primer?", ["Helicase", "Ligase", "Primase", "Topoisomerase"], 2, "rep-enzyme", "Die Primase ist eine RNA-Polymerase und setzt die Startstücke."],
-    ["Warum gibt es Okazaki-Fragmente?", ["Weil die DNA zu lang ist", "Weil die Polymerase nur 5'→3' synthetisiert und die Stränge antiparallel sind", "Weil die Helicase zu langsam ist", "Weil Introns entfernt werden"], 1, "rep-okazaki", "Am Folgestrang zeigt 5'→3' von der Gabel weg, also wird stückweise gebaut."],
-    ["Was bedeutet „redundant“ beim genetischen Code?", ["Ein Codon steht für mehrere Aminosäuren", "Mehrere Codons stehen für dieselbe Aminosäure", "Codons überlappen", "Alle Lebewesen nutzen ihn"], 1, "code", "Die meisten Aminosäuren haben mehrere Codons."],
-    ["In welche Richtung liest die RNA-Polymerase den codogenen Strang?", ["5'→3'", "3'→5'", "in beide Richtungen", "vom Terminator zum Promotor"], 1, "transkription", "Sie liest 3'→5' und baut die mRNA 5'→3'."],
-    ["Wer sorgt dafür, dass eine tRNA die richtige Aminosäure trägt?", ["das Ribosom", "die Aminoacyl-tRNA-Synthetase", "die RNA-Polymerase", "der Release-Faktor"], 1, "trna", "Die Synthetase belädt jede tRNA mit „ihrer“ Aminosäure."],
-    ["An welcher Stelle des Ribosoms lagert sich eine neue beladene tRNA an?", ["E-Stelle", "P-Stelle", "A-Stelle", "am Promotor"], 2, "translation", "Neue tRNAs kommen an die A-Stelle."],
-    ["Was passiert beim Spleißen?", ["Exons werden entfernt", "Introns werden entfernt und Exons verknüpft", "Die Kappe wird angehängt", "Die DNA wird verdoppelt"], 1, "spleissen", "Das Spleißosom schneidet die Introns heraus."]
-  ]
 };

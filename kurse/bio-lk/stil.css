@@ -125,3 +125,9 @@ table.vgl td:first-child{font-weight:700;background:#fafbfc}
 .fortschritt{color:var(--muted);font-size:14px;font-weight:700;margin-bottom:8px}
 .rueck{margin-top:12px}
 .karte a{color:var(--t1);font-weight:700}
+.notiz{width:100%;box-sizing:border-box;border:1px solid #d9f99d;background:#f7fee7;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical;min-height:70px}
+.notiz:focus{outline:2px solid #84cc16;outline-offset:1px}
+.notiz-links{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:14px}
+.notiz-links a{word-break:break-all}
+.hatnotiz{font-size:14px;margin-left:auto}
+.karte>summary .hatnotiz:not([hidden])+.dot{margin-left:6px}
