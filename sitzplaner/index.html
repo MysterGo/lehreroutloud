@@ -133,6 +133,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .side{flex:0 0 350px;width:350px;box-sizing:border-box;position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:980px){.layout{flex-direction:column;align-items:stretch}.side{flex:none;width:auto;position:static;max-height:none}.roomcol{width:100%}}
 .nav .navundo{display:none}
+.zoombar{display:none}
 @media (max-width:600px){
 .app{padding-block:8px 20px;gap:8px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 body{line-height:1.3}
@@ -170,6 +171,12 @@ button.primary.rnd .ico{width:16px;height:16px}
 .side .stepper{gap:4px}
 .side .stepper input{width:44px;padding:3px}
 .side .stepper button.mini{width:30px;height:28px;font-size:16px;padding:0}
+#btnZoomReset{display:none!important}
+.zoombar{display:flex;align-items:flex-start;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:0;justify-content:flex-end;padding-right:8px;z-index:6;pointer-events:none}
+.zoombar>div{transform:translateY(-100%);display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 6px 18px -8px rgba(20,35,70,.5);pointer-events:auto}
+.zoombar button{border:0;background:none;padding:0;width:38px;height:34px;font-size:22px;font-weight:700;line-height:1;color:var(--ink)}
+.zoombar #zVal{width:auto;padding:0 6px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.zoombar button:disabled{opacity:.35}
 }
 .card{background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(20,40,70,.06),0 14px 34px -20px rgba(20,40,70,.3);min-width:0;display:flex;flex-direction:column;gap:12px}
 .room{align-items:center}
@@ -542,6 +549,7 @@ details[open] summary{margin-bottom:10px}
           <g id="roomG"></g>
         </svg>
         </div>
+        <div class="zoombar"><div><button id="zOut" aria-label="Plan verkleinern" title="Plan verkleinern">−</button><button id="zVal" title="Zoom zurücksetzen">100 %</button><button id="zIn" aria-label="Plan vergrößern" title="Plan vergrößern">+</button></div></div>
         </div>
 
       </div>
@@ -1758,6 +1766,7 @@ function sizeRoom(){
   svg.style.width=Math.floor(c.room.w*k)+'px';svg.style.height=Math.floor(c.room.h*k)+'px';svg.style.maxWidth=z>1?'none':'';
   $('roomScroll').style.width=Math.min(aw,Math.floor(c.room.w*k))+'px';
   const zb=$('btnZoomReset');if(zb){zb.hidden=z<=1.001;zb.lastChild.textContent=Math.round(z*100)+' %';}
+  if($('zVal')){$('zVal').textContent=Math.round(z*100)+' %';$('zOut').disabled=z<=1.001;$('zIn').disabled=z>=2.999;}
 }
 function zoomF(){return typeof S.zoom==='number'?clamp(S.zoom,1,3):1;}
 function setZoom(z,fx,fy){/* fx,fy: Bildschirmpunkt, der beim Zoomen stehen bleibt */
@@ -1966,35 +1975,26 @@ $('btnAddRule').onclick=()=>rulePop($('rulePop').hidden);
 document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-rt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-rtp]').forEach(x=>x.hidden=x.dataset.rtp!==b.dataset.rt);});
 $('btnUndoAll').onclick=undoAll;$('btnUndoNav').onclick=undoAll;
 
-/* ---------- Plan zoomen: zwei Finger (Pinch), Strg+Mausrad / Trackpad ---------- */
+/* ---------- Plan zoomen: Knöpfe (Handy), Strg+Mausrad; vergrößert mit einem Finger auf freier Fläche verschieben ---------- */
 (function(){
-  const sc=$('roomScroll'),tp=new Map();let pz=null;
-  function cancelDrags(){
-    if(tdrag){tdrag.items.forEach(it=>{it.t.x=it.ox;it.t.y=it.oy;});tdrag=null;renderRoom();}
-    if(marq){marq.el.remove();marq=null;}
-    if(ghost){ghost.remove();ghost=null;}if(hot){hot.classList.remove('hot');hot=null;}ndrag=null;
-  }
-  const mid=()=>{const[a,b]=[...tp.values()];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))};};
+  const sc=$('roomScroll');let pan=null;
   window.addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='touch'||!e.target.closest||!e.target.closest('#roomScroll'))return;
-    tp.set(e.pointerId,[e.clientX,e.clientY]);
-    if(tp.size===2){cancelDrags();const m=mid();pz={z:zoomF(),d:m.d,x:m.x,y:m.y};}
-    if(pz){e.stopPropagation();e.preventDefault();}
+    if(e.pointerType!=='touch'||zoomF()<=1.001||!e.target.closest||!e.target.closest('#roomScroll'))return;
+    if(e.target.closest(mode==='tische'?'[data-table]':'[data-seat]'))return;
+    pan={id:e.pointerId,x:e.clientX,y:e.clientY};e.stopPropagation();e.preventDefault();
   },true);
   window.addEventListener('pointermove',e=>{
-    if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);
-    if(!pz)return;e.stopPropagation();e.preventDefault();
-    if(tp.size<2)return;const m=mid();
-    sc.scrollLeft-=m.x-pz.x;window.scrollBy(0,-(m.y-pz.y));pz.x=m.x;pz.y=m.y;
-    setZoom(pz.z*m.d/pz.d,m.x,m.y);
+    if(!pan||e.pointerId!==pan.id)return;e.stopPropagation();e.preventDefault();
+    sc.scrollLeft-=e.clientX-pan.x;window.scrollBy(0,-(e.clientY-pan.y));pan.x=e.clientX;pan.y=e.clientY;
   },true);
-  const end=e=>{if(!tp.has(e.pointerId))return;tp.delete(e.pointerId);if(pz){e.stopPropagation();if(!tp.size)pz=null;}};
+  const end=e=>{if(pan&&e.pointerId===pan.id){pan=null;e.stopPropagation();}};
   window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
   sc.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoomF()*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY);},{passive:false});
-  /* Safari-Trackpad */
-  let g0=1;sc.addEventListener('gesturestart',e=>{e.preventDefault();g0=zoomF();});
-  sc.addEventListener('gesturechange',e=>{e.preventDefault();setZoom(g0*e.scale,e.clientX,e.clientY);});
   $('btnZoomReset').onclick=()=>setZoom(1);
+  const steps=[1,1.5,2,2.5,3];
+  $('zIn').onclick=()=>{const z=zoomF();setZoom(steps.find(x=>x>z+0.01)||3);};
+  $('zOut').onclick=()=>{const z=zoomF();setZoom([...steps].reverse().find(x=>x<z-0.01)||1);};
+  $('zVal').onclick=()=>setZoom(1);
 })();
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select')){e.preventDefault();undoAll();}});
 $('ruleAlt').onchange=e=>{const c=cur();c.rules.alt=e.target.checked;if(c.rules.alt&&!c.students.some(s=>s.g))toast('Lege zuerst bei „Klassen“ fest, wer m und wer w ist.');commit();};
@@ -3321,6 +3321,7 @@ document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.quer
     ['[data-rt="front"]','Diese Person bekommt einen Platz in der ersten Reihe.'],
     ['[data-rt="alt"]','Jungen und Mädchen sitzen im Wechsel. „d“ darf neben allen sitzen.'],
     ['#tpl','Vorlagen für die Anordnung der Tische. Antippen, und der Raum wird neu gestellt.'],
+    ['.zoombar','Plan vergrößern (+) oder verkleinern (−). Antippen der Prozentzahl setzt zurück. Vergrößert verschiebst du den Plan mit einem Finger auf einer freien Fläche.'],
     ['.stepper','Anzahl der Einzel- oder Doppeltische einstellen.'],
     ['#foldFine','Einzelne Tische hinzufügen, im Raum ziehen und drehen. Auf freiem Boden ein Feld aufziehen markiert mehrere.'],
     ['[data-lg="lose"]','Lost eine Person aus. Ihr Platz leuchtet im Plan auf.'],
