@@ -31,26 +31,78 @@ a.tile:hover{transform:translateY(-2px);border-color:#b9c9e4;box-shadow:0 10px 2
 .cat{min-height:210px}
 .soon{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;color:var(--muted);min-height:180px}
 footer{margin-top:40px;color:var(--muted);font-size:13px}
+
+/* ===== Raum-Ansicht (Bild 1672x941, Blick in den Raum) ===== */
+body.room{min-height:100vh;background:#2f5fc0}
+.roombg{position:fixed;inset:0;z-index:-1;background:#2f5fc0 url(../bilder/lernlabor-raum.webp) center/cover no-repeat}
+/* .stage liegt deckungsgleich auf dem Bild (Bildpixel), JS skaliert es wie "cover".
+   Elemente mit data-quad werden perspektivisch auf eine Flaeche im Bild gelegt. */
+.stage{position:fixed;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;pointer-events:none}
+.stage [data-quad]{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto}
+.room .back{position:fixed;left:16px;top:14px;z-index:2;background:rgba(255,255,255,.92);color:#1c2633;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,35,70,.6)}
+/* Tafel links an der Wand */
+.room header{margin:0;width:400px;height:520px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:50px 24px 0 84px}
+.room h1{font-size:68px;line-height:1;color:#1c2633}
+.room header p{font-size:36px;font-weight:600;margin:18px 0 0;line-height:1.25;color:#3d4a5c;max-width:none}
+/* Kurs-Schild, steht aufrecht auf einem Tisch (Position in Bildpixeln: --x Mitte, --y Unterkante, --w Breite) */
+.lab{position:absolute;left:calc(var(--x)*1px - var(--w)*.5px);top:auto;bottom:calc(941px - var(--y)*1px);width:calc(var(--w)*1px);
+  display:flex;align-items:center;justify-content:center;padding:12px 14px;border-radius:10px;pointer-events:auto;
+  background:#fff;border:2px dashed #b9c6d8;color:#5e6b7b;font-size:17px;font-weight:700;text-align:center;text-decoration:none;line-height:1.2;
+  box-shadow:0 8px 16px -10px rgba(20,35,70,.6)}
+a.lab{border:2px solid #d6dde6;color:#1c2633}
+a.lab:hover{background:#f4f8ff}
+@media (max-width:700px),(max-height:480px),(max-aspect-ratio:1/1){
+  .stage{position:static;width:auto;height:auto;transform:none!important;pointer-events:auto}
+  .stage [data-quad]{position:static;transform:none!important}
+  .room .wrap{padding-top:72px}
+  .room header{width:auto;height:auto;background:#fff;border:9px solid #4a5468;border-radius:10px;padding:18px;margin-bottom:16px}
+  .room h1{font-size:34px}.room header p{font-size:15px;margin-top:6px}
+  .lab{position:static;width:auto;padding:22px 16px;font-size:16px;border-radius:14px}
+}
 </style>
 </head>
-<body>
+<body class="room">
+<div class="roombg" aria-hidden="true"></div>
 <div class="wrap">
   <a class="back" href="../">← Startseite</a>
-  <header>
-    <h1>Lernlabor</h1>
-    <p>Kurse und Lernstationen zu einzelnen Themen.</p>
-  </header>
-  <main class="grid">
-    <div class="tile soon">Hier entstehen bald die ersten Kurse.</div>
-    <!-- Neue Kachel: diesen Block kopieren, href und Texte anpassen
-    <a class="tile" href="ordnername/">
-      <span class="ico"></span>
-      <h2>Name</h2>
-      <p>Kurze Beschreibung.</p>
-      <span class="go">Öffnen →</span>
-    </a>
-    -->
-  </main>
+  <div class="stage" id="stage">
+    <!-- Tafel links an der Wand: Innenflaeche im Bild (oben links, oben rechts, unten rechts, unten links) -->
+    <header data-quad="180,173 368,223 368,387 180,423">
+      <h1>Lernlabor</h1>
+      <p>Kurse und Lernstationen zu einzelnen Themen.</p>
+    </header>
+    <main>
+      <!-- Tisch vorne links -->
+      <div class="lab" style="--x:573;--y:628;--w:250">Hier entstehen bald die ersten Kurse.</div>
+      <!-- Neuer Kurs: <a class="lab" href="ordnername/" style="--x:…;--y:…;--w:220">Name</a>
+           Tisch vorne rechts:  --x:1095;--y:628
+           Tisch hinten links:  --x:610;--y:488
+           Tisch hinten rechts: --x:1040;--y:488 -->
+    </main>
+  </div>
 </div>
+<script>
+/* Legt jedes [data-quad]-Element perspektivisch auf seine Flaeche im Bild */
+(function(){
+  const W=1672,H=941,stage=document.getElementById('stage'),mq=matchMedia('(max-width:700px),(max-height:480px),(max-aspect-ratio:1/1)');
+  function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;
+    [A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=0;r<n;r++){if(r===i)continue;const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i];}}
+    return b.map((v,i)=>v/A[i][i]);}
+  function quad(el){
+    const q=el.dataset.quad.trim().split(/\s+/).map(p=>p.split(',').map(Number)),w=el.offsetWidth,h=el.offsetHeight,src=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
+    for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+    const [a,b1,c,d,e,f,g,hh]=solve(A,b);
+    el.style.transform=`matrix3d(${a},${d},0,${g},${b1},${e},0,${hh},0,0,1,0,${c},${f},0,1)`;
+  }
+  function fit(){
+    if(mq.matches){stage.style.transform='';return;}
+    const s=Math.max(innerWidth/W,innerHeight/H);
+    stage.style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`;
+  }
+  stage.querySelectorAll('[data-quad]').forEach(quad);
+  fit();addEventListener('resize',fit);
+  if(document.fonts)document.fonts.ready.then(()=>stage.querySelectorAll('[data-quad]').forEach(quad));
+})();
+</script>
 </body>
 </html>
