@@ -132,23 +132,35 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .roomcol{flex:0 1 auto;min-width:0;max-width:100%}
 .side{flex:0 0 350px;width:350px;box-sizing:border-box;position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:980px){.layout{flex-direction:column;align-items:stretch}.side{flex:none;width:auto;position:static;max-height:none}.roomcol{width:100%}}
+.nav .navundo{display:none}
 @media (max-width:600px){
+.app{padding-block:8px 20px;gap:8px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+body{line-height:1.3}
 header{flex-wrap:nowrap;gap:8px}
 h1{font-size:19px;gap:8px;white-space:nowrap}
 header .vidbtn{margin-left:0;padding:5px 11px;font-size:13px;gap:5px;flex:none}
 header #btnVideo{margin-left:auto}
 header .helpbtn{padding:0;width:30px;height:30px;justify-content:center;font-size:0;gap:0}
-.classbar{margin:10px 0 2px;gap:6px}
-.classbar .ctab{padding:7px 11px;font-size:14.5px}
-.classbar .ctab.edit{padding:6px 4px;font-size:13px;gap:4px}
+.classbar{margin:0;gap:6px}
+.classbar .ctab{padding:6px 11px;font-size:14.5px}
+.classbar .ctab.edit{padding:5px 4px;font-size:13px;gap:4px}
 .classbar .ctab.edit .ico{width:15px;height:15px}
-.layout{gap:10px}
+.classbar .undoall,.classbar .grow{display:none}
+.layout{gap:8px}
 .layout>.roomcol{display:contents}
-.nav{order:1;gap:1px;padding:2px}
-.nav button{padding:5px 10px;font-size:14px}
-.layout>.side{order:2;max-height:44vh;max-height:44svh;overflow:auto;overscroll-behavior:contain;padding:10px 12px;gap:8px}
-.side .pane{gap:8px}
+.nav{order:1;gap:0;padding:2px;align-items:center}
+.nav button{padding:4px 9px;font-size:14px;line-height:1.15}
+.nav .navundo{display:inline-flex;margin-left:auto;padding:4px 10px;background:none}
+.nav .navundo .ico{width:20px;height:20px;color:var(--ink)}
+.nav .navundo:disabled .ico{color:#9aa6b6}
+.layout>.side{order:2;max-height:42vh;max-height:42svh;overflow:auto;overscroll-behavior:contain;padding:8px 10px;gap:6px}
+.side .pane{gap:6px}
+.side h2{margin:0}
 .room,#gameCard{order:3}
+.card{padding:8px;gap:8px}
+.roomframe{max-width:100%}
+.plantools{left:6px;right:6px;transform:none;max-width:none;justify-content:center;flex-wrap:wrap;top:5%}
+.ptool{padding:4px 7px!important;font-size:12.5px}
 }
 .card{background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(20,40,70,.06),0 14px 34px -20px rgba(20,40,70,.3);min-width:0;display:flex;flex-direction:column;gap:12px}
 .room{align-items:center}
@@ -414,6 +426,7 @@ details[open] summary{margin-bottom:10px}
         <button data-panel="lose"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2.5"/><circle cx="6.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="17" cy="13" r="2.3"/><path d="M12.5 21c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6"/></svg>Losgenerator</button>
         <button data-panel="spiel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M21 3 10 13"/></svg>Minispiel</button>
         <button data-panel="export"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>Export</button>
+        <button class="navundo" id="btnUndoNav" disabled title="Nichts zum Rückgängigmachen" aria-label="Rückgängig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       </nav>
       <div class="card room">
         <div class="custom" id="customPanel" hidden>
@@ -450,6 +463,7 @@ details[open] summary{margin-bottom:10px}
         </div>
           <button class="ptool" id="btnView" title="Ansicht wechseln" aria-label="Ansicht wechseln"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="viewTxt">Schüleransicht</span></button>
           <button class="ptool" id="btn3D" title="Sitzplan in 3D ansehen – praktisch für Vertretungen" aria-label="3D-Ansicht"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6l8-4.4M12 11.6v9.6"/></svg>3D</button>
+          <button class="ptool" id="btnZoomReset" hidden title="Zoom zurücksetzen" aria-label="Zoom zurücksetzen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M7.5 10.5h6"/></svg> </button>
           <button class="ptool" id="btnPrintTop" title="Drucken" aria-label="Drucken"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
         </div>
         <div class="roomscroll" id="roomScroll">
@@ -897,7 +911,7 @@ let undoStack=[],lastJSON=null,lastPush=0;
 function save(){const j=JSON.stringify(S);
   if(lastJSON!==null&&j!==lastJSON){const now=Date.now();if(now-lastPush>700||!undoStack.length){undoStack.push(lastJSON);if(undoStack.length>50)undoStack.shift();}lastPush=now;}
   lastJSON=j;try{localStorage.setItem(KEY,j);}catch(e){}updUndo();}
-function updUndo(){const b=document.getElementById('btnUndoAll');if(b){b.disabled=!undoStack.length;b.title=undoStack.length?'Letzte Änderung rückgängig machen (Strg+Z)':'Nichts zum Rückgängigmachen';}}
+function updUndo(){['btnUndoAll','btnUndoNav'].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=!undoStack.length;b.title=undoStack.length?'Letzte Änderung rückgängig machen (Strg+Z)':'Nichts zum Rückgängigmachen';}});}
 function undoAll(){if(!undoStack.length){toast('Nichts zum Rückgängigmachen.');return;}
   const prev=undoStack.pop();const o=JSON.parse(prev);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o);S.classes.forEach(clean);
   lastJSON=prev;lastPush=0;try{localStorage.setItem(KEY,prev);}catch(e){}
@@ -1731,11 +1745,19 @@ function renderRoom(anim){
 }
 function availW(){const lay=$('layout'),side=$('side'),stacked=window.matchMedia('(max-width:980px)').matches;return Math.max(240,(stacked?lay.clientWidth:lay.clientWidth-side.offsetWidth-16)-28);}
 function sizeRoom(){
-  const c=cur(),svg=$('room'),aw=availW(),k=aw/c.room.w;
-  svg.style.width=Math.floor(c.room.w*k)+'px';svg.style.height=Math.floor(c.room.h*k)+'px';
+  const c=cur(),svg=$('room'),aw=availW(),k0=aw/c.room.w,z=zoomF(),k=k0*z;
+  svg.style.width=Math.floor(c.room.w*k)+'px';svg.style.height=Math.floor(c.room.h*k)+'px';svg.style.maxWidth=z>1?'none':'';
   $('roomScroll').style.width=Math.min(aw,Math.floor(c.room.w*k))+'px';
+  const zb=$('btnZoomReset');if(zb){zb.hidden=z<=1.001;zb.lastChild.textContent=Math.round(z*100)+' %';}
 }
-function setZoom(z){S.zoom=clamp(Math.round(z*20)/20,0.4,2.5);save();sizeRoom();}
+function zoomF(){return typeof S.zoom==='number'?clamp(S.zoom,1,3):1;}
+function setZoom(z,fx,fy){/* fx,fy: Bildschirmpunkt, der beim Zoomen stehen bleibt */
+  const sc=$('roomScroll'),svgEl=$('room'),r0=svgEl.getBoundingClientRect(),old=zoomF();
+  S.zoom=clamp(z,1,3);if(Math.abs(S.zoom-1)<0.04)S.zoom=1;sizeRoom();
+  const f=zoomF()/old;if(fx==null){fx=r0.left+Math.min(r0.width,sc.clientWidth)/2;fy=window.innerHeight/2;}
+  const ox=(fx-r0.left)*(f-1),oy=(fy-r0.top)*(f-1);
+  sc.scrollLeft+=ox;if(oy)window.scrollBy(0,oy);
+  clearTimeout(setZoom.t);setZoom.t=setTimeout(save,400);}
 window.addEventListener('resize',()=>sizeRoom());
 
 /* ---------- Vorschaubilder der Anordnungen ---------- */
@@ -1933,7 +1955,38 @@ $('ruleAddFront').onclick=()=>{const c=cur(),f=$('ruleF').value;if(!f){toast('Bi
 function rulePop(o){$('rulePop').hidden=!o;$('btnAddRule').setAttribute('aria-expanded',String(o));$('btnAddRule').textContent=o?'Schließen':'+ Regel';}
 $('btnAddRule').onclick=()=>rulePop($('rulePop').hidden);
 document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-rt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-rtp]').forEach(x=>x.hidden=x.dataset.rtp!==b.dataset.rt);});
-$('btnUndoAll').onclick=undoAll;
+$('btnUndoAll').onclick=undoAll;$('btnUndoNav').onclick=undoAll;
+
+/* ---------- Plan zoomen: zwei Finger (Pinch), Strg+Mausrad / Trackpad ---------- */
+(function(){
+  const sc=$('roomScroll'),tp=new Map();let pz=null;
+  function cancelDrags(){
+    if(tdrag){tdrag.items.forEach(it=>{it.t.x=it.ox;it.t.y=it.oy;});tdrag=null;renderRoom();}
+    if(marq){marq.el.remove();marq=null;}
+    if(ghost){ghost.remove();ghost=null;}if(hot){hot.classList.remove('hot');hot=null;}ndrag=null;
+  }
+  const mid=()=>{const[a,b]=[...tp.values()];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))};};
+  window.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||!e.target.closest||!e.target.closest('#roomScroll'))return;
+    tp.set(e.pointerId,[e.clientX,e.clientY]);
+    if(tp.size===2){cancelDrags();const m=mid();pz={z:zoomF(),d:m.d,x:m.x,y:m.y};}
+    if(pz){e.stopPropagation();e.preventDefault();}
+  },true);
+  window.addEventListener('pointermove',e=>{
+    if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);
+    if(!pz)return;e.stopPropagation();e.preventDefault();
+    if(tp.size<2)return;const m=mid();
+    sc.scrollLeft-=m.x-pz.x;window.scrollBy(0,-(m.y-pz.y));pz.x=m.x;pz.y=m.y;
+    setZoom(pz.z*m.d/pz.d,m.x,m.y);
+  },true);
+  const end=e=>{if(!tp.has(e.pointerId))return;tp.delete(e.pointerId);if(pz){e.stopPropagation();if(!tp.size)pz=null;}};
+  window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+  sc.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoomF()*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY);},{passive:false});
+  /* Safari-Trackpad */
+  let g0=1;sc.addEventListener('gesturestart',e=>{e.preventDefault();g0=zoomF();});
+  sc.addEventListener('gesturechange',e=>{e.preventDefault();setZoom(g0*e.scale,e.clientX,e.clientY);});
+  $('btnZoomReset').onclick=()=>setZoom(1);
+})();
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select')){e.preventDefault();undoAll();}});
 $('ruleAlt').onchange=e=>{const c=cur();c.rules.alt=e.target.checked;if(c.rules.alt&&!c.students.some(s=>s.g))toast('Lege zuerst bei „Klassen“ fest, wer m und wer w ist.');commit();};
 $('btnSetG').onclick=()=>setPanel('klasse');
@@ -3220,7 +3273,7 @@ document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.quer
     ['#classTabs .ctab','Deine Klassen. Antippen wechselt die Klasse. Jede Klasse hat ihre eigenen Tische, Namen und Regeln.'],
     ['#btnAddClass','Neue Klasse anlegen: Namen eintippen oder eine Spalte aus Excel hineinkopieren.'],
     ['#btnKlasse','Klassen umbenennen, Namen ergänzen, ändern oder löschen.'],
-    ['#btnUndoAll','Macht die letzte Änderung rückgängig. Mehrmals tippen geht weiter zurück.'],
+    ['#btnUndoAll,#btnUndoNav','Macht die letzte Änderung rückgängig. Mehrmals tippen geht weiter zurück.'],
     ['[data-panel="tische"]','Tischordnung: Vorlage wählen (Reihen, U-Form, Kammform …), Anzahl der Tische einstellen und einzelne Tische verschieben.'],
     ['[data-panel="plan"]','Verteilen: Alle per Zufall auf die Plätze setzen, Namen von Hand ziehen und Regeln festlegen.'],
     ['[data-panel="lose"]','Losgenerator: Wer ist dran? Oder die Klasse per Zufall in Paare und Gruppen einteilen.'],
