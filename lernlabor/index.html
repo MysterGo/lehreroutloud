@@ -34,15 +34,15 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 
 /* ===== Raum-Ansicht (Bild 1672x941, Blick in den Raum) ===== */
 body.room{min-height:100vh;background:#2f5fc0}
-.roombg{position:fixed;inset:0;z-index:-1;background:#2f5fc0 url(../bilder/lernlabor-raum.webp) center/cover no-repeat}
+.roombg{position:fixed;inset:0;z-index:-1;background:#2f5fc0 url(../bilder/lernlabor-raum.webp?v=2) center/cover no-repeat}
 /* .stage liegt deckungsgleich auf dem Bild (Bildpixel), JS skaliert es wie "cover".
    Elemente mit data-quad werden perspektivisch auf eine Flaeche im Bild gelegt. */
 .stage{position:fixed;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;pointer-events:none}
 .stage [data-quad]{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto}
 .room .back{position:fixed;left:16px;top:14px;z-index:2;background:rgba(255,255,255,.92);color:#1c2633;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,35,70,.6)}
 /* Tafel links an der Wand */
-.room header{margin:0;width:400px;height:520px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:50px 24px 0 84px}
-.room h1{font-size:68px;line-height:1;color:#1c2633}
+.room header{margin:0;width:400px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:140px 8px 0 44px}
+.room h1{font-size:84px;letter-spacing:-.02em;line-height:1;color:#1c2633}
 .room header p{font-size:36px;font-weight:600;margin:18px 0 0;line-height:1.25;color:#3d4a5c;max-width:none}
 /* Kurs-Schild, steht aufrecht auf einem Tisch (Position in Bildpixeln: --x Mitte, --y Unterkante, --w Breite) */
 .lab{position:absolute;left:calc(var(--x)*1px - var(--w)*.5px);top:auto;bottom:calc(941px - var(--y)*1px);width:calc(var(--w)*1px);
@@ -69,11 +69,9 @@ a.lab:hover{background:#f4f8ff}
     <!-- Tafel links an der Wand: Innenflaeche im Bild (oben links, oben rechts, unten rechts, unten links) -->
     <header data-quad="180,173 368,223 368,387 180,423">
       <h1>Lernlabor</h1>
-      <p>Kurse und Lernstationen zu einzelnen Themen.</p>
     </header>
     <main>
       <!-- Tisch vorne links -->
-      <div class="lab" style="--x:573;--y:628;--w:250">Hier entstehen bald die ersten Kurse.</div>
       <!-- Neuer Kurs: <a class="lab" href="ordnername/" style="--x:…;--y:…;--w:220">Name</a>
            Tisch vorne rechts:  --x:1095;--y:628
            Tisch hinten links:  --x:610;--y:488
