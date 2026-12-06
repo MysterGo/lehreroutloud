@@ -132,6 +132,24 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .roomcol{flex:0 1 auto;min-width:0;max-width:100%}
 .side{flex:0 0 350px;width:350px;box-sizing:border-box;position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:980px){.layout{flex-direction:column;align-items:stretch}.side{flex:none;width:auto;position:static;max-height:none}.roomcol{width:100%}}
+@media (max-width:600px){
+header{flex-wrap:nowrap;gap:8px}
+h1{font-size:19px;gap:8px;white-space:nowrap}
+header .vidbtn{margin-left:0;padding:5px 11px;font-size:13px;gap:5px;flex:none}
+header #btnVideo{margin-left:auto}
+header .helpbtn{padding:0;width:30px;height:30px;justify-content:center;font-size:0;gap:0}
+.classbar{margin:10px 0 2px;gap:6px}
+.classbar .ctab{padding:7px 11px;font-size:14.5px}
+.classbar .ctab.edit{padding:6px 4px;font-size:13px;gap:4px}
+.classbar .ctab.edit .ico{width:15px;height:15px}
+.layout{gap:10px}
+.layout>.roomcol{display:contents}
+.nav{order:1;gap:1px;padding:2px}
+.nav button{padding:5px 10px;font-size:14px}
+.layout>.side{order:2;max-height:44vh;max-height:44svh;overflow:auto;overscroll-behavior:contain;padding:10px 12px;gap:8px}
+.side .pane{gap:8px}
+.room,#gameCard{order:3}
+}
 .card{background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(20,40,70,.06),0 14px 34px -20px rgba(20,40,70,.3);min-width:0;display:flex;flex-direction:column;gap:12px}
 .room{align-items:center}
 .roombar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;width:100%;background:var(--surface);padding-block:0 10px}
@@ -374,7 +392,7 @@ details[open] summary{margin-bottom:10px}
 <div class="app">
   <header>
     <h1><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="2" width="16" height="3" rx="1" fill="#fff"/><rect x="2" y="8" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="10" y="8" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="2" y="13" width="6" height="3" rx="1" fill="#f3e2c4"/><rect x="10" y="13" width="6" height="3" rx="1" fill="#f3e2c4"/></svg></span>Der Sitzplaner</h1>
-    <button class="vidbtn" id="btnVideo" title="Das Erklärvideo ansehen"><span aria-hidden="true">▶</span> Video: So geht’s</button>
+    <button class="vidbtn" id="btnVideo" title="Das Erklärvideo ansehen"><span aria-hidden="true">▶</span> Video</button>
     <button class="vidbtn helpbtn" id="btnHelp" aria-pressed="false" title="Hilfsmodus: über ein Feld fahren zeigt eine Erklärung"><span aria-hidden="true">?</span> Hilfe</button>
   </header>
   <div class="classbar">
@@ -3170,7 +3188,7 @@ document.querySelectorAll('[data-cam3]').forEach(b=>b.onclick=()=>{document.quer
     <source src="media/sitzplaner-video.mp4?v=3" type="video/mp4">
   </video>
   <div class="vidfoot">
-    <p><b>Der Sitzplaner in 45 Sekunden.</b> Später findest du das Video oben rechts unter „Video: So geht’s“. Daneben schaltet „Hilfe“ den Hilfsmodus an: Dann erklärt jedes Feld sich selbst, wenn du darüber fährst.</p>
+    <p><b>Der Sitzplaner in 45 Sekunden.</b> Später findest du das Video oben unter „Video“. Daneben schaltet „Hilfe“ den Hilfsmodus an: Dann erklärt jedes Feld sich selbst, wenn du darüber fährst.</p>
     <button class="primary" id="vidClose">Los geht’s</button>
   </div>
 </dialog>
