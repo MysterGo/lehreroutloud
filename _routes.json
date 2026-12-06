@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/kurse/*"],
+  "include": ["/kurse/*", "/api/*", "/rueckmeldungen", "/rueckmeldungen/"],
   "exclude": ["/kurse/", "/kurse/index.html"]
 }

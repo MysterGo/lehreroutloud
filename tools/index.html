@@ -51,6 +51,31 @@ a.desk:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,35,
 .desk h2{margin:0;font-size:19cqh;line-height:1.1;font-weight:800}
 .desk p{margin:2cqh 0 0;font-size:11cqh;line-height:1.25;color:var(--muted)}
 .desk .go{display:block;margin-top:5cqh;font-size:12.5cqh}
+/* ===== Rückmeldung ===== */
+button.desk{font:inherit;text-align:left;cursor:pointer;width:calc(100% - 4.4cqw)}
+button.desk:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,35,70,.55)}
+dialog.fb{width:min(460px,calc(100vw - 24px));border:0;border-radius:20px;padding:22px;color:var(--ink);box-shadow:0 24px 60px -20px rgba(20,35,70,.6)}
+dialog.fb::backdrop{background:rgba(20,30,50,.45)}
+.fb h2{margin:0 0 12px;font-size:22px;font-weight:800}
+.fb .wahl{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:12px}
+.fb .wahl button{flex:1;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:9px;padding:8px;background:none;color:var(--muted);cursor:pointer}
+.fb .wahl button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,35,70,.15)}
+.fb label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+.fb select,.fb textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.fb select:focus,.fb textarea:focus{border-color:var(--accent)}
+.fb textarea{min-height:130px;resize:vertical}
+.fb .tool{margin-bottom:10px}
+.fb .hinweis{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.fb .web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb .knoepfe{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.fb .knoepfe button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:11px;padding:10px 18px;cursor:pointer}
+.fb .ab{background:var(--bg);color:var(--ink)}
+.fb .senden{background:var(--accent);color:#fff}
+.fb .senden:disabled{opacity:.6;cursor:default}
+.fb .status{margin:10px 0 0;font-weight:600;font-size:14px}
+.fb .status.fehler{color:#b42318}
+.fb .danke{text-align:center;padding:10px 0}
+.fb .danke p{color:var(--muted);margin:0 0 14px}
 /* Hochkant / kleine Bildschirme: normale Liste */
 @media (max-width:700px),(max-height:480px),(max-aspect-ratio:1/1){
   .spot{position:static;width:auto;height:auto;container-type:normal}
@@ -60,6 +85,7 @@ a.desk:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,35,
   .room .grid{display:grid;gap:12px}
   .desk{margin:0;height:auto;padding:16px;gap:14px;border-radius:14px;border:6px solid #f4f6f9;box-shadow:0 14px 30px -18px rgba(20,35,70,.7)}
   .desk .ico{width:48px;height:48px;border-radius:12px}.desk .ico svg{width:26px;height:26px}
+  button.desk{width:100%}
   .desk h2{font-size:20px}.desk p{font-size:14px;margin-top:2px}.desk .go{font-size:15px;margin-top:6px}
 }
 </style>
@@ -81,13 +107,73 @@ a.desk:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,35,
         <div><h2>Der Sitzplaner</h2><p>Tische stellen, Schüler verteilen, drucken.</p><span class="go">Öffnen →</span></div>
       </a>
     </div>
+    <!-- Rückmeldung: Tisch 5 und 6 (unten) -->
+    <div class="spot" style="--x:388;--y:679;--w:358;--h:105">
+      <button type="button" class="desk" data-fb="verbesserung" style="--c:var(--t3);--cs:var(--t3s)">
+        <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5l2 2 4-4"/></svg></span>
+        <div><h2>Verbesserung</h2><p>Was können wir besser machen?</p><span class="go">Schreiben →</span></div>
+      </button>
+    </div>
+    <div class="spot" style="--x:918;--y:679;--w:356;--h:105">
+      <button type="button" class="desk" data-fb="wunsch" style="--c:var(--t2);--cs:var(--t2s)">
+        <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+        <div><h2>Tool-Wunsch</h2><p>Welches Tool fehlt dir?</p><span class="go">Wünschen →</span></div>
+      </button>
+    </div>
     <!-- Weitere Tools: Block oben kopieren und Position eines freien Tisches eintragen
          Tisch 2 rechts oben:   --x:916;--y:272;--w:356;--h:99
          Tisch 3 links Mitte:   --x:388;--y:474;--w:358;--h:102
          Tisch 4 rechts Mitte:  --x:918;--y:474;--w:355;--h:102
-         Tisch 5 links unten:   --x:388;--y:679;--w:358;--h:105
-         Tisch 6 rechts unten:  --x:918;--y:679;--w:356;--h:105 -->
+         (Tisch 5 und 6 unten: Rückmeldung) -->
   </main>
 </div>
+<dialog class="fb" id="fb" aria-labelledby="fbTitel">
+  <form id="fbForm" novalidate>
+    <h2 id="fbTitel">Rückmeldung</h2>
+    <div class="wahl" role="group" aria-label="Art">
+      <button type="button" data-art="verbesserung" aria-pressed="true">Verbesserung</button>
+      <button type="button" data-art="wunsch" aria-pressed="false">Tool-Wunsch</button>
+    </div>
+    <div class="tool">
+      <label for="fbTool">Tool</label>
+      <select id="fbTool"><option>Der Sitzplaner</option><option>Webseite allgemein</option></select>
+    </div>
+    <label for="fbText" id="fbLabel">Dein Vorschlag</label>
+    <textarea id="fbText" maxlength="1500" required></textarea>
+    <input class="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="hinweis">Anonym. Bitte keine Namen oder Kontaktdaten.</p>
+    <p class="status" id="fbStatus" role="status"></p>
+    <div class="knoepfe"><button type="button" class="ab" id="fbAb">Abbrechen</button><button type="submit" class="senden" id="fbSenden">Senden</button></div>
+  </form>
+  <div class="danke" id="fbDanke" hidden><h2>Danke!</h2><p>Deine Rückmeldung ist angekommen.</p><div class="knoepfe" style="justify-content:center"><button type="button" class="senden" id="fbZu">Schließen</button></div></div>
+</dialog>
+<script>
+(function(){
+  var d=document.getElementById('fb'),f=document.getElementById('fbForm'),t=document.getElementById('fbText'),
+      tool=f.querySelector('.tool'),lab=document.getElementById('fbLabel'),st=document.getElementById('fbStatus'),
+      send=document.getElementById('fbSenden'),danke=document.getElementById('fbDanke'),art='verbesserung';
+  var TEXT={verbesserung:['Verbesserung','Dein Vorschlag','Was stört dich, was fehlt?'],wunsch:['Tool-Wunsch','Dein Wunsch','Welches Tool würde dir im Schulalltag helfen?']};
+  function setArt(a){art=a;
+    f.querySelectorAll('.wahl button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.art===a)});
+    tool.hidden=a!=='verbesserung';document.getElementById('fbTitel').textContent=TEXT[a][0];
+    lab.textContent=TEXT[a][1];t.placeholder=TEXT[a][2];}
+  function oeffnen(a){setArt(a);f.hidden=false;danke.hidden=true;st.textContent='';st.className='status';d.showModal();t.focus();}
+  document.querySelectorAll('[data-fb]').forEach(function(b){b.addEventListener('click',function(){oeffnen(b.dataset.fb)})});
+  f.querySelectorAll('.wahl button').forEach(function(b){b.addEventListener('click',function(){setArt(b.dataset.art)})});
+  document.getElementById('fbAb').onclick=function(){d.close()};
+  document.getElementById('fbZu').onclick=function(){d.close()};
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+  f.addEventListener('submit',function(e){e.preventDefault();
+    var text=t.value.trim();
+    if(text.length<3){st.className='status fehler';st.textContent='Bitte schreib kurz etwas.';t.focus();return;}
+    send.disabled=true;st.className='status';st.textContent='Wird gesendet …';
+    fetch('/api/rueckmeldung',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({art:art,tool:art==='verbesserung'?document.getElementById('fbTool').value:'',text:text,web:f.web.value})})
+    .then(function(r){if(!r.ok)throw 0;t.value='';f.hidden=true;danke.hidden=false;})
+    .catch(function(){st.className='status fehler';st.textContent='Das hat nicht geklappt. Bitte später nochmal.';})
+    .then(function(){send.disabled=false;});
+  });
+})();
+</script>
 </body>
 </html>
