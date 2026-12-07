@@ -33,10 +33,12 @@ a.tile:hover{transform:translateY(-2px);border-color:#b9c9e4;box-shadow:0 10px 2
 footer{margin-top:40px;color:var(--muted);font-size:13px}
 
 /* ===== Raum-Ansicht (Bild 1672x941) ===== */
-body.room{min-height:100vh;--sw:max(100vw,177.68vh);--sh:max(100vh,56.28vw)}
+body.room{--vh:1vh}
+@supports (height:1dvh){body.room{--vh:1dvh}}
+body.room{min-height:100vh;--sw:max(100vw,calc(var(--vh)*177.68));--sh:max(calc(var(--vh)*100),56.28vw)}
 .roombg{position:fixed;inset:0;z-index:-1;background:#2f4f9a url(../bilder/tools-raum.webp) center/cover no-repeat}
 /* .spot: Position in Bild-Pixeln ueber --x --y --w --h */
-.spot{position:fixed;left:calc(50vw + var(--sw)*(var(--x)/1672 - .5));top:calc(50vh + var(--sh)*(var(--y)/941 - .5));
+.spot{position:fixed;left:calc(50vw + var(--sw)*(var(--x)/1672 - .5));top:calc(var(--vh)*50 + var(--sh)*(var(--y)/941 - .5));
   width:calc(var(--sw)*var(--w)/1672);height:calc(var(--sh)*var(--h)/941);container-type:size}
 .room .back{position:fixed;left:16px;top:14px;z-index:2;background:rgba(255,255,255,.92);color:#1c2633;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,35,70,.6)}
 .room header{margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
