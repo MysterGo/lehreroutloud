@@ -43,18 +43,21 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
 
 body.home{background:#e7ebf0;min-height:100vh}
 /* Bild 1824x862 (Verhaeltnis 2.116). --sw/--sh = gerenderte Bildgroesse bei "cover" */
-.home{--sw:max(100vw,211.6vh);--sh:max(100vh,47.26vw)}
+/* iPad-Safari: vh = Hoehe ohne Leisten, das Bild fuellt aber nur die sichtbare Flaeche -> dvh */
+.home{--vh:1vh}
+@supports (height:1dvh){.home{--vh:1dvh}}
+.home{--sw:max(100vw,calc(var(--vh)*211.6));--sh:max(calc(var(--vh)*100),47.26vw)}
 .roombg{position:fixed;inset:0;z-index:-2;background:#e7ebf0 url(bilder/klassenzimmer.webp) center/cover no-repeat}
 /* Begruessung oben auf der Tafel (Tafel y 234-474: Kopf 234-300, Kacheln 300-474) */
 .home header{position:fixed;margin:0;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  left:calc(50vw + var(--sw)*(570/1824 - .5));top:calc(50vh + var(--sh)*(238/862 - .5));width:calc(var(--sw)*620/1824);height:calc(var(--sh)*44/862)}
+  left:calc(50vw + var(--sw)*(570/1824 - .5));top:calc(var(--vh)*50 + var(--sh)*(238/862 - .5));width:calc(var(--sw)*620/1824);height:calc(var(--sh)*44/862)}
 .home header h1{font-size:calc(var(--sw)*.0215);line-height:1.05;letter-spacing:-.01em}
 /* Spruch unter den Kacheln, noch auf der Tafel */
 .home header p{position:absolute;left:0;right:0;top:calc(var(--sh)*208/862);margin:0;font-size:calc(var(--sw)*.0095);max-width:none;line-height:1.2;color:#3d4a5c}
 .home .wrap{max-width:none;padding:0}
 /* Tafel-Innenflaeche im Bild: x 570-1190, y 234-474 */
 .home .board{position:fixed;margin:0;
-  left:calc(50vw + var(--sw)*(570/1824 - .5));top:calc(50vh + var(--sh)*(282/862 - .5));
+  left:calc(50vw + var(--sw)*(570/1824 - .5));top:calc(var(--vh)*50 + var(--sh)*(282/862 - .5));
   width:calc(var(--sw)*620/1824);height:calc(var(--sh)*162/862);
   container-type:size;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--sw)*.0085);padding:calc(var(--sw)*.0095)}
 .home .tile>*{flex-shrink:0}
@@ -66,7 +69,7 @@ body.home{background:#e7ebf0;min-height:100vh}
 .home .go{display:none}
 @container (max-width:470px){.home .tile p{display:none}.home .tile h2{font-size:4.2cqw}.home .go{font-size:2.8cqw}}
 /* Tuer rechts im Bild (x 1233-1340, y 331-552) = Eingang zu "Klassen & Kurse" */
-.home{--x0:calc(50vw - var(--sw)/2);--y0:calc(50vh - var(--sh)/2);--iw:var(--sw);--ih:var(--sh)}
+.home{--x0:calc(50vw - var(--sw)/2);--y0:calc(var(--vh)*50 - var(--sh)/2);--iw:var(--sw);--ih:var(--sh)}
 .door{position:fixed;z-index:1;left:calc(var(--x0) + var(--iw)*1233/1824);top:calc(var(--y0) + var(--ih)*331/862);
   width:calc(var(--iw)*107/1824);height:calc(var(--ih)*221/862);border-radius:3px;color:#1c2633;text-decoration:none;
   transition:background-color .2s,box-shadow .2s}
