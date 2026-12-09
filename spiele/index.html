@@ -12,19 +12,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Caveat:wght@700&display=swap">
 <style>
-/* Raum-Ansicht: Pausenhalle (Bild 1448x1086). .stage liegt deckungsgleich auf dem Bild, JS skaliert wie "cover". */
+/* Raum-Ansicht: Spiele- und Fun-Lernlounge (Bild 1671x941). .stage liegt deckungsgleich auf dem Bild, JS skaliert wie "cover". */
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#2c4a86;color:#1c2633;font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif}
-.roombg{position:fixed;inset:0;z-index:-1;background:#2c4a86 url(../bilder/spiele-raum.webp?v=1) center/cover no-repeat}
+.roombg{position:fixed;inset:0;z-index:-1;background:#2c4a86 url(../bilder/spiele-raum.webp?v=2) center/cover no-repeat}
 .top{position:fixed;left:16px;right:16px;top:14px;z-index:2;display:flex;align-items:center;gap:12px;pointer-events:none}
 .back{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:15px;background:rgba(255,255,255,.92);color:#1c2633;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,35,70,.6)}
 .back:hover{color:#c2410c}
 .top h1{margin:0 auto;font:700 clamp(34px,4.6vw,56px)/1 Caveat,"Comic Sans MS",cursive;color:#fff;text-shadow:0 2px 0 #c2410c,0 6px 18px rgba(20,35,70,.55);transform:rotate(-2deg);padding-right:110px}
-.stage{position:fixed;left:0;top:0;width:1448px;height:1086px;transform-origin:0 0;pointer-events:none}
+.stage{position:fixed;left:0;top:0;width:1671px;height:941px;transform-origin:0 0;pointer-events:none}
 /* Schwebendes Spielfeld über einem Tisch: --x Mitte, --y Tischplatte (Bildpixel) */
 .spot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);width:0;height:0;pointer-events:none}
 .shadow{position:absolute;left:-80px;top:-14px;width:160px;height:28px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,35,70,.38),transparent);animation:sh 3.2s ease-in-out infinite}
-.card{position:absolute;left:-150px;bottom:52px;width:300px;pointer-events:auto;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#1c2633;
+.card{position:absolute;left:-150px;bottom:88px;width:300px;pointer-events:auto;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#1c2633;
   background:#fff;border:3px solid #7ed321;box-shadow:0 18px 30px -14px rgba(20,35,70,.6),0 0 0 6px rgba(126,211,33,.18);animation:fl 3.2s ease-in-out infinite;transition:box-shadow .2s}
 .card:hover,.card:focus-visible{box-shadow:0 22px 36px -14px rgba(20,35,70,.7),0 0 0 9px rgba(126,211,33,.32);outline:none}
 .card svg{width:72px;height:72px;flex:none;border-radius:14px}
@@ -37,7 +37,7 @@ body{margin:0;min-height:100vh;background:#2c4a86;color:#1c2633;font:16px/1.5 Fi
 @keyframes drop{0%{transform:translateY(-4px);opacity:0}15%{opacity:1}70%{transform:translateY(8px);opacity:1}100%{transform:translateY(8px);opacity:0}}
 .more{position:absolute;left:-90px;bottom:30px;width:180px;padding:10px 12px;border-radius:14px;border:2px dashed rgba(255,255,255,.9);background:rgba(255,255,255,.55);color:#33415a;font-weight:700;font-size:15px;text-align:center;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.card,.shadow,.card .fall{animation:none}}
-@media (max-width:700px),(max-height:480px),(max-aspect-ratio:3/4){
+@media (max-width:700px),(max-height:480px),(max-aspect-ratio:1/1){
   .top{position:static;flex-direction:column;align-items:flex-start;padding:14px 16px 0}.top h1{margin:8px 0 0;padding:0;font-size:46px}
   .stage{position:static;width:auto;height:auto;transform:none!important;pointer-events:auto;padding:16px;display:grid;gap:14px}
   .spot{position:static;width:auto;height:auto}.shadow{display:none}
@@ -50,8 +50,8 @@ body{margin:0;min-height:100vh;background:#2c4a86;color:#1c2633;font:16px/1.5 Fi
 <div class="top"><a class="back" href="../">← Startseite</a><h1>Spiel &amp; Spaß</h1></div>
 <div class="stage" id="stage">
   <main>
-    <!-- Tisch mit Tablet (hinten Mitte) -->
-    <div class="spot" style="--x:655;--y:468">
+    <!-- Mittlerer Tisch hinten (Blooket-Kiste) -->
+    <div class="spot" style="--x:780;--y:478">
       <div class="shadow"></div>
       <a class="card" href="codon-faenger/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2a1036"/><circle cx="14" cy="14" r="9" fill="#ffffff10"/><circle cx="50" cy="22" r="6" fill="#ffffff10"/>
 <g class="fall"><circle cx="32" cy="8" r="5.5" fill="#c77dff"/><rect x="30" y="12" width="4" height="10" fill="#f3e9d7"/><circle cx="27" cy="17" r="3.4" fill="#f3e9d7"/><circle cx="37" cy="17" r="3.4" fill="#f3e9d7"/>
@@ -60,16 +60,21 @@ body{margin:0;min-height:100vh;background:#2c4a86;color:#1c2633;font:16px/1.5 Fi
 <text x="32" y="42.6" text-anchor="middle" font-size="5.6" font-weight="800" font-family="Arial" fill="#ffcf3f">UAC</text>
 <circle cx="16" cy="45" r="3" fill="#fff"/><circle cx="48" cy="45" r="3" fill="#fff"/><circle cx="16.6" cy="45.5" r="1.5" fill="#1b0b24"/><circle cx="48.6" cy="45.5" r="1.5" fill="#1b0b24"/></svg><div><b>Codon-Fänger</b><span>Fang die passende tRNA!</span><em>Spielen →</em></div></a>
     </div>
-    <!-- Tisch rechts mit Kartenspielen: Platzhalter -->
-    <div class="spot" style="--x:1240;--y:478"><div class="more">Weitere Spiele folgen</div></div>
-    <!-- Freie Tische für neue Spiele: vorne Mitte --x:760;--y:585 · links --x:270;--y:470 · vorne links --x:150;--y:790 · vorne rechts --x:1180;--y:860 -->
+    <!-- Sicherer Bereich für neue Felder (auch auf iPad 4:3 sichtbar): x 230–1440.
+         Freie Plätze: Tisch vorne Mitte --x:890;--y:600 · Tisch links --x:340;--y:500 · Tisch rechts --x:1400;--y:500 (Rand, wird bei Bedarf nach innen geschoben) -->
   </main>
 </div>
 <script>
 (function(){
-  const W=1448,H=1086,stage=document.getElementById('stage'),mq=matchMedia('(max-width:700px),(max-height:480px),(max-aspect-ratio:3/4)');
-  function fit(){if(mq.matches){stage.style.transform='';return;}
-    const s=Math.max(innerWidth/W,innerHeight/H);stage.style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`;}
+  const W=1671,H=941,stage=document.getElementById('stage'),mq=matchMedia('(max-width:700px),(max-height:480px),(max-aspect-ratio:1/1)');
+  function fit(){const els=stage.querySelectorAll('.card,.more');els.forEach(e=>e.style.translate='');
+    if(mq.matches){stage.style.transform='';return;}
+    const s=Math.max(innerWidth/W,innerHeight/H);stage.style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`;
+    // Felder, die bei schmalen Bildschirmen (z. B. iPad 4:3) aus dem Bild ragen würden, nach innen schieben
+    const m=12;els.forEach(e=>{const r=e.getBoundingClientRect();let dx=0,dy=0;
+      if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;
+      if(r.top<70)dy=70-r.top;else if(r.bottom>innerHeight-m)dy=innerHeight-m-r.bottom;
+      if(dx||dy)e.style.translate=`${dx/s}px ${dy/s}px`;});}
   fit();addEventListener('resize',fit);mq.addEventListener('change',fit);
 })();
 </script>
