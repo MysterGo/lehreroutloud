@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translations-Simulator</title>
+<meta name="description" content="Interaktive Simulation der Translation mit p5.js in echter Geschwindigkeit oder Zeitlupe: Mehrere Ribosomen laufen als Polysom über eine mRNA, die Bindung jeder tRNA wird statistisch aus der Anzahl beladener tRNAs berechnet. Regler für tRNA-Mengen, eine seltene tRNA-Sorte, Initiationsrate, Zelltyp und Zeitlupe; Messwerte mit Vergleich zu Literaturwerten der Elongationsgeschwindigkeit und ein Diagramm der fertigen Proteine.">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<style>
+/* VOICE: sachlich, experimentierfreudig – ein Versuchsaufbau
+   IDEA: Laborprotokoll mit Messkurve neben dem laufenden Versuch
+   PICTURE: die Simulation selbst mit wimmelnden tRNAs über dem Polysom
+   COLOUR and TYPE: Papierweiß/Graphit, Aminosäurefarben als Daten; IBM Plex Sans
+   LAYOUT: Titel + Ziel, Simulation breit, darunter Regler + Messwerte nebeneinander */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#17191c);--card:light-dark(#ffffff,#22252a);--ink:light-dark(#1d2126,#eceae4);--mute:light-dark(#5f6670,#a7adb5);--line:light-dark(#dcd9d0,#383c43);--acc:#d1495b;--soft:light-dark(#f1ece4,#2c3036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font:600 clamp(24px,3.2vw,36px)/1.1 "IBM Plex Sans",sans-serif;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(3vw,14px) 0;font:600 15px/1.4 system-ui,sans-serif"><a href="/lernlabor/sek2/genetik/" style="color:#5f6670;text-decoration:none">← Genetik</a><a href="/" style="color:#5f6670;text-decoration:none;opacity:.75">LehrerOutLoud</a></nav>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 28px}
+.goal{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px 28px;margin:10px 0 14px}
+.goal p{margin:0;max-width:72ch}.goal .note{color:var(--mute);font-size:15px}.def{margin:0 0 8px!important;font-size:15px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:8px 12px}.goal summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+.goal b{color:var(--acc)}
+#sim{position:relative;width:100%;height:clamp(400px,58vh,560px);border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fbfaf6}
+#sim canvas{display:block}
+.clock{position:absolute;right:12px;top:10px;font:600 14px "IBM Plex Sans",sans-serif;background:#ffffffe0;color:#1d2126;border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#fbfaf6cc;text-align:center;padding:20px}
+.start p{margin:0;max-width:46ch;color:#1d2126}
+.start[hidden]{display:none}
+button.big{font-size:18px;min-height:56px;padding:0 28px;border-radius:14px}
+@media(max-width:760px){.goal{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<h1>Translations-Simulator: Polysom in echter Geschwindigkeit</h1>
+<div class="goal">
+  <p><b>Ziel:</b> Translation in echter Geschwindigkeit und statistisch korrekt. Die tRNAs bewegen sich durch Diffusion zufällig durch die Zelle – nur wenn eine passende zufällig an der A-Stelle vorbeikommt, dockt sie an. Je mehr beladene tRNAs einer Sorte, desto häufiger passiert das. Bei <b>1×</b> läuft alles in Echtzeit, mit der Zeitlupe siehst du jeden Schritt.</p>
+  <div class="side"><p class="def"><b>Polysom:</b> Mehrere Ribosomen übersetzen gleichzeitig dieselbe mRNA – hintereinander wie Perlen auf einer Schnur. Jedes trägt eine eigene, unterschiedlich lange Kette. So entstehen aus einer mRNA in kurzer Zeit viele Kopien desselben Proteins.</p>
+  <details class="note"><summary>Vereinfachungen</summary>Zehn tRNA-Sorten statt rund 40, eine mRNA mit 30 Codons, Diffusion nur in der Bildebene. Ein Symbol steht für viele Moleküle; die Diffusionsgeschwindigkeit ist so eingestellt, dass passende tRNAs so oft an der A-Stelle vorbeikommen, wie es die gemessenen Elongationsraten ergeben. Ein Ribosom bedeckt etwa 30 Nukleotide, deshalb halten die Ribosomen Abstand.</details></div>
+</div>
+<div id="sim"><div class="clock" id="clock">0,000 s</div>
+  <div class="start" id="start"><p>Zuerst baut sich am Startcodon AUG ein Ribosom aus kleiner und großer Untereinheit zusammen – dann beginnt die Elongation.</p><button id="go" class="main big">▶ Simulation starten</button></div></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:17px;margin:0 0 10px}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;margin-bottom:12px}
+label input,label select{grid-column:1/-1;width:100%}
+input[type=range]{accent-color:var(--acc);height:28px}
+select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+label output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute);margin:-8px 10px 8px}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 12px}
+.ticks .rt{color:var(--acc);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat b{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.ref h3{font-size:15px;margin:0 0 6px}
+.scale{position:relative;height:74px;margin:0 6px}
+.axis{position:absolute;left:0;right:0;top:30px;height:10px;background:var(--soft);border-radius:5px}
+.band{position:absolute;top:30px;height:10px;border-radius:5px;opacity:.85}
+.band.eu{background:#e8a33d}.band.ba{background:#4d8fd6}
+.blab{position:absolute;top:2px;font-size:12px;white-space:nowrap;transform:translateX(-50%);color:var(--mute)}
+.mark{position:absolute;top:22px;width:4px;height:26px;margin-left:-2px;background:var(--acc);border-radius:2px;transition:left .3s}
+.mlab{position:absolute;top:50px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--acc);white-space:nowrap;transform:translateX(-50%);transition:left .3s}
+.nums{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 6px 8px}
+.src{font-size:13px;color:var(--mute);margin:6px 0 0}
+.obs{font-size:15px;color:var(--mute);margin:12px 0 0;padding-left:20px}
+.obs li{margin-bottom:6px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="grid">
+  <section class="card">
+    <h2>Versuchsbedingungen</h2>
+    <label>Zeitlupe / Tempo<output id="oS">1/10×</output><input type="range" id="sp" min="0" max="11" step="1" value="6"></label>
+    <div class="ticks"><span style="left:0">1/1000×</span><span style="left:54.5%">1/10×</span><span class="rt" style="left:81.8%">1× Echtzeit</span><span style="left:100%">4×</span></div>
+    <p class="hint">Warum wirken die tRNAs in der Zeitlupe noch flott? Bei Diffusion wächst die zurückgelegte Strecke nur mit der Wurzel der Zeit: 100-mal langsamer heißt nur 10-mal kürzere Wege. Erst die Ultra-Zeitlupe macht die Zufallsbewegung gemächlich.</p>
+    <label>Zelltyp<select id="cell"><option value="eu">Eukaryot (z. B. Säugerzelle)</option><option value="ba">Bakterium (E. coli)</option></select></label>
+    <label>tRNAs je Sorte (9 häufige Sorten)<output id="oN">18</output><input type="range" id="n" min="3" max="40" value="18"></label>
+    <label>tRNA-Trp (seltene Sorte, liest UGG)<output id="oT">3</output><input type="range" id="tr" min="1" max="40" value="3"></label>
+    <label>Initiationsrate (neue Ribosomen pro Sekunde)<output id="oI">0,5</output><input type="range" id="ini" min="1" max="20" value="10"></label>
+    <div class="btns"><button id="pause" class="main">Pause</button><button id="reset">Neu starten</button></div>
+  </section>
+  <section class="card">
+    <h2>Messwerte</h2>
+    <div class="stats">
+      <div class="stat"><b id="sR">–</b><span>Elongation, gemessen (Aminosäuren/s)</span></div>
+      <div class="stat"><b id="sP">0</b><span>fertige Proteine</span></div>
+      <div class="stat"><b id="sW">–</b><span>Ø Wartezeit am UGG</span></div>
+      <div class="stat"><b id="sX">0</b><span>abgewiesene tRNAs (falsches Anticodon)</span></div>
+    </div>
+    <div class="ref">
+      <h3>Vergleich mit Literaturwerten</h3>
+      <div class="scale" id="scale">
+        <div class="axis"></div>
+        <div class="band eu" style="left:4%;width:28%"></div><div class="blab" style="left:18%">Eukaryoten 1–8</div>
+        <div class="band ba" style="left:48%;width:36%"></div><div class="blab" style="left:66%">E. coli 12–21</div>
+        <div class="mark" id="mk" style="left:0"></div><div class="mlab" id="ml" style="left:0">Simulation</div>
+      </div>
+      <div class="nums"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25 AS/s</span></div>
+      <p class="src">Literatur: Säugerzellen (Maus) ≈ 5,6 Aminosäuren/s (Ingolia et al. 2011); Eukaryoten allgemein 1–8 AS/s (Ryazanov et al. 1991); E. coli 12–21 AS/s. Zusammengestellt bei BioNumbers (Harvard).</p>
+    </div>
+    <ul class="obs">
+      <li>Wenig tRNA-Trp: Die Ribosomen stauen sich vor UGG – die Proteinbildung wird langsamer, obwohl alle anderen tRNAs reichlich da sind.</li>
+      <li>Leere tRNAs (grau) müssen erst von einer Aminoacyl-tRNA-Synthetase wieder beladen werden.</li>
+      <li>Das Ribosom prüft ständig falsche tRNAs und weist sie ab (grauer Ring an der A-Stelle).</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+<script>
+{
+const T={ // Codon nach Standard-Code; Anticodon ist das Gegenstück 3'→5'
+  Met:{codon:'AUG',col:'#c2185b'}, Ala:{codon:'GCU',col:'#43a047'}, Phe:{codon:'UUC',col:'#ef8f00'},
+  Gly:{codon:'GGA',col:'#1e88e5'}, Lys:{codon:'AAA',col:'#00897b'}, Leu:{codon:'CUG',col:'#8d6e63'},
+  Ser:{codon:'UCU',col:'#ec407a'}, Val:{codon:'GUU',col:'#9e9d24'}, Glu:{codon:'GAA',col:'#3949ab'},
+  Trp:{codon:'UGG',col:'#7b3fd1'}};
+const BODY=['Ala','Leu','Ser','Gly','Lys','Val','Glu','Trp','Phe','Ala','Leu','Gly','Ser','Lys','Val','Phe','Glu','Trp','Ala','Leu','Gly','Ser','Val','Lys','Phe','Glu','Ala','Leu'];
+const SEQ=['Met',...BODY,'STOP']; // 30 Codons
+const FOOT=10; // Ribosom bedeckt ~30 nt
+const SPEEDS=[.001,.002,.005,.01,.02,.05,.1,.25,.5,1,2,4],SPL=['1/1000× Ultra-Zeitlupe','1/500× Ultra-Zeitlupe','1/200× Ultra-Zeitlupe','1/100×','1/50×','1/20×','1/10×','1/4×','1/2×','1× Echtzeit','2×','4×'];
+// Diffusionskoeffizient (px²/s, kalibriert auf Literatur-Elongationsraten), Dauer Peptidbindung + Translokation (s)
+const KIN={eu:{D:85000,proc:.05},ba:{D:420000,proc:.02}};
+const RC=18, RECHARGE=.4, TERM=.15, ASM=.12; // Trefferradius px; Zeiten s
+let P=[],R=[],done=[],trpWaits=[],t=0,nextIni=0,paused=true,started=false,W=800,H=480,mY,cw,m0,rejected=0,adv=0,riboT=0,rate=null;
+const $=id=>document.getElementById(id);
+const par={n:18,tr:3,ini:.5,sp:.1,cell:'eu'};
+const fmt=(v,d=1)=>v.toFixed(d).replace('.',',');
+const expo=m=>-Math.log(1-Math.random())*m;
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+
+function geom(){mY=H-150;m0=Math.max(40,W/12);cw=(W-2*m0)/SEQ.length;}
+const cx=i=>m0+i*cw+cw/2;
+const siteY=()=>mY-26, TOP=30, BOT=()=>mY-8;
+function newParticle(type){return {type,x:Math.random()*(W-40)+20,y:TOP+Math.random()*(BOT()-TOP),charged:true,cool:0,dock:null,rej:0};}
+function syncParticles(){if(!W)return;
+  for(const ty in T){const want=ty==='Trp'?par.tr:par.n;let have=P.filter(p=>p.type===ty);
+    while(have.length<want){const p=newParticle(ty);P.push(p);have.push(p);}
+    while(have.length>want){const p=have.find(q=>!q.dock);if(!p)break;P.splice(P.indexOf(p),1);have.splice(have.indexOf(p),1);}}}
+function reset(){P=[];R=[];done=[];trpWaits=[];t=0;nextIni=0;rejected=0;adv=0;riboT=0;rate=null;syncParticles();
+  started=false;paused=true;$('start').hidden=false;$('pause').textContent='Pause';$('pause').disabled=true;}
+
+// ---------- Diffusion (Brownsche Bewegung in Simulationszeit) ----------
+function diffuse(dt){
+  const sd=Math.sqrt(2*KIN[par.cell].D*dt),bot=BOT();
+  for(const p of P){if(p.dock)continue;
+    if(!p.charged){p.cool-=dt;if(p.cool<=0)p.charged=true;}
+    p.x+=gauss()*sd;p.y+=gauss()*sd;
+    if(p.x<10)p.x=20-p.x;if(p.x>W-10)p.x=2*(W-10)-p.x;if(p.y<TOP)p.y=2*TOP-p.y;if(p.y>bot)p.y=2*bot-p.y;}
+}
+function release(p,x){if(!p)return;p.dock=null;p.charged=false;p.cool=expo(RECHARGE);p.x=x;p.y=siteY()-30;}
+// ---------- Kinetik ----------
+function step(dt){
+  t+=dt;const K=KIN[par.cell];diffuse(dt);
+  // Initiation: kleine UE setzt sich ans Startcodon und wartet, bis eine Met-tRNA in die P-Stelle diffundiert
+  if(t>=nextIni){if(!R.some(r=>r.c<=FOOT+1))R.push({c:1,phase:'scan',hold:0,wait:0,sites:{E:null,P:null,A:null},chain:[],rf:false,flash:0,x:cx(0)});nextIni=t+expo(1/par.ini);}
+  R.sort((a,b)=>b.c-a.c);
+  for(let i=0;i<R.length;i++){
+    const r=R[i],ahead=R[i-1];r.flash=Math.max(0,r.flash-dt);r.hold+=dt;
+    if(r.phase==='scan'){const px=cx(0),py=siteY();
+      for(const p of P)if(!p.dock&&p.charged&&p.type==='Met'&&Math.abs(p.x-px)<RC&&Math.abs(p.y-py)<RC){p.dock=r;p.x=px;p.y=py;r.sites.P=p;r.phase='init';r.hold=0;break;}
+      continue;}
+    if(r.phase==='init'){if(r.hold>=ASM){r.phase='wait';r.hold=0;r.chain=['Met'];}continue;}
+    if(r.phase==='term'){if(r.hold>=TERM){release(r.sites.P,cx(r.c-1));release(r.sites.E,cx(r.c-2));r.phase='gone';}continue;}
+    riboT+=dt;
+    const need=SEQ[r.c];
+    if(r.phase==='wait'){
+      r.wait+=dt;
+      if(need==='STOP'){r.rf=true;if(r.hold>K.proc*3){r.phase='term';r.hold=0;done.push(t);}continue;}
+      const ax=cx(r.c),ay=siteY();
+      for(const p of P){if(p.dock||!p.charged||Math.abs(p.x-ax)>RC||Math.abs(p.y-ay)>RC)continue;
+        if(p.type===need){p.dock=r;r.sites.A=p;p.x=ax;p.y=ay;r.phase='proc';r.hold=0;if(need==='Trp')trpWaits.push(r.wait);break;}
+        else if(t>p.rej){rejected++;r.flash=.03;p.rej=t+.05;}}
+    }else if(r.phase==='proc'){
+      if(r.hold>=K.proc){
+        if(ahead&&ahead.phase!=='gone'&&ahead.c-r.c<=FOOT)continue; // Stau
+        r.chain.push(need);adv++;
+        release(r.sites.E,cx(r.c-2));
+        if(r.sites.P)r.sites.P.charged=false;
+        r.sites={E:r.sites.P,P:r.sites.A,A:null};
+        r.c++;r.phase='wait';r.wait=0;r.hold=0;
+      }
+    }
+  }
+  R=R.filter(r=>r.phase!=='gone');
+}
+
+// ---------- Darstellung ----------
+new p5(s=>{
+  s.setup=()=>{const el=$('sim');W=el.clientWidth;H=el.clientHeight;s.createCanvas(W,H).parent(el);geom();s.textFont('sans-serif');
+    bind('n','oN');bind('tr','oT');bind('ini','oI',v=>fmt(v/20),v=>v/20);bind('sp','oS',v=>SPL[v],v=>SPEEDS[v]);
+    $('cell').onchange=e=>{par.cell=e.target.value;adv=0;riboT=0;rate=null;};reset();};
+  s.windowResized=()=>{const el=$('sim');W=el.clientWidth;H=el.clientHeight;s.resizeCanvas(W,H);geom();};
+  s.draw=()=>{
+    const real=Math.min(s.deltaTime/1000,.05);
+    if(started&&!paused){let sim=real*par.sp;while(sim>0){const d=Math.min(sim,.002);step(d);sim-=d;}measure();}
+    else if(!started){let sim=real*par.sp;while(sim>0){const d=Math.min(sim,.002);diffuse(d);sim-=d;}}
+    render(s);
+  };
+});
+function bind(id,out,show=v=>v,map=v=>v){const el=$(id);const f=()=>{par[id]=map(+el.value);$(out).textContent=show(+el.value);syncParticles();};el.oninput=f;f();}
+function measure(){
+  if(riboT>.5)rate=adv/riboT; // Mittel seit Start (bzw. seit Wechsel des Zelltyps)
+  $('clock').textContent='Simulationszeit '+fmt(t,3)+' s';
+  $('sP').textContent=done.length;$('sX').textContent=rejected;$('sR').textContent=rate===null?'–':fmt(rate);
+  const tw=trpWaits.slice(-15);$('sW').textContent=tw.length?fmt(tw.reduce((a,b)=>a+b,0)/tw.length*1000,0)+' ms':'–';
+  if(rate!==null){const x=Math.min(100,rate/25*100)+'%';$('mk').style.left=x;$('ml').style.left=x;$('ml').textContent='Simulation '+fmt(rate);}
+}
+function render(s){
+  const K=KIN[par.cell];
+  s.background('#fbfaf6');s.noStroke();s.fill('#eef3ee');s.rect(0,0,W,mY);
+  s.fill('#7d8a84');s.textSize(13);s.textAlign(s.LEFT,s.TOP);s.text('Zellplasma: tRNAs (farbig = beladen, grau = leer)',12,10);
+  // mRNA
+  s.stroke('#9aa19c');s.strokeWeight(3);s.line(m0-10,mY,W-m0+10,mY);s.noStroke();s.textAlign(s.CENTER,s.CENTER);
+  SEQ.forEach((aa,i)=>{const x=cx(i),col=aa==='STOP'?'#d1495b':T[aa].col;s.fill(col);s.rect(x-cw/2+1,mY+4,cw-2,8,2);
+    if(cw>=26){s.fill('#2b3036');s.textSize(Math.min(12,cw*.36));s.text(aa==='STOP'?'UAA':T[aa].codon,x,mY+22);}
+    if(cw>=26||aa==='Trp'||aa==='STOP'||i===0){s.fill(aa==='Trp'?'#7b3fd1':'#7d8a84');s.textSize(11);s.text(i===0?'Start':aa==='STOP'?'Stopp':aa,x,mY+(cw>=26?38:24));}});
+  s.fill('#7d8a84');s.textSize(13);s.text("5'",m0-22,mY);s.text("3'",W-m0+22,mY);
+  // Ribosomen: Mitte = P-Stelle
+  for(const r of R){
+    r.x+=(cx(r.c-1)-r.x)*.35;const x=r.x,w=Math.max(cw*3.4,FOOT*cw*.62);
+    let aS=1,aL=1,dyS=0,dyL=0;
+    if(r.phase==='scan'){aS=Math.min(1,r.hold/.05);aL=0;dyL=-80;}
+    if(r.phase==='init'){aL=ease(r.hold/ASM);dyL=-(1-aL)*80;}
+    if(r.phase==='term'){const a=r.hold/TERM;aS=aL=1-ease(a);dyS=ease(a)*30;dyL=-ease(a)*80;}
+    s.stroke(43,122,130,255*aS);s.strokeWeight(1.5);s.fill(40,120,130,55*aS);s.ellipse(x,mY+4+dyS,w*.92,24);
+    s.stroke(43,122,130,255*aL);s.fill(40,120,130,55*aL);s.ellipse(x,mY-30+dyL,w,58);
+    s.noStroke();s.textSize(10);
+    ['E','P','A'].forEach((n,k)=>{const sx=x+(k-1)*cw;s.fill(255,255,255,170*aL);s.rect(sx-cw/2+1,mY-46+dyL,cw-2,40,3);s.fill(43,122,130,255*aL);s.text(n,sx,mY-52+dyL);});
+    // tRNAs in den Stellen (die A-tRNA fliegt sichtbar heran)
+    [['E',-1],['P',0],['A',1]].forEach(([n,k])=>{const p=r.sites[n];if(!p)return;
+      let tx=x+k*cw,ty=siteY();
+      drawT(s,tx,ty,p.charged?T[p.type].col:'#9aa0a6',n==='A'&&p.charged,.85);});
+    if(r.flash>0){s.noFill();s.stroke('#8a9096');s.strokeWeight(2);s.circle(x+cw,siteY(),cw*1.1);s.noStroke();}
+    if(r.rf&&r.phase!=='term'){s.fill('#d1495b');s.rect(x+cw-5,mY-44,10,36,4);}
+    const ch=r.chain.slice(-18),up=r.phase==='term'?ease(r.hold/TERM)*60:0;
+    ch.forEach((aa,j)=>{const k=ch.length-1-j;s.fill(T[aa].col);s.circle(x+cw*.5+Math.sin(k*.8)*6,mY-64-k*6-up,7);});
+  }
+  for(const p of P){if(p.dock)continue;drawT(s,p.x,p.y,p.charged?T[p.type].col:'#b8bcbf',p.charged);}
+  // Diagramm
+  const gx=W-236,gy=H-60,gw=214,gh=48,bins=6,bw=par.sp<.01?.1:par.sp<.2?1:par.sp<1?2:5;
+  s.fill(255,255,255,235);s.stroke('#dcd9d0');s.strokeWeight(1);s.rect(gx-8,gy-22,gw+16,gh+28,8);
+  s.noStroke();s.fill('#5f6670');s.textSize(12);s.textAlign(s.LEFT,s.TOP);s.text(`fertige Proteine pro ${String(bw).replace('.',',')} s Simulationszeit`,gx,gy-18);
+  s.textAlign(s.CENTER,s.BOTTOM);
+  for(let b=0;b<bins;b++){const t0=t-(bins-b)*bw,n=done.filter(d=>d>t0&&d<=t0+bw).length,bh=Math.min(gh-14,n*6),bx=gx+b*(gw/bins);
+    s.fill(b===bins-1?'#d1495b':'#c9b8bd');s.rect(bx+4,gy+gh-bh,gw/bins-8,bh,2);s.fill('#2b3036');s.text(n,bx+gw/bins/2,gy+gh-bh-2);}
+}
+function drawT(s,x,y,col,aa,sc=1){s.push();s.translate(x,y);s.scale(sc);s.stroke(col);s.strokeWeight(3);s.line(0,-9,0,7);s.noStroke();s.fill(col);s.rect(-7,5,14,6,2);if(aa)s.circle(0,-12,9);s.pop();}
+
+$('go').onclick=()=>{started=true;paused=false;$('start').hidden=true;$('pause').disabled=false;nextIni=t;};
+$('pause').onclick=()=>{if(!started)return;paused=!paused;$('pause').textContent=paused?'Weiter':'Pause';};
+$('reset').onclick=reset;
+window.__sim={get done(){return done.length},get rate(){return rate},get t(){return t},get R(){return R},set(k,v){const e=$(k);e.value=v;e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input'));}};
+}
+</script>
+</body>
+</html>

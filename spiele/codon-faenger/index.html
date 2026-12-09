@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codon-Fänger</title>
+<meta name="description" content="Kleines Browserspiel zur Translation, gebaut mit Phaser: Man steuert ein Ribosom und fängt die herabfallende tRNA, deren Anticodon zum Codon passt, und am Stoppcodon den Release-Faktor. Drei Schwierigkeitsstufen, frei einstellbare Fallgeschwindigkeit und Menge konkurrierender tRNAs, dazu ein God-Mode mit E-, P- und A-Stelle und automatischer Translokation im Takt. Bunter Arcade-Look, Steuerung mit Pfeiltasten oder Finger.">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<style>
+/* VOICE: verspielt, Arcade, aber fachlich sauber
+   IDEA: Spielautomat im Zellplasma mit Einstellpult
+   PICTURE: das Spielfeld mit Ribosom-Figur und fallenden tRNAs
+   COLOUR and TYPE: Beerenviolett-Gehäuse, Basenfarben im Spiel; Baloo 2 für Titel, Nunito für Text
+   LAYOUT: Titel, Modus-Leiste, Spielfeld im Gehäuse, Regler und Regeln darunter */
+:root{color-scheme:dark;--bg:#2a1036;--case:#3d1850;--ink:#fbeefd;--mute:#d4b5de;--acc:#ffcf3f;--god:#ff6bd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(28px,4vw,46px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(3vw,14px) 0;font:600 15px/1.4 system-ui,sans-serif"><a href="/spiele/" style="color:#d4b5de;text-decoration:none">← Spiel & Spaß</a><a href="/" style="color:#d4b5de;text-decoration:none;opacity:.75">LehrerOutLoud</a></nav>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:18px max(3vw,12px) 30px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 20px;margin-bottom:12px}
+.head p{margin:0;color:var(--mute)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.modes button{font:800 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid #ffffff30;background:#ffffff10;color:var(--ink);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#2a1036}
+.modes button.god[aria-pressed=true]{background:var(--god);border-color:var(--god)}
+.modes .help{margin-left:auto;background:transparent}.modes .help2{background:transparent}
+.modes button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.case{background:var(--case);padding:clamp(8px,1.5vw,16px);border-radius:22px;box-shadow:0 18px 40px #0007,inset 0 2px 0 #ffffff18}
+#game{width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#1b0b24;touch-action:none}
+#game canvas{display:block;width:100%!important;height:100%!important}
+.case{position:relative}
+.howto{position:absolute;inset:clamp(8px,1.5vw,16px);border-radius:14px;background:#1b0b24ee;display:grid;place-items:center;padding:16px;overflow:auto}
+.howto[hidden]{display:none}
+.howto .card{max-width:620px}
+.howto h2{font:800 clamp(24px,3vw,34px)/1.1 "Baloo 2",Nunito,sans-serif;margin:0 0 8px;color:var(--acc)}
+.howto.godm h2{color:var(--god)}
+.howto ol{margin:0 0 12px;padding-left:22px;font-size:clamp(15px,1.8vw,18px)}
+.howto li{margin-bottom:6px}
+.ex{background:#ffffff12;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:16px}
+.ex span{color:var(--mute)}
+.cod{white-space:nowrap}.cod i{font-style:normal;display:inline-block;min-width:1.4em;text-align:center;border-radius:5px;color:#1b0b24;margin:0 1px}
+.cod .a{background:#ff6b4a}.cod .u{background:#ffcf3f}.cod .g{background:#3ddc97}.cod .c{background:#4ea8ff}
+.go{font:800 20px Nunito,sans-serif;min-height:54px;padding:0 30px;border-radius:14px;border:0;background:var(--acc);color:#2a1036;cursor:pointer}
+.howto.godm .go{background:var(--god)}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<div class="wrap">
+  <div class="head"><h1>Codon-Fänger</h1><p>Du bist das Ribosom. Fang die richtige tRNA!</p></div>
+  <div class="modes" id="modes">
+    <button data-m="easy" aria-pressed="true">Einfach</button><button data-m="mid">Mittel</button><button data-m="hard">Schwer</button><button data-m="god" class="god">God-Mode</button><button id="snd" class="help" aria-pressed="true">Ton an</button><button id="help" class="help2">? Anleitung</button>
+  </div>
+  <div class="case"><div id="game"></div>
+    <div class="howto" id="howto">
+      <div class="card">
+        <h2 id="hT">So geht's</h2>
+        <ol id="hL"></ol>
+        <button id="goBtn" class="go">Los geht's!</button>
+      </div>
+    </div></div>
+
+<style>
+.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;margin-top:16px;background:#ffffff0d;border-radius:16px;padding:14px 18px}
+.panel label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-weight:700}
+.panel output{color:var(--acc);font-variant-numeric:tabular-nums}
+.panel input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:30px}
+.panel small{grid-column:1/-1;color:var(--mute);font-weight:400;font-size:13px}
+.panel label.off{opacity:.45}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.rules div{background:#ffffff10;border-radius:14px;padding:12px 14px}
+.rules b{display:block;color:var(--acc);font-size:17px}
+.rules .g b{color:var(--god)}
+.rules span{color:var(--mute);font-size:15px}
+@media(max-width:720px){.panel,.rules{grid-template-columns:1fr}}
+</style>
+  <div class="panel">
+    <label>Fallgeschwindigkeit<output id="oV">55</output><input type="range" id="speed" min="30" max="260" step="5" value="55"><small>Pixel pro Sekunde</small></label>
+    <label>Konkurrierende tRNAs<output id="oR">1</output><input type="range" id="ratio" min="0" max="8" value="1"><small>falsche je passende tRNA</small></label>
+    <label id="lT" class="off">Takt der Translokation<output id="oT">14 s</output><input type="range" id="takt" min="5" max="25" value="14" disabled><small>nur im God-Mode</small></label>
+  </div>
+  <div class="rules">
+    <div><b>Punkte</b><span>Treffer +10 · geplatzt +5 · falsch berührt −100 · alle 100 Punkte ein Herz zurück. Passende verpasst: ein Herz weg.</span></div>
+    <div><b>Steuerung</b><span>Pfeiltasten, A/D oder Finger ziehen. Tippen über der A-Stelle: sofort fallen. Tippen auf falsche tRNAs: platzen.</span></div>
+    <div class="g" style="grid-column:1/-1"><b>God-Mode</b><span>Met in die P-Stelle, danach im Takt die A-Stelle füllen. Die tRNAs wandern A → P → E und verlassen das Ribosom.</span></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+{
+const B='UCAG',CODE='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const NAME={F:'Phe',L:'Leu',S:'Ser',Y:'Tyr',C:'Cys',W:'Trp',P:'Pro',H:'His',Q:'Gln',R:'Arg',I:'Ile',M:'Met',T:'Thr',N:'Asn',K:'Lys',V:'Val',A:'Ala',D:'Asp',E:'Glu',G:'Gly'};
+const aaOf=c=>CODE[B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2])];
+const ALL=[];for(const a of B)for(const b of B)for(const c of B)ALL.push(a+b+c);
+const SENSE=ALL.filter(c=>aaOf(c)!=='*'),STOPS=['UAA','UAG','UGA'];
+const PAIR={A:'U',U:'A',G:'C',C:'G'},anti=c=>[...c].map(b=>PAIR[b]).join('');
+const BCOL={A:0xff6b4a,U:0xffcf3f,G:0x3ddc97,C:0x4ea8ff};
+const AACOL=a=>Phaser.Display.Color.HSVToRGB(('ACDEFGHIKLMNPQRSTVWY'.indexOf(a)*0.137)%1,.55,1).color;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const W=960,H=600,FLOOR=470,FONT='Nunito, Arial, sans-serif',HEART=100;
+const $=id=>document.getElementById(id);
+
+// ---------- Einstellungen ----------
+const PRESET={easy:{speed:55,ratio:1,takt:14},mid:{speed:85,ratio:2,takt:12},hard:{speed:130,ratio:4,takt:10},god:{speed:80,ratio:2,takt:13}};
+const CFG={mode:'easy',...PRESET.easy};
+function syncUI(){$('oV').textContent=CFG.speed;$('oR').textContent=CFG.ratio;$('oT').textContent=CFG.takt+' s';
+  const g=CFG.mode==='god';$('takt').disabled=!g;$('lT').classList.toggle('off',!g);}
+const HOW={normal:["Fang die tRNA, deren Anticodon zum Codon in der A-Stelle passt.","Tipp auf eine tRNA genau über der A-Stelle – sie fällt sofort hinein.","Tipp auf falsche tRNAs – sie platzen: +5 Punkte.","Falsche tRNA berührt: −100 Punkte. Passende verpasst: ein Herz weg.","Alle 100 Punkte gibt es ein Herz zurück. Am Stoppcodon: roten Release-Faktor fangen."],
+ god:["Drei Fangzonen: links E, Mitte P, rechts A.","Zuerst die Met-tRNA mit der Mitte (P) fangen, danach nur noch rechts (A) – bevor der Takt-Balken voll ist.","Tipp über der Zielstelle: sofort fallen. Tipp auf falsche tRNAs: platzen (+5).","Falsch berührt: −100 Punkte. Ribosom stockt: ein Herz weg. Alle 100 Punkte: ein Herz zurück."]};
+let seenGod=false;window.__howtoOpen=true;
+function showHow(){const g=CFG.mode==='god';$('hT').textContent=g?'God-Mode – so geht\'s':'So geht\'s';
+  $('hL').innerHTML=HOW[g?'god':'normal'].map(t=>'<li>'+t+'</li>').join('');$('howto').classList.toggle('godm',g);$('howto').hidden=false;window.__howtoOpen=true;$('goBtn').focus();}
+function startFromHow(){$('howto').hidden=true;window.__howtoOpen=false;const sc=window.__game&&window.__game.scene.getScene('g');
+  if(sc&&sc.sys.isActive()){sc.msg.setAlpha(0);sc.newGame();}else setTimeout(startFromHow,200);}
+let AC=null,sndOn=true;
+function sfx(kind){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
+  const tone=(f,d,type='sine',v=.12,at=0)=>{const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);gg.gain.setValueAtTime(v,t+at);gg.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(gg).connect(AC.destination);o.start(t+at);o.stop(t+at+d);};
+  if(kind==='ok'){tone(660,.12);tone(990,.18,'sine',.12,.09);}
+  else if(kind==='pop'){const b=AC.createBuffer(1,AC.sampleRate*.08,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const n=AC.createBufferSource(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=900;n.buffer=b;n.connect(f).connect(g);g.gain.value=.35;n.start(t);}
+  else if(kind==='bad'){tone(150,.25,'sawtooth',.08);}
+  else if(kind==='heart'){tone(523,.1);tone(659,.1,'sine',.12,.08);tone(784,.2,'sine',.12,.16);}}catch(e){}}
+$('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'Ton an':'Ton aus';$('snd').setAttribute('aria-pressed',sndOn);};
+window.__sfx=sfx;
+$('goBtn').onclick=()=>{sfx('none');startFromHow();};$('help').onclick=()=>{showHow();if(window.__game)window.__game.scene.getScene('g').scene.restart();};
+function setMode(m){CFG.mode=m;Object.assign(CFG,PRESET[m]);['speed','ratio','takt'].forEach(k=>$(k).value=CFG[k]);
+  document.querySelectorAll('#modes button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));syncUI();
+  if(m==='god'&&!seenGod){seenGod=true;showHow();}
+  if(window.__game)window.__game.scene.getScene('g').scene.restart();}
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+showHow();
+['speed','ratio','takt'].forEach(k=>$(k).oninput=e=>{CFG[k]=+e.target.value;syncUI();});
+syncUI();
+
+class Game extends Phaser.Scene{
+  constructor(){super('g');}
+  create(){
+    this.god=CFG.mode==='god';
+    this.drawBackground();
+    this.player=this.makeRibosome();this.player.setPosition(W/2,FLOOR+34);
+    this.items=[];this.keys=this.input.keyboard.addKeys('LEFT,RIGHT,A,D,SPACE');
+    this.pointerX=null;
+    this.input.on('pointermove',p=>{if(p.isDown&&!this.itemTap)this.pointerX=p.x;});
+    this.input.on('pointerdown',p=>{if(this.state==='play'){const it=this.hitItem(p.x,p.y);if(it){this.itemTap=true;this.tapItem(it);return;}}this.pointerX=p.x;});
+    this.input.on('pointerup',()=>{this.pointerX=null;this.itemTap=false;});
+    const st={fontFamily:FONT,fontSize:'22px',fontStyle:'800',color:'#fbeefd'};
+    this.hud=this.add.text(18,12,'',st).setDepth(20);
+    this.hearts=this.add.text(W-18,8,'',{...st,fontSize:'26px',color:'#ff6b8a'}).setOrigin(1,0).setDepth(20);
+    this.meterG=this.add.graphics().setDepth(20);this.fx=this.add.container(0,0).setDepth(40);
+    this.modeTxt=this.add.text(W/2,14,'',{...st,fontSize:'16px',color:this.god?'#ff6bd6':'#d4b5de'}).setOrigin(.5,0).setDepth(20);
+    this.chainG=this.add.container(0,0).setDepth(20);this.strip=this.add.container(0,0).setDepth(19);
+    this.msg=this.add.text(W/2,250,'',{fontFamily:FONT,fontSize:'22px',fontStyle:'800',color:'#fff',align:'center',backgroundColor:'#000000aa',padding:{x:16,y:10},wordWrap:{width:720}}).setOrigin(.5).setDepth(30).setAlpha(0);
+    this.state='start';this.level=1;this.score=0;this.lives=3;this.meter=0;this.gene=['AUG'];this.utr='CAC';this.pos=this.god?1:0;this.occ={E:null,P:null,A:null};this.chain=[];
+    this.updateUI();
+    if(window.__howtoOpen)return;
+    this.say((this.god?'GOD-MODE: Met in die Mitte (P),\ndann im Takt die A-Stelle füllen.':'Fang die passende tRNA für die A-Stelle!')+'\n\nTippen oder Leertaste zum Starten',0);
+    this.waitTap(()=>this.newGame());
+  }
+  waitTap(fn){this.time.delayedCall(350,()=>{const go=()=>{this.input.off('pointerdown',go);this.keys.SPACE.off('down',go);fn();};this.input.on('pointerdown',go);this.keys.SPACE.on('down',go);});}
+  drawBackground(){
+    const g=this.add.graphics();g.fillGradientStyle(0x3a1250,0x3a1250,0x1b0b24,0x1b0b24,1);g.fillRect(0,0,W,H);
+    for(let i=0;i<26;i++){g.fillStyle(0xffffff,Phaser.Math.FloatBetween(.02,.06));g.fillCircle(Phaser.Math.Between(0,W),Phaser.Math.Between(40,FLOOR),Phaser.Math.Between(10,60));}
+    this.add.graphics().setDepth(15).fillStyle(0x12071a,1).fillRect(0,H-58,W,58);
+    this.add.text(14,H-52,"mRNA 5'",{fontFamily:FONT,fontSize:'13px',color:'#d4b5de'}).setDepth(16);
+  }
+  makeRibosome(){
+    const c=this.add.container(0,0).setDepth(10),g=this.add.graphics(),w=this.god?270:200;
+    g.fillStyle(0x6fd6c8,1);g.fillEllipse(0,22,w*.85,46);g.fillStyle(0x47b3a6,1);g.fillEllipse(0,-12,w,78);
+    const ex=this.god?w*.45:w*.36;g.fillStyle(0xffffff,1);g.fillCircle(-ex,-6,10);g.fillCircle(ex,-6,10);g.fillStyle(0x1b0b24,1);g.fillCircle(-ex+2,-4,5);g.fillCircle(ex+2,-4,5);
+    c.add(g);this.win={};
+    const sites=this.god?[['E',-80],['P',0],['A',80]]:[['A',0]];
+    sites.forEach(([n,x])=>{const wg=this.add.graphics();wg.fillStyle(0x1b0b24,1);wg.fillRoundedRect(x-36,-50,72,36,10);
+      if(this.god){wg.lineStyle(3,n==='A'?0xffcf3f:n==='P'?0x7fe0b9:0xc3d2df,1);wg.strokeRoundedRect(x-36,-50,72,36,10);}
+      const ct=this.add.text(x,-32,'',{fontFamily:FONT,fontSize:'21px',fontStyle:'800',color:'#ffcf3f'}).setOrigin(.5);
+      const lb=this.add.text(x,6,n+'-Stelle',{fontFamily:FONT,fontSize:'13px',fontStyle:'800',color:'#12313a'}).setOrigin(.5);
+      const occ=this.add.container(x,-68);c.add([wg,ct,lb,occ]);this.win[n]={ct,occ,x};});
+    if(this.god){this.taktBg=this.add.graphics();this.taktBar=this.add.graphics();c.add([this.taktBg,this.taktBar]);this.taktBg.fillStyle(0x000000,.4).fillRoundedRect(-120,-104,240,8,4);}
+    return c;
+  }
+  makeItem(kind,codon){
+    const c=this.add.container(0,0).setDepth(8),g=this.add.graphics();c.add(g);
+    if(kind==='rf'){g.fillStyle(0xff4d6d,1);g.fillRoundedRect(-22,-58,44,96,22);
+      c.add(this.add.text(0,-10,'RF',{fontFamily:FONT,fontSize:'22px',fontStyle:'800',color:'#fff'}).setOrigin(.5));
+      c.add(this.add.text(0,50,'Release-Faktor',{fontFamily:FONT,fontSize:'13px',fontStyle:'800',color:'#ffd3dc'}).setOrigin(.5));}
+    else{const a=anti(codon),aa=aaOf(codon);
+      g.fillStyle(0xf3e9d7,1);g.fillRect(-7,-44,14,54);g.fillCircle(-24,-14,15);g.fillCircle(24,-14,15);g.fillCircle(0,-30,14);
+      g.fillStyle(AACOL(aa),1);g.fillCircle(0,-66,18);g.lineStyle(3,0xf3e9d7,1);g.lineBetween(0,-48,0,-56);
+      [...a].forEach((b,i)=>{g.fillStyle(BCOL[b],1);g.fillRoundedRect(-39+i*26,10,24,28,5);c.add(this.add.text(-27+i*26,24,b,{fontFamily:FONT,fontSize:'18px',fontStyle:'800',color:'#1b0b24'}).setOrigin(.5));});
+      c.add(this.add.text(0,-66,NAME[aa],{fontFamily:FONT,fontSize:'14px',fontStyle:'800',color:'#1b0b24'}).setOrigin(.5));
+      c.add(this.add.text(-50,24,"3'",{fontFamily:FONT,fontSize:'12px',color:'#d4b5de'}).setOrigin(.5));c.add(this.add.text(50,24,"5'",{fontFamily:FONT,fontSize:'12px',color:'#d4b5de'}).setOrigin(.5));}
+    c.setData({kind,codon});return c;
+  }
+  newGame(){this.level=1;this.score=0;this.lives=3;this.meter=0;this.newLevel();}
+  newLevel(){
+    this.items.forEach(i=>i.destroy());this.items=[];
+    this.gene=['AUG',...Array.from({length:3+this.level*2},()=>pick(SENSE)),pick(STOPS)];
+    this.utr=pick(SENSE);this.chain=[];this.spawnT=0;this.state='play';
+    if(this.god){this.pos=1;this.occ={E:null,P:null,A:null};this.phase='init';this.takt=0;}else this.pos=0;
+    this.msg.setAlpha(0);this.updateUI();this.say(`Level ${this.level}: Gen mit ${this.gene.length} Codons`,1400);
+  }
+  say(t,ms){this.msg.setText(t).setAlpha(1);this.tweens.killTweensOf(this.msg);if(ms)this.tweens.add({targets:this.msg,alpha:0,delay:ms,duration:400});}
+  // Was ist gerade "richtig"?
+  target(){if(this.god){if(this.phase==='init')return {site:'P',codon:'AUG'};if(this.occ.A)return null;return {site:'A',codon:this.gene[this.pos]};}
+    return {site:'A',codon:this.gene[this.pos]};}
+  isRight(it,t){if(!t)return false;const stop=STOPS.includes(t.codon);return stop?it.getData('kind')==='rf':(it.getData('kind')==='trna'&&it.getData('codon')===t.codon);}
+  spawn(){
+    const t=this.target(),cod=t?t.codon:this.gene[this.pos+1]||'AUG',isStop=STOPS.includes(cod);
+    const hasRight=this.items.some(i=>this.isRight(i,t));
+    let p=1/(1+CFG.ratio);if(!hasRight)p=Math.max(p,.5);
+    let kind='trna',c;
+    if(Math.random()<p){if(isStop)kind='rf';else c=cod;}
+    else{const r=Math.random();
+      if(!isStop&&r<.15)kind='rf';
+      else if(!isStop&&r<.6){for(let k=0;k<20;k++){const i=Phaser.Math.Between(0,2),x=cod.slice(0,i)+pick([...B].filter(b=>b!==cod[i]))+cod.slice(i+1);if(aaOf(x)!=='*'&&aaOf(x)!==aaOf(cod)){c=x;break;}}}
+      c=c||(kind==='trna'?pick(SENSE.filter(s=>isStop||aaOf(s)!==aaOf(cod))):undefined);}
+    let x=Phaser.Math.Between(80,W-80);
+    for(let k=0;k<12;k++){if(!this.items.some(o=>o.y<160&&Math.abs(o.x-x)<130))break;x=Phaser.Math.Between(80,W-80);}
+    const it=this.makeItem(kind,c);it.setPosition(x,-90);this.items.push(it);
+  }
+  remove(it){it.destroy();this.items.splice(this.items.indexOf(it),1);}
+  hitItem(x,y){let best=null;for(const it of this.items){if(it.getData('dying'))continue;
+    if(Math.abs(x-it.x)<50&&y>it.y-92&&y<it.y+46&&(!best||it.y>best.y))best=it;}return best;}
+  overTarget(it){const dx=it.x-this.win[this.god&&this.phase==='init'?'P':'A'].x-this.player.x;return Math.abs(dx)<=38;}
+  tapItem(it){ // wie Tetris: genau über der Zielstelle = schnell fallen, sonst platzen
+    if(this.overTarget(it)){it.setData('fast',true);return;}
+    const right=this.isRight(it,this.target());it.setData('dying',true);this.popFx(it);
+    if(right)this.say('Das war die passende tRNA!',1300);else this.addPts(5,it.x,it.y-40);}
+  floatTxt(t,x,y,col){const tx=this.add.text(x,y,t,{fontFamily:FONT,fontSize:'28px',fontStyle:'800',color:col,stroke:'#1b0b24',strokeThickness:5}).setOrigin(.5).setDepth(41);
+    this.tweens.add({targets:tx,y:y-60,alpha:0,duration:900,ease:'Cubic.easeOut',onComplete:()=>tx.destroy()});}
+  popFx(it){sfx('pop');const col=it.getData('kind')==='rf'?0xff4d6d:AACOL(aaOf(it.getData('codon'))),x=it.x,y=it.y-30;
+    this.tweens.add({targets:it,scale:1.3,duration:70,onComplete:()=>{if(this.items.includes(it))this.remove(it);}});
+    const ring=this.add.graphics().setDepth(41).lineStyle(5,col,1).strokeCircle(0,0,30);ring.setPosition(x,y);
+    this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:320,onComplete:()=>ring.destroy()});
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2,d=this.add.circle(x,y,Phaser.Math.Between(4,8),i%2?col:0xf3e9d7).setDepth(41);
+      this.tweens.add({targets:d,x:x+Math.cos(a)*Phaser.Math.Between(50,90),y:y+Math.sin(a)*Phaser.Math.Between(50,90),alpha:0,scale:.3,duration:420,ease:'Cubic.easeOut',onComplete:()=>d.destroy()});}}
+  checkFx(){sfx('ok');const w=this.win[this.god&&this.phase!=='init'?'A':this.god?'P':'A'],x=this.player.x+w.x,y=this.player.y-130;
+    const c=this.add.container(x,y).setDepth(41),g=this.add.graphics();g.fillStyle(0x22c55e,1).fillCircle(0,0,42).lineStyle(4,0xffffff,.9).strokeCircle(0,0,42);
+    g.lineStyle(11,0xffffff,1).beginPath().moveTo(-19,1).lineTo(-5,16).lineTo(21,-14).strokePath();c.add(g);c.setScale(.2);
+    this.tweens.add({targets:c,scale:1.1,duration:260,ease:'Back.easeOut'});this.tweens.add({targets:c,alpha:0,y:y-30,delay:600,duration:350,onComplete:()=>c.destroy()});}
+  crossFx(x,y){sfx('bad');const c=this.add.container(x,y).setDepth(41),g=this.add.graphics();g.fillStyle(0xef4444,1).fillCircle(0,0,36).lineStyle(10,0xffffff,1);
+    g.lineBetween(-13,-13,13,13).lineBetween(13,-13,-13,13);c.add(g);c.setScale(.3);
+    this.tweens.add({targets:c,scale:1,duration:200,ease:'Back.easeOut'});this.tweens.add({targets:c,alpha:0,delay:500,duration:300,onComplete:()=>c.destroy()});}
+  addPts(n,x,y){this.score+=n;this.floatTxt('+'+n,x,y,'#7CFFB2');this.meter+=n;
+    while(this.meter>=HEART&&this.lives<3){this.meter-=HEART;this.lives++;sfx('heart');this.floatTxt('♥ +1',W-70,70,'#ff6b8a');
+      this.tweens.add({targets:this.hearts,scale:1.4,yoyo:true,duration:180});}
+    if(this.lives>=3)this.meter=Math.min(this.meter,HEART);this.updateUI();}
+  penalty(why,x,y){this.score=Math.max(0,this.score-HEART);this.meter=Math.max(0,this.meter-HEART);
+    this.crossFx(x,y);this.floatTxt('−'+HEART,x,y-50,'#ff8a8a');this.cameras.main.shake(150,.006);this.updateUI();this.say(why,2000);}
+  fail(why){this.lives--;sfx('bad');this.cameras.main.shake(180,.008);this.updateUI();
+    if(this.lives<=0){this.state='over';this.items.forEach(i=>i.destroy());this.items=[];
+      this.say(`${why}\n\nSpiel vorbei – ${this.score} Punkte, Level ${this.level}.\nTippen oder Leertaste: neues Spiel`,0);this.waitTap(()=>this.newGame());}
+    else this.say(why,2400);}
+  finish(){this.score+=50*this.level;this.state='between';this.items.forEach(i=>i.destroy());this.items=[];
+    this.say(`Protein fertig! ${this.chain.map(a=>NAME[a]).join('-')}\nDer Release-Faktor hat die Kette freigesetzt.\n\nTippen oder Leertaste: nächstes Level`,0);
+    this.level++;this.updateUI();this.waitTap(()=>this.newLevel());}
+  catchItem(it,site){
+    const k=it.getData('kind'),c=it.getData('codon'),ix=it.x,iy=FLOOR-60;this.remove(it);
+    const good=()=>{this.checkFx();this.addPts(10*this.level,this.player.x+90,FLOOR-150);};
+    if(!this.god){const cod=this.gene[this.pos],stop=STOPS.includes(cod);
+      if(stop&&k==='rf'){this.checkFx();return this.finish();}
+      if(!stop&&k==='trna'&&c===cod){this.chain.push(aaOf(c));this.pos++;return good();}
+      return this.penalty(this.why(k,c,cod),ix,iy);}
+    // God-Mode
+    if(site==='E')return this.penalty('Die E-Stelle ist der Ausgang –\ndort binden keine neuen tRNAs.',ix,iy);
+    if(this.phase==='init'){
+      if(site!=='P')return this.penalty('Zuerst muss die Met-tRNA\nin die P-Stelle.',ix,iy);
+      if(k==='trna'&&c==='AUG'){this.occ.P='M';this.chain=['M'];good();this.phase='run';this.takt=0;return this.updateUI();}
+      return this.penalty(this.why(k,c,'AUG'),ix,iy);}
+    if(site==='P')return this.penalty('In die P-Stelle kommt eine tRNA nur\ndurch Translokation.',ix,iy);
+    if(this.occ.A)return this.penalty('Die A-Stelle ist schon besetzt.',ix,iy);
+    const cod=this.gene[this.pos],stop=STOPS.includes(cod);
+    if(stop&&k==='rf'){this.checkFx();return this.finish();}
+    if(!stop&&k==='trna'&&c===cod){this.occ.A=aaOf(c);this.chain.push(aaOf(c));return good();}
+    return this.penalty(this.why(k,c,cod),ix,iy);
+  }
+  why(k,c,cod){if(k==='rf')return 'Release-Faktor nur am Stoppcodon!';
+    if(STOPS.includes(cod))return `Für ${cod} gibt es keine tRNA.`;
+    return `3'-${anti(c)}-5' passt nicht zu ${cod}.`;}
+  translocate(){
+    const full=this.occ.E&&this.occ.P&&this.occ.A;
+    this.occ={E:this.occ.P,P:this.occ.A,A:null};this.pos++;
+    this.addPts(full?15*this.level:5*this.level,this.player.x,FLOOR-170);
+    this.tweens.add({targets:this.player,y:this.player.y-6,yoyo:true,duration:120});this.updateUI();
+  }
+  updateUI(){
+    this.hud.setText(`Level ${this.level}   Punkte ${this.score}`);
+    this.hearts.setText('♥'.repeat(Math.max(0,this.lives))+'♡'.repeat(Math.max(0,3-this.lives)));
+    const f=this.lives>=3?1:this.meter/HEART;this.meterG.clear().fillStyle(0x000000,.35).fillRoundedRect(W-118,42,100,8,4).fillStyle(0xff6b8a,1).fillRoundedRect(W-118,42,Math.max(4,100*f),8,4);
+    this.modeTxt.setText({easy:'Einfach',mid:'Mittel',hard:'Schwer',god:'GOD-MODE'}[CFG.mode]);
+    const setWin=(n,cod,aa)=>{const w=this.win[n];if(!w)return;w.ct.setText(cod||'');w.ct.setColor(STOPS.includes(cod)?'#ff6b8a':this.god&&n!=='A'?'#e9dcef':'#ffcf3f');
+      w.occ.removeAll(true);if(aa){const g=this.add.graphics();g.fillStyle(0xf3e9d7,1).fillRect(-5,-4,10,22).fillStyle(AACOL(aa),1).fillCircle(0,-12,13);w.occ.add([g,this.add.text(0,-12,NAME[aa],{fontFamily:FONT,fontSize:'11px',fontStyle:'800',color:'#1b0b24'}).setOrigin(.5)]);}};
+    if(this.god){setWin('E',this.gene[this.pos-2]||this.utr,this.occ&&this.occ.E);setWin('P',this.gene[this.pos-1],this.occ&&this.occ.P);setWin('A',this.gene[this.pos],this.occ&&this.occ.A);}
+    else setWin('A',this.gene[this.pos]);
+    this.chainG.removeAll(true);
+    this.chain.slice(-14).forEach((a,i)=>{const x=24+i*46,y=62,g=this.add.graphics();g.fillStyle(AACOL(a),1).fillCircle(x,y,19);
+      if(i>0){g.lineStyle(4,0xffffff,.5).lineBetween(x-27,y,x-19,y);}
+      this.chainG.add([g,this.add.text(x,y,NAME[a],{fontFamily:FONT,fontSize:'12px',fontStyle:'800',color:'#1b0b24'}).setOrigin(.5)]);});
+    this.strip.removeAll(true);
+    const cw=Math.min(64,(W-120)/this.gene.length),x0=70;
+    this.gene.forEach((c,i)=>{const now=i===this.pos,inRibo=this.god&&(i===this.pos-1||i===this.pos-2);
+      this.strip.add(this.add.text(x0+i*cw+cw/2,H-28,c,{fontFamily:FONT,fontSize:cw<50?'13px':'16px',fontStyle:'800',color:now?'#ffcf3f':inRibo?'#7fe0b9':i<this.pos?'#7d6488':'#fbeefd',backgroundColor:now?'#ffffff22':undefined,padding:{x:3,y:2}}).setOrigin(.5));});
+  }
+  update(_,dms){
+    const dt=dms/1000;if(this.state!=='play')return;
+    const p=this.player,sp=520*dt;
+    if(this.keys.LEFT.isDown||this.keys.A.isDown)p.x-=sp;if(this.keys.RIGHT.isDown||this.keys.D.isDown)p.x+=sp;
+    if(this.pointerX!==null)p.x+=Phaser.Math.Clamp(this.pointerX-p.x,-sp*1.4,sp*1.4);
+    const half=this.god?135:100;p.x=Phaser.Math.Clamp(p.x,half,W-half);
+    const speed=CFG.speed*(1+.06*(this.level-1)),interval=115000/speed;
+    this.spawnT+=dms;if(this.spawnT>interval&&this.items.length<3+CFG.ratio){this.spawnT=0;this.spawn();}
+    // Takt im God-Mode
+    if(this.god&&this.phase==='run'){this.takt+=dt;const f=Math.min(1,this.takt/CFG.takt);
+      this.taktBar.clear().fillStyle(f>.8?0xff6b8a:0xffcf3f,1).fillRoundedRect(-120,-104,240*f,8,4);
+      if(this.takt>=CFG.takt){this.takt=0;if(this.occ.A)this.translocate();else{this.fail(STOPS.includes(this.gene[this.pos])?'Das Ribosom stockt: Am Stoppcodon fehlt\nder Release-Faktor in der A-Stelle.':'Das Ribosom stockt: Beim Takt war\nkeine tRNA in der A-Stelle.');if(this.state!=='play')return;}}}
+    else if(this.god)this.taktBar.clear();
+    for(const it of [...this.items]){
+      if(it.getData('dying'))continue;
+      it.y+=speed*dt*(it.getData('fast')?7:1);
+      if(it.y>FLOOR-58&&it.y<FLOOR-10){const dx=it.x-p.x,right=this.isRight(it,this.target());
+        if(this.god&&Math.abs(dx)<=(right?132:122)){this.catchItem(it,dx<-42?'E':dx>42?'A':'P');if(this.state!=='play')return;continue;}
+        if(!this.god&&Math.abs(dx)<(right?90:78)){this.catchItem(it,'A');if(this.state!=='play')return;continue;}}
+      if(it.y>=FLOOR-10&&!it.getData('passed')){it.setData('passed',true);
+        if(!this.god&&this.isRight(it,this.target())){this.remove(it);this.fail('Die passende tRNA ist vorbeigefallen.');if(this.state!=='play')return;continue;}}
+      if(it.y>H+60)this.remove(it);
+    }
+  }
+}
+window.__game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#1b0b24',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:Game});
+window.__cfg=CFG;window.__setMode=setMode;
+}
+</script>
+</body>
+</html>

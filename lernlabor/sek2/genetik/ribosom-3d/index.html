@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribosom 3D – Translation</title>
+<meta name="description" content="Interaktives 3D-Modell der Translation am Ribosom, gebaut mit Three.js. Man dreht das Modell mit der Maus oder dem Finger und klickt Schritt für Schritt durch Initiation, Elongation und Termination, mit erklärendem Text zu jedem Schritt. Dunkler Hintergrund, farbige mRNA-Basen, halbtransparente Ribosom-Untereinheiten mit A-, P- und E-Stelle.">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<style>
+/* VOICE: ruhig, klar, wie ein Lehrbuchmodell zum Anfassen
+   IDEA: ein Molekülmodell im Dunkelfeld-Mikroskop
+   PICTURE: das 3D-Ribosom selbst, groß
+   COLOUR and TYPE: Zellplasma-Petrol, Basenfarben als Akzente; Space Grotesk + Inter
+   LAYOUT: Titelzeile, Modell über volle Breite, Steuerleiste darunter */
+:root{color-scheme:dark;--bg:#0b2226;--panel:#11313a;--ink:#e9f3f1;--mute:#9dbcb8;--acc:#f3c13a;--line:#24505a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:600 clamp(22px,3vw,32px)/1.1 "Space Grotesk",Inter,sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(3vw,14px) 0;font:600 15px/1.4 system-ui,sans-serif"><a href="/lernlabor/sek2/genetik/" style="color:#9dbcb8;text-decoration:none">← Genetik</a><a href="/" style="color:#9dbcb8;text-decoration:none;opacity:.75">LehrerOutLoud</a></nav>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;padding:16px max(3vw,14px) 10px}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;height:min(62vh,620px);min-height:340px;margin:0 max(3vw,14px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#16434b,#08191c 75%)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+</style>
+<header class="top">
+  <div><h1>Translation am Ribosom</h1><p>3D-Modell · drehen, zoomen, Schritt für Schritt durchklicken</p></div>
+  <div class="legend"><span><i style="background:#e4572e"></i>A</span><span><i style="background:#f3c13a"></i>U</span><span><i style="background:#43aa8b"></i>G</span><span><i style="background:#4d8fd6"></i>C</span></div>
+</header>
+<div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint">Ziehen = drehen · Mausrad/zwei Finger = zoomen</div></div>
+
+<style>
+.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin:14px max(3vw,14px) 24px;padding:16px 20px;background:var(--panel);border-radius:14px}
+.meta{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:4px}
+.tag{padding:2px 10px;border-radius:99px;background:var(--acc);color:#1b1500;font-weight:600;font-size:13px}
+#txt{margin:0;max-width:70ch;font-size:17px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#173f48;color:var(--ink);cursor:pointer}
+button:hover{background:#1e4f5a}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.main{background:var(--acc);color:#1b1500;border-color:var(--acc)}
+.bar{grid-column:1/-1;height:5px;background:#0b2226;border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc);transition:width .4s}
+@media(max-width:700px){.panel{grid-template-columns:1fr}}
+</style>
+<section class="panel">
+  <div><div class="meta"><span class="tag" id="phase">Initiation</span><span id="cnt">Schritt 1</span></div><p id="txt">Lädt …</p></div>
+  <div class="btns"><button id="prev">◀ Zurück</button><button id="next" class="main">Weiter ▶</button><button id="auto">Auto</button><button id="reset">Neu</button></div>
+  <div class="bar"><b id="prog" style="width:0"></b></div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const BASECOL={A:0xe4572e,U:0xf3c13a,G:0x43aa8b,C:0x4d8fd6};
+const PAIR={A:'U',U:'A',G:'C',C:'G'};
+// 5'-UTR, kodierende Sequenz, 3'-UTR
+const CODONS=['ACU','CAC','AUG','GCU','UUC','GGA','UGG','UAA','GCA','CCU'];
+const START=2, STOP=7;
+const AA={AUG:['Met',0xd96aa7],GCU:['Ala',0x7bc96f],UUC:['Phe',0xe8a33d],GGA:['Gly',0x6fb7e8],UGG:['Trp',0xb48ae6]};
+const NW=0.5, CW=NW*3, X0=-(CODONS.length*CW)/2;
+const codonX=c=>X0+c*CW+CW/2;
+
+const cv=document.getElementById('cv'), fig=document.getElementById('fig');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,0.1,200);
+camera.position.set(codonX(START)+1,3.2,12.5);
+const controls=new OrbitControls(camera,cv);
+controls.enableDamping=true;controls.target.set(codonX(START)+1,1.4,0);
+controls.minDistance=4;controls.maxDistance=30;
+scene.add(new THREE.HemisphereLight(0xdff7ff,0x14302f,1.6));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(4,8,6);scene.add(dl);
+
+function label(text,{color='#ffffff',bg=null,size=0.45,bold=true}={}){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d'),fs=64;
+  ctx.font=`${bold?'600 ':''}${fs}px Inter,sans-serif`;
+  const w=Math.ceil(ctx.measureText(text).width)+28;c.width=w;c.height=fs+24;
+  ctx.font=`${bold?'600 ':''}${fs}px Inter,sans-serif`;
+  if(bg){ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(0,0,w,c.height,22);ctx.fill();}
+  ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,w/2,c.height/2+3);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  s.scale.set(size*w/c.height,size,1);s.renderOrder=10;return s;
+}
+const mat=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.05,transparent:true,...o});
+
+// mRNA
+const mrna=new THREE.Group();scene.add(mrna);
+const bb=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,CODONS.length*CW+.6,12),mat(0xcfd8d6));
+bb.rotation.z=Math.PI/2;bb.position.y=-.32;mrna.add(bb);
+CODONS.forEach((cod,c)=>{[...cod].forEach((b,i)=>{
+  const x=codonX(c)+(i-1)*NW;const coding=c>=START&&c<=STOP;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.42,.4),mat(BASECOL[b],{opacity:coding?1:.45}));
+  m.position.set(x,-.05,0);mrna.add(m);
+  const l=label(b,{size:.32});l.position.set(x,-.7,.35);mrna.add(l);
+});});
+const p5l=label("5'",{size:.4,color:'#9dbcb8'});p5l.position.set(X0-.6,-.3,0);mrna.add(p5l);
+const p3l=label("3'",{size:.4,color:'#9dbcb8'});p3l.position.set(-X0+.6,-.3,0);mrna.add(p3l);
+
+// Ribosom
+const small=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),mat(0x5bb6c9,{opacity:.32,depthWrite:false}));
+small.scale.set(3.0,1.0,1.7);
+const large=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),mat(0x8fd3c7,{opacity:.22,depthWrite:false}));
+large.scale.set(3.4,2.15,2.0);
+// Taschen der drei Bindestellen in der großen UE (wie in Lehrbuchmodellen: E | P | A, symmetrisch zur Mitte)
+const pockets=new THREE.Group();scene.add(pockets);
+const SITECOL=[0x9fb4c7,0x5fd3a5,0xf3c13a];
+[-1,0,1].forEach((d,i)=>{const geo=new THREE.BoxGeometry(1.3,2.2,1.25);
+  const m=new THREE.Mesh(geo,mat(SITECOL[i],{opacity:.14,depthWrite:false}));m.position.set(d*CW,-.72,0);pockets.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:SITECOL[i],transparent:true,opacity:.7}));e.position.copy(m.position);pockets.add(e);});
+pockets.traverse(o=>{if(o.material)o.material.userData.base=o.material.opacity;});
+scene.add(small,large);
+const siteLbl=['E','P','A'].map((s,i)=>{const l=label(s+'-Stelle',{size:.34,color:'#08191c',bg:['#c3d2df','#7fe0b9','#f3c13a'][i]});scene.add(l);return l;});
+const subLbl=[label('kleine UE',{size:.3,color:'#bfe6ee'}),label('große UE',{size:.3,color:'#d5f2ec'})];subLbl.forEach(l=>scene.add(l));
+
+// tRNAs (eine pro Sinn-Codon)
+const trnas={};
+for(let c=START;c<STOP;c++){
+  const cod=CODONS[c],[name,col]=AA[cod];const g=new THREE.Group();
+  const anti=[...cod].map(b=>PAIR[b]);
+  anti.forEach((b,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.36,.4),mat(BASECOL[b]));m.position.set((i-1)*NW,.42,0);g.add(m);
+    const l=label(b,{size:.28});l.position.set((i-1)*NW,.42,.36);g.add(l);});
+  const body=mat(0xe7e0d2);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,1.9,16),body);stem.position.y=1.55;g.add(stem);
+  [-1,1].forEach(s=>{const lobe=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),body);lobe.position.set(s*.42,1.45,0);g.add(lobe);});
+  const acc=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.45,8),body);acc.position.y=2.7;g.add(acc);
+  g.userData={c,name,col,mats:[]};g.traverse(o=>{if(o.material)g.userData.mats.push(o.material);});
+  scene.add(g);trnas[c]=g;
+}
+// Aminosäuren
+const aas={};
+for(let c=START;c<STOP;c++){
+  const [name,col]=AA[CODONS[c]];const g=new THREE.Group();
+  const s=new THREE.Mesh(new THREE.SphereGeometry(.3,24,16),mat(col));g.add(s);
+  const l=label(name,{size:.3});l.position.set(.62,0,0);g.add(l);
+  g.userData={mats:[s.material]};scene.add(g);aas[c]=g;
+}
+// Release-Faktor
+const rf=new THREE.Group();
+const rfm=mat(0xf07167);const rfb=new THREE.Mesh(new THREE.CapsuleGeometry(.32,1.6,8,16),rfm);rfb.position.y=1.3;rf.add(rfb);
+const rfl=label('Release-Faktor',{size:.28});rfl.position.set(1.6,1.6,0);rf.add(rfl);rf.userData={mats:[rfm]};scene.add(rf);
+
+// ---- Zustände ----
+function base(){return {rib:START,ribOn:true,large:false,diss:false,t:{},rf:'off',chain:[],chainOn:null,released:false};}
+const steps=[];
+const push=(s,phase,txt)=>steps.push({s:structuredClone(s),phase,txt});
+let s=base();
+for(let c=START;c<STOP;c++)s.t[c]='off';
+s.t[START]='P';s.chain=[START];s.chainOn=START;
+push(s,'Initiation',"Die kleine Untereinheit hat die mRNA gebunden und das Startcodon AUG gefunden. Die Initiator-tRNA paart mit ihrem Anticodon 3'-UAC-5' und bringt Methionin (Met) mit.");
+s.large=true;
+push(s,'Initiation',"Die große Untereinheit lagert sich an: Das Ribosom ist vollständig. Die tRNA mit Met sitzt in der P-Stelle, die A-Stelle ist frei für das nächste Codon.");
+for(let c=START+1;c<STOP;c++){
+  const prevE=c-2;
+  if(prevE>=START)s.t[prevE]='gone';
+  s.t[c]='A';
+  const [n]=AA[CODONS[c]];const anti=[...CODONS[c]].map(b=>PAIR[b]).join('');
+  push(s,'Elongation',`Eine beladene tRNA mit dem Anticodon 3'-${anti}-5' paart mit dem Codon ${CODONS[c]} in der A-Stelle und bringt ${n}.`+(prevE>=START?' Die leere tRNA hat die E-Stelle verlassen.':''));
+  s.chain=[...s.chain,c];s.chainOn=c;
+  push(s,'Elongation',`Peptidbindung: Die große Untereinheit überträgt die wachsende Kette von der tRNA in der P-Stelle auf ${n} in der A-Stelle. Die Kette hat jetzt ${s.chain.length} Aminosäuren.`);
+  s.rib=c;s.t[c]='P';s.t[c-1]='E';
+  push(s,'Elongation',`Translokation: Das Ribosom rückt genau ein Codon (3 Nukleotide) in Richtung 3'-Ende. Die tRNA mit der Kette steht jetzt in der P-Stelle, die leere tRNA in der E-Stelle.`);
+}
+s.t[STOP-2]='gone';s.rf='A';
+push(s,'Termination',"Das Stoppcodon UAA erreicht die A-Stelle. Keine tRNA passt dazu – stattdessen bindet ein Release-Faktor, ein Protein.");
+s.released=true;
+push(s,'Termination',"Die Bindung zwischen Kette und letzter tRNA wird gespalten: Das fertige Polypeptid (Met-Ala-Phe-Gly-Trp) wird freigesetzt und faltet sich.");
+s.diss=true;s.large=false;s.t[STOP-1]='gone';s.rf='gone';
+push(s,'Termination',"Das Ribosom zerfällt wieder in seine beiden Untereinheiten. Sie können an derselben oder einer anderen mRNA erneut eine Translation starten.");
+
+// ---- Zielwerte berechnen ----
+const SITE={E:-1,P:0,A:1};
+function trnaTarget(c,st,S){
+  if(st==='off')return {x:codonX(c)+6,y:7,o:0};
+  if(st==='gone')return {x:codonX(c)-5,y:7,o:0};
+  return {x:codonX(c),y:0,o:1};
+}
+let cur=0;const T={};
+function apply(){
+  const S=steps[cur].s, rx=codonX(S.rib); // Ribosom-Mitte = P-Stelle
+  T.small={x:rx,y:S.diss?-2.2:-.85,o:S.diss?.15:.32};
+  T.large={x:rx,y:S.large?2.35:(S.diss?7:6.5),o:S.large?.22:0};
+  for(const c in trnas)T['t'+c]=trnaTarget(+c,S.t[c],S);
+  const rfT=S.rf==='A'?{x:codonX(S.rib+1),y:.2,o:1}:S.rf==='gone'?{x:codonX(STOP)+5,y:7,o:0}:{x:codonX(STOP)+6,y:7,o:0};
+  T.rf=rfT;
+  for(const c in aas){
+    const i=S.chain.indexOf(+c);
+    if(i<0){const t=T['t'+c];T['a'+c]={x:t.x,y:t.y+3.05,o:t.o};continue;}
+    const n=S.chain.length, k=n-1-i; // k=0 neueste
+    if(S.released){T['a'+c]={x:rx+.5+Math.cos(i*1.3)*.9,y:6.4+i*.25,z:-1+Math.sin(i*1.3)*.9,o:1};continue;}
+    const t=T['t'+S.chainOn];
+    T['a'+c]={x:t.x-k*.08,y:t.y+3.05+k*.5,z:-k*.38,o:1}; // Kette zieht durch den Austrittstunnel nach hinten oben
+  }
+  document.getElementById('phase').textContent=steps[cur].phase;
+  document.getElementById('cnt').textContent=`Schritt ${cur+1} von ${steps.length}`;
+  document.getElementById('txt').textContent=steps[cur].txt;
+  document.getElementById('prog').style.width=((cur+1)/steps.length*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+}
+function setO(obj,o){(obj.userData.mats||[obj.material]).forEach(m=>{const b=m.userData.base??(m.userData.base=m.opacity);m.opacity=b===1?o:Math.min(b,o);});obj.visible=o>.02;}
+const k=.07;
+function lerpTo(obj,t,isMesh){
+  if(!t)return;obj.position.x+=(t.x-obj.position.x)*k;obj.position.y+=(t.y-obj.position.y)*k;obj.position.z+=((t.z||0)-obj.position.z)*k;
+  obj.userData.o=(obj.userData.o??t.o)+(t.o-(obj.userData.o??t.o))*k;
+  if(isMesh){obj.material.opacity=obj.userData.o;obj.visible=obj.userData.o>.01;}else setO(obj,obj.userData.o);
+}
+function snap(){for(const c in trnas){const t=T['t'+c];trnas[c].position.set(t.x,t.y,0);trnas[c].userData.o=t.o;}
+  for(const c in aas){const t=T['a'+c];aas[c].position.set(t.x,t.y,t.z||0);aas[c].userData.o=t.o;}
+  [['small',small],['large',large],['rf',rf]].forEach(([n,o])=>{o.position.set(T[n].x,T[n].y,0);o.userData.o=T[n].o;});}
+
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(){
+  lerpTo(small,T.small,true);lerpTo(large,T.large,true);lerpTo(rf,T.rf);
+  for(const c in trnas)lerpTo(trnas[c],T['t'+c]);
+  for(const c in aas)lerpTo(aas[c],T['a'+c]);
+  if(reduce)snap();
+  const lo=Math.min(1,(large.userData.o||0)/.22);
+  pockets.position.copy(large.position);pockets.traverse(o=>{if(o.material)o.material.opacity=o.material.userData.base*lo;});pockets.visible=lo>.02;
+  siteLbl.forEach((l,i)=>{l.position.set(large.position.x+(i-1)*CW,large.position.y+2.8,.4);l.material.opacity=lo;});
+  subLbl[0].position.set(small.position.x+3.5,small.position.y-.6,.5);subLbl[0].material.opacity=Math.min(1,small.userData.o*3);
+  subLbl[1].position.set(large.position.x+3.9,large.position.y+1.2,.5);subLbl[1].material.opacity=Math.min(1,large.userData.o*4);
+  const dx=(small.position.x-controls.target.x)*.04;controls.target.x+=dx;camera.position.x+=dx;
+  controls.update();renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+let timer=null;
+const go=d=>{cur=Math.max(0,Math.min(steps.length-1,cur+d));apply();};
+document.getElementById('next').onclick=()=>go(1);
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('reset').onclick=()=>{stopAuto();cur=0;apply();snap();};
+function stopAuto(){clearInterval(timer);timer=null;document.getElementById('auto').textContent='Auto';}
+document.getElementById('auto').onclick=()=>{if(timer)return stopAuto();document.getElementById('auto').textContent='Pause';
+  timer=setInterval(()=>{if(cur>=steps.length-1)return stopAuto();go(1);},3200);};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+window.__ribo={go,get cur(){return cur},n:steps.length};
+apply();snap();frame();
+}
+</script>
+</body>
+</html>
