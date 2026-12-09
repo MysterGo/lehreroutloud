@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#2a5cad">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Caveat:wght@700&display=swap">
 <style>
 :root{--bg:#eef2f6;--surface:#fff;--ink:#1c2633;--muted:#5e6b7b;--line:#d8dee6;--accent:#2a5cad;--accent-soft:#e4ecf8;--t1:#2a5cad;--t1s:#e4ecf8;--t2:#c2410c;--t2s:#fdecdf;--t3:#15803d;--t3s:#e1f3e6}
 *{box-sizing:border-box}
@@ -41,8 +41,11 @@ body.room{min-height:100vh;background:#2f5fc0}
 .stage [data-quad]{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto}
 .room .back{position:fixed;left:16px;top:14px;z-index:2;background:rgba(255,255,255,.92);color:#1c2633;padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,35,70,.6)}
 /* Tafel links an der Wand */
-.room header{margin:0;width:400px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:140px 8px 0 44px}
-.room h1{font-size:84px;letter-spacing:-.02em;line-height:1;color:#1c2633}
+.room header{margin:0;width:400px;height:520px;position:relative;text-align:center}
+/* Mit Marker auf die Tafel geschrieben: Handschrift, Tinte zieht leicht ins Weiß */
+.room header .logo{position:absolute;left:50%;top:120px;width:150px;margin-left:-60px;opacity:.88;mix-blend-mode:multiply;filter:saturate(.9) blur(.25px);transform:rotate(-3deg)}
+.room h1{position:absolute;left:30px;right:0;top:300px;font:700 104px/1 Caveat,"Comic Sans MS",cursive;letter-spacing:0;color:#1f3f8f;opacity:.92;mix-blend-mode:multiply;text-shadow:0 0 1.5px rgba(31,63,143,.55);transform:rotate(-4deg)}
+.room h1::after{content:"";display:block;height:16px;margin:2px auto 0;width:78%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16'%3E%3Cpath d='M3 11 C40 4 80 13 120 7 S180 5 197 9' fill='none' stroke='%23f6067f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.85}
 .room header p{font-size:36px;font-weight:600;margin:18px 0 0;line-height:1.25;color:#3d4a5c;max-width:none}
 /* Kurs-Schild, steht aufrecht auf einem Tisch (Position in Bildpixeln: --x Mitte, --y Unterkante, --w Breite) */
 .lab{position:absolute;left:calc(var(--x)*1px - var(--w)*.5px);top:auto;bottom:calc(941px - var(--y)*1px);width:calc(var(--w)*1px);
@@ -51,12 +54,17 @@ body.room{min-height:100vh;background:#2f5fc0}
   box-shadow:0 8px 16px -10px rgba(20,35,70,.6)}
 a.lab{border:2px solid #d6dde6;color:#1c2633}
 a.lab:hover{background:#f4f8ff}
+/* Gelbes Aufsteller-Schild */
+a.lab.gelb{background:linear-gradient(#ffd84d,#ffc61a);border:2px solid #e0a400;color:#3a2a00;font-size:24px;font-weight:800;padding:12px 16px;
+  box-shadow:0 3px 0 #c98f00,0 14px 18px -10px rgba(20,35,70,.65)}
+a.lab.gelb:hover{background:linear-gradient(#ffe070,#ffcf3a)}
 @media (max-width:700px),(max-height:480px),(max-aspect-ratio:1/1){
   .stage{position:static;width:auto;height:auto;transform:none!important;pointer-events:auto}
   .stage [data-quad]{position:static;transform:none!important}
   .room .wrap{padding-top:72px}
-  .room header{width:auto;height:auto;background:#fff;border:9px solid #4a5468;border-radius:10px;padding:18px;margin-bottom:16px}
-  .room h1{font-size:34px}.room header p{font-size:15px;margin-top:6px}
+  .room header{width:auto;height:auto;background:#fff;border:9px solid #4a5468;border-radius:10px;padding:18px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:14px}
+  .room header .logo{position:static;width:54px;margin:0}
+  .room h1{position:static;font-size:52px;transform:rotate(-2deg)}.room header p{font-size:15px;margin-top:6px}
   .lab{position:static;width:auto;padding:22px 16px;font-size:16px;border-radius:14px}
 }
 </style>
@@ -67,12 +75,13 @@ a.lab:hover{background:#f4f8ff}
   <a class="back" href="../">← Startseite</a>
   <div class="stage" id="stage">
     <!-- Tafel links an der Wand: Innenflaeche im Bild (oben links, oben rechts, unten rechts, unten links) -->
-    <header data-quad="180,173 368,223 368,387 180,423">
+    <header data-quad="178,168 369,233 369,388 178,427">
+      <img class="logo" src="/favicon.svg?v=3" alt="" aria-hidden="true">
       <h1>Lernlabor</h1>
     </header>
     <main>
       <!-- Tisch vorne links -->
-      <a class="lab" href="sek2/" style="--x:1095;--y:628;--w:220">Sek II</a>
+      <a class="lab gelb" href="sek2/" style="--x:1100;--y:668;--w:190">Sek II</a>
       <!-- Neuer Kurs: <a class="lab" href="ordnername/" style="--x:…;--y:…;--w:220">Name</a>
            Tisch vorne rechts:  --x:1095;--y:628
            Tisch hinten links:  --x:610;--y:488
