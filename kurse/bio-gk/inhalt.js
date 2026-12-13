@@ -250,12 +250,12 @@ window.KLAUSUR = {
           ["Transkriptionsrate", "Wie oft ein Gen pro Zeit abgelesen wird, also wie viele mRNA-Moleküle entstehen."]
         ],
         erklaerung: "<p>Enhancer und Silencer liegen oft weit weg vom Gen, das sie steuern, manchmal mehrere tausend Basenpaare. Trotzdem wirken sie. So geht's:</p><ol><li>Ein <b>Transkriptionsfaktor</b> (Protein) bindet an den Enhancer oder den Silencer.</li><li>Die DNA bildet eine <b>Schleife</b>. Dadurch kommt der gebundene Transkriptionsfaktor räumlich nah an den Promotor.</li><li>Er tritt mit dem <b>Mediator</b> in Kontakt. Der Mediator gibt das Signal an die RNA-Polymerase weiter.</li><li><b>Enhancer:</b> Die RNA-Polymerase bindet leichter und startet öfter, das Gen wird <b>häufiger</b> abgelesen.<br><b>Silencer:</b> Die Bindung der RNA-Polymerase wird gebremst oder blockiert, das Gen wird <b>seltener</b> oder gar nicht abgelesen.</li></ol><p>Wie stark ein Gen am Ende abgelesen wird, ergibt sich aus der Summe: Viele aktive Transkriptionsfaktoren an Enhancern bedeuten viel Transkription, viele an Silencern wenig.</p>",
-        anim: "regulation",
+        anim: null,
         denk: {
           op: "Erklären",
           frage: "Ein Enhancer liegt 5000 Basenpaare vor einem Gen. Durch eine Mutation kann an ihm kein Transkriptionsfaktor mehr binden. Erkläre die Folgen für die Menge des Genprodukts.",
           tipp: "Was passiert ohne gebundenen Transkriptionsfaktor mit der Schleife und dem Kontakt zum Mediator?",
-          loesung: "<p>Ohne gebundenen Transkriptionsfaktor am Enhancer entsteht kein verstärkender Kontakt über die DNA-Schleife zum <b>Mediator</b>. Die RNA-Polymerase wird nicht zusätzlich unterstützt und bindet seltener an den Promotor. Das Gen wird nur noch auf niedrigem Grundniveau transkribiert, es entsteht <b>weniger mRNA</b> und damit weniger Protein. Die Mutation liegt dabei gar nicht im Gen selbst, sondern in einer regulatorischen Sequenz.</p>"
+          loesung: "<p>Ohne gebundenen Transkriptionsfaktor am Enhancer entsteht kein verstärkender Kontakt über die DNA-Schleife zum <b>Mediator</b>. Die RNA-Polymerase wird nicht zusätzlich unterstützt und bindet seltener an den Promotor. Das Gen wird kaum oder gar nicht mehr transkribiert, es entsteht <b>weniger mRNA</b> und damit weniger Protein. Die Mutation liegt dabei gar nicht im Gen selbst, sondern in einer regulatorischen Sequenz.</p>"
         },
         buch: "Buchseite B3, AB „Genregulation bei Eukaryoten“"
       }]

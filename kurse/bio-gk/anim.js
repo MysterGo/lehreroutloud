@@ -767,94 +767,109 @@
     zeichne();
   };
 
-  // Interaktive Zuordnung: Aktivatoren/Repressoren an Enhancer/Silencer, dann mit dem Mediator verbinden
+  // Interaktive Übung: TF an Enhancer/Silencer, mit Mediator verbinden → DNA-Schleifen, Polymerase-Zugang
   A.tfzuordnung = function (box) {
-    const W = 640, H = 340, NSV = "http://www.w3.org/2000/svg";
+    const W = 640, H = 340, DY = 300, MED = { x: 452, y: 150 };
     const bild = h("div", { style: "touch-action:none" }), text = h("div", { class: "text" });
     const st = h("div", { class: "steuer" });
     const reset = h("button", { class: "knopf" }, "↺ Neu starten");
     st.append(reset);
     box.append(bild, text, st);
     const SITES = [
-      { id: "e1", typ: "enh", x: 30 }, { id: "s1", typ: "sil", x: 112 }, { id: "e2", typ: "enh", x: 194 }, { id: "s2", typ: "sil", x: 276 }
+      { id: "e1", typ: "enh", bx: 50, slot: 96 }, { id: "s1", typ: "sil", bx: 125, slot: 132 },
+      { id: "e2", typ: "enh", bx: 200, slot: 168 }, { id: "s2", typ: "sil", bx: 275, slot: 204 }
     ];
-    const SW = 66, DY = 300;
-    const TOK0 = [
-      { id: "a1", typ: "akt", x: 60 }, { id: "a2", typ: "akt", x: 140 }, { id: "r1", typ: "rep", x: 240 }, { id: "r2", typ: "rep", x: 320 }
-    ];
-    let tok, gewaehlt = null, meldung = "", drag = null;
-    const MED = { x: 470, y: 170 };
-    function neu() { tok = TOK0.map(t => ({ ...t, site: null, verb: false })); gewaehlt = null; meldung = ""; zeichne(); }
-    const pos = t => { if (!t.site) return [t.x, 70]; const s = SITES.find(x => x.id === t.site); return [s.x + SW / 2, DY - 30]; };
-    const zahl = () => {
-      const a = tok.filter(t => t.typ === "akt" && t.verb).length, r = tok.filter(t => t.typ === "rep" && t.verb).length;
-      return { a, r, s: Math.max(0, Math.min(5, 1 + 2 * a - 2 * r)) };
+    const TOK0 = [{ id: "a1", typ: "akt", x: 56 }, { id: "a2", typ: "akt", x: 132 }, { id: "r1", typ: "rep", x: 220 }, { id: "r2", typ: "rep", x: 296 }];
+    let tok, gewaehlt = null, meldung = "", drag = null, raf = null;
+    const lift = {}; SITES.forEach(s => lift[s.id] = 0);
+    const sitePt = s => { const u = lift[s.id]; return [s.bx + (318 - s.bx) * u, DY + (s.slot - DY) * u]; };
+    const tokPos = t => {
+      if (!t.site) return [t.x, 44];
+      const s = SITES.find(x => x.id === t.site), p = sitePt(s), u = lift[s.id];
+      return [p[0] + (54 * u), p[1] - 26 * (1 - u)];
     };
+    const verbunden = () => ({ a: tok.filter(t => t.typ === "akt" && t.verb).length, r: tok.filter(t => t.typ === "rep" && t.verb).length });
+    const stufe = () => { const { a, r } = verbunden(); if (!a) return 0; if (!r) return a === 1 ? 3 : 4; return r === 1 ? 2 : 1; };
+    function neu() { tok = TOK0.map(t => ({ ...t, site: null, verb: false })); gewaehlt = null; meldung = ""; SITES.forEach(s => lift[s.id] = 0); zeichne(); }
+    // glatte Kurve durch Punkte (Catmull-Rom)
+    const kurve = P => { let d = `M${P[0][0]},${P[0][1]}`; for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2; d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; } return d; };
     function zeichne() {
-      const { a, r, s } = zahl();
-      let g = "";
-      g += txt(20, 24, "Transkriptionsfaktoren (Proteine) auf passende Stelle ziehen", { s: 12, f: "#475569", a: "start", w: 600 });
-      // DNA und Bindestellen
-      g += `<line x1="14" y1="${DY}" x2="626" y2="${DY}" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>`;
-      SITES.forEach(si => {
-        const f = si.typ === "enh" ? "#16a34a" : "#dc2626", frei = !tok.some(t => t.site === si.id), ziel = gewaehlt && frei;
-        g += `<rect x="${si.x}" y="${DY - 6}" width="${SW}" height="12" rx="5" fill="${f}"/>`;
-        if (ziel) g += `<rect data-site="${si.id}" x="${si.x - 4}" y="${DY - 60}" width="${SW + 8}" height="74" rx="10" fill="${f}" fill-opacity=".08" stroke="${f}" stroke-dasharray="5 4" stroke-width="2"/>`;
-        else g += `<rect data-site="${si.id}" x="${si.x - 4}" y="${DY - 60}" width="${SW + 8}" height="74" fill="transparent"/>`;
-        g += txt(si.x + SW / 2, DY + 26, si.typ === "enh" ? "Enhancer" : "Silencer", { s: 12, f });
+      const st0 = stufe(), { a, r } = verbunden();
+      let g = txt(20, 18, "1. TF (Proteine) an die passende Sequenz ziehen   2. TF auf den Mediator ziehen", { s: 12, f: "#475569", a: "start", w: 600 });
+      // DNA mit Schleifen
+      // DNA: jede verbundene Bindestelle wird als Schleife zum Mediator gezogen
+      let d = `M14,${DY}`;
+      SITES.forEach(s => {
+        const u = lift[s.id], [hx, hy] = sitePt(s);
+        if (u < 0.02) return;
+        const fl = s.bx - 30, fr = s.bx + 30;
+        d += ` L${fl},${DY} C${fl},${(DY - 170 * u).toFixed(1)} ${(hx - 24 - 110 * u).toFixed(1)},${hy.toFixed(1)} ${(hx - 24).toFixed(1)},${hy.toFixed(1)} L${(hx + 24).toFixed(1)},${hy.toFixed(1)} C${(hx + 24 + 40 * u).toFixed(1)},${(hy + 30 * u).toFixed(1)} ${fr},${(DY - 120 * u).toFixed(1)} ${fr},${DY}`;
       });
-      g += txt(385, DY - 10, "… tausende bp …", { s: 11, f: "#94a3b8", w: 600 });
-      g += `<rect x="440" y="${DY - 6}" width="56" height="12" rx="5" fill="#2a5cad"/>` + txt(468, DY + 26, "Promotor", { s: 12, f: "#2a5cad" });
-      g += `<rect x="500" y="${DY - 6}" width="120" height="12" rx="5" fill="#f59e0b"/>` + txt(560, DY + 26, "Gen", { s: 12, f: "#b45309" });
-      // Verbindungen (DNA-Schleife, Kontakt über den Mediator)
-      tok.filter(t => t.verb).forEach(t => { const p = pos(t); g += `<path d="M${p[0]},${p[1] - 18} C${p[0]},${p[1] - 120} ${MED.x - 80},${MED.y - 40} ${MED.x - 36},${MED.y - 6}" fill="none" stroke="${t.typ === "akt" ? "#16a34a" : "#dc2626"}" stroke-width="3" stroke-dasharray="7 5"/>`; });
+      d += ` L626,${DY}`;
+      g += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+      SITES.forEach(s => {
+        const p = sitePt(s), f = s.typ === "enh" ? "#16a34a" : "#dc2626", frei = !tok.some(t => t.site === s.id);
+        g += `<rect x="${p[0] - 24}" y="${p[1] - 6}" width="48" height="12" rx="5" fill="${f}"/>`;
+        g += lift[s.id] > 0.5 ? txt(p[0] - 28, p[1] + 4, s.typ === "enh" ? "Enh." : "Sil.", { s: 11, f, a: "end" }) : txt(p[0], p[1] + 24, s.typ === "enh" ? "Enhancer" : "Silencer", { s: 11, f });
+        g += `<rect data-site="${s.id}" x="${p[0] - 36}" y="${p[1] - 52}" width="72" height="70" rx="10" fill="${gewaehlt && frei ? f : "transparent"}" fill-opacity=".08" ${gewaehlt && frei ? `stroke="${f}" stroke-dasharray="5 4" stroke-width="2"` : ""}/>`;
+      });
+      g += `<rect x="440" y="${DY - 6}" width="50" height="12" rx="5" fill="#2a5cad"/>` + txt(465, DY + 24, "Promotor", { s: 11, f: "#2a5cad" });
+      g += `<rect x="496" y="${DY - 6}" width="124" height="12" rx="5" fill="#f59e0b"/>` + txt(558, DY + 24, "Gen", { s: 11, f: "#b45309" });
       // Mediator
       const medZiel = gewaehlt && tok.find(t => t.id === gewaehlt).site;
-      g += `<g data-med="1"><path d="M${MED.x - 40},${MED.y} q18,-36 58,-26 q38,10 24,44 q-12,28 -52,22 q-38,-6 -30,-40z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="${medZiel ? 4 : 2}" ${medZiel ? 'stroke-dasharray="6 4"' : ""}/>` + txt(MED.x, MED.y + 4, "Mediator", { s: 12, f: "#4c1d95" }) + `</g>`;
-      // RNA-Polymerase: Andocken je nach Signal
-      const d = s / 5;
-      const px = 468 + (1 - Math.min(1, d * 1.7)) * 70, py = DY - 24 - (1 - Math.min(1, d * 1.7)) * 70;
-      g += `<line x1="${MED.x}" y1="${MED.y + 24}" x2="${px - 6}" y2="${py - 14}" stroke="#6d28d9" stroke-width="2" stroke-dasharray="3 3"/>`;
-      g += `<ellipse cx="${px}" cy="${py}" rx="40" ry="22" fill="#fde68a" stroke="${s >= 3 ? "#16a34a" : s === 0 ? "#dc2626" : "#b45309"}" stroke-width="${s >= 3 ? 4 : 2}"/>` + txt(px, py + 4, "RNA-Pol.", { s: 12, f: "#92400e" });
-      if (s === 0) g += `<line x1="${px - 16}" y1="${py + 26}" x2="${px + 16}" y2="${py + 50}" stroke="#dc2626" stroke-width="4"/><line x1="${px + 16}" y1="${py + 26}" x2="${px - 16}" y2="${py + 50}" stroke="#dc2626" stroke-width="4"/>`;
-      // Transkriptionsrate
-      g += txt(520, 24, "Transkriptionsrate", { s: 12, f: "#475569", a: "start" }) + `<rect x="520" y="32" width="100" height="12" rx="6" fill="#e2e8f0"/><rect x="520" y="32" width="${Math.max(4, 100 * d)}" height="12" rx="6" fill="${s >= 3 ? "#16a34a" : s === 0 ? "#dc2626" : "#eab308"}"/>`;
-      for (let i = 0; i < s; i++) g += `<path d="M${522 + i * 20},64 q4,-7 8,0 t8,0" fill="none" stroke="#ea7a1e" stroke-width="3" stroke-linecap="round"/>`;
-      g += txt(520, 86, ["keine mRNA", "wenig mRNA", "etwas mRNA", "mehr mRNA", "viel mRNA", "sehr viel mRNA"][s], { s: 11, f: "#ea7a1e", a: "start" });
-      // TF-Token
+      g += `<g data-med="1"><rect x="${MED.x - 30}" y="${MED.y - 70}" width="64" height="150" rx="30" fill="#c4b5fd" stroke="#6d28d9" stroke-width="${medZiel ? 4 : 2}" ${medZiel ? 'stroke-dasharray="6 4"' : ""}/>` + txt(MED.x + 2, MED.y + 4, "Mediator", { s: 11, f: "#4c1d95" }) + `</g>`;
+      // RNA-Polymerase
+      const zugang = [0, 0.35, 0.6, 0.85, 1][st0];
+      const px = 468 + (1 - zugang) * 110, py = DY - 22 - (1 - zugang) * 150;
+      g += `<ellipse cx="${px}" cy="${py}" rx="38" ry="20" fill="#fde68a" stroke="${st0 >= 3 ? "#16a34a" : st0 === 0 ? "#94a3b8" : "#b45309"}" stroke-width="${st0 >= 3 ? 4 : 2}"/>` + txt(px, py + 4, "RNA-Pol.", { s: 11, f: "#92400e" });
+      if (st0 === 0) g += txt(px, py + 36, "kein Zugang", { s: 11, f: "#dc2626" });
+      // Rate
+      g += txt(540, 40, "Transkription", { s: 11, f: "#475569", a: "start" }) + `<rect x="540" y="46" width="80" height="10" rx="5" fill="#e2e8f0"/><rect x="540" y="46" width="${Math.max(3, 80 * st0 / 4)}" height="10" rx="5" fill="${st0 >= 3 ? "#16a34a" : st0 === 0 ? "#dc2626" : "#eab308"}"/>`;
+      g += txt(540, 72, ["keine", "sehr selten", "ab und zu", "häufig", "sehr häufig"][st0], { s: 11, f: "#ea7a1e", a: "start" });
+      // TF
       tok.forEach(t => {
-        const [x, y] = drag && drag.id === t.id ? [drag.x, drag.y] : pos(t), akt = t.typ === "akt";
-        const f = akt ? "#22c55e" : "#f87171", r = akt ? "#15803d" : "#b91c1c";
-        g += `<g data-tok="${t.id}" style="cursor:grab"><rect x="${x - 34}" y="${y - 18}" width="68" height="36" rx="${akt ? 18 : 6}" fill="${f}" stroke="${gewaehlt === t.id ? "#1c2633" : r}" stroke-width="${gewaehlt === t.id ? 4 : 2}"/>` + txt(x, y - 2, akt ? "Aktivator" : "Repressor", { s: 11, f: "#fff" }) + txt(x, y + 11, t.verb ? "verbunden" : "TF", { s: 9, f: "#fff", w: 600 }) + `</g>`;
+        const [x, y] = drag && drag.id === t.id && drag.bewegt ? [drag.x, drag.y] : tokPos(t), akt = t.typ === "akt";
+        g += `<g data-tok="${t.id}"><rect x="${x - 32}" y="${y - 15}" width="64" height="30" rx="${akt ? 15 : 5}" fill="${akt ? "#22c55e" : "#f87171"}" stroke="${gewaehlt === t.id ? "#1c2633" : akt ? "#15803d" : "#b91c1c"}" stroke-width="${gewaehlt === t.id ? 4 : 2}"/>` + txt(x, y - 1, akt ? "Aktivator" : "Repressor", { s: 10, f: "#fff" }) + txt(x, y + 10, "TF", { s: 9, f: "#fff", w: 600 }) + `</g>`;
       });
       bild.innerHTML = svg(W, H, g);
-      // Text
-      const lose = tok.filter(t => t.site && !t.verb).length;
       let tx = meldung ? `<p><b>${meldung}</b></p>` : "";
-      if (!tok.some(t => t.site)) tx += "<p><b>Schritt 1:</b> Ziehe einen Transkriptionsfaktor auf eine Bindestelle (oder tippe erst den TF, dann die Stelle). Aktivatoren gehören an <b>Enhancer</b>, Repressoren an <b>Silencer</b>.</p>";
-      else if (lose) tx += "<p><b>Schritt 2:</b> Ziehe den gebundenen TF auf den <b>Mediator</b> (oder tippe TF, dann Mediator). Die DNA bildet dabei eine Schleife, erst dann wirkt der TF auf die Polymerase.</p>";
-      tx += `<p>Aktiv verbunden: <b>${a} Aktivator${a === 1 ? "" : "en"}</b>, <b>${r} Repressor${r === 1 ? "" : "en"}</b>. ` + (s === 0 ? "Die RNA-Polymerase wird gebremst und kann nicht an den Promotor binden. Das Gen wird <b>nicht abgelesen</b>." : s === 1 ? "Die RNA-Polymerase bindet nur schwach, das Gen wird <b>selten</b> abgelesen (Grundniveau)." : s < 5 ? "Über den Mediator wird der RNA-Polymerase das Andocken am Promotor erleichtert. Das Gen wird <b>häufiger</b> abgelesen." : "Die RNA-Polymerase sitzt fest am Promotor. Das Gen wird <b>sehr häufig</b> abgelesen.") + "</p>";
+      if (!tok.some(t => t.site)) tx += "<p>Ziehe die Transkriptionsfaktoren auf die DNA (oder tippe erst den TF, dann die Stelle). Aktivatoren gehören an <b>Enhancer</b>, Repressoren an <b>Silencer</b>. Danach ziehst du jeden gebundenen TF auf den <b>Mediator</b>: Die DNA faltet sich zu einer Schleife.</p>";
+      else if (tok.some(t => t.site && !t.verb)) tx += "<p>Jetzt den gebundenen TF auf den <b>Mediator</b> ziehen. Erst dann bildet die DNA eine Schleife und der TF wirkt.</p>";
+      tx += "<p>" + (st0 === 0 ? (r ? "Nur Repressoren an Silencern sind verbunden. Die RNA-Polymerase bekommt <b>keinen Zugang</b> zum Promotor, das Gen wird <b>nicht abgelesen</b>." : "Ohne Aktivator am Enhancer entsteht keine Schleife, die der RNA-Polymerase den Zugang zum Promotor ermöglicht. Das Gen wird <b>nicht abgelesen</b>.")
+        : st0 >= 3 ? `${a === 1 ? "Ein Aktivator" : "Zwei Aktivatoren"} am Enhancer: Über die DNA-Schleife und den Mediator bekommt die RNA-Polymerase Zugang zum Promotor. Das Gen wird <b>${a === 1 ? "häufig" : "sehr häufig"}</b> abgelesen.`
+          : `Aktivator und ${r === 1 ? "ein Repressor" : "zwei Repressoren"} wirken gleichzeitig über den Mediator. Die RNA-Polymerase kommt nur <b>${r === 1 ? "ab und zu" : "sehr selten"}</b> an den Promotor. Je mehr Silencer besetzt sind, desto weniger wird abgelesen.`) + "</p>";
       text.innerHTML = tx;
     }
-    // Interaktion (Ziehen und Tippen)
+    function animiere() {
+      cancelAnimationFrame(raf);
+      const schritt = () => {
+        let fertig = true;
+        SITES.forEach(s => { const z = tok.some(t => t.site === s.id && t.verb) ? 1 : 0; const d = z - lift[s.id]; if (Math.abs(d) > 0.01) { lift[s.id] += Math.sign(d) * Math.min(0.06, Math.abs(d)); fertig = false; } else lift[s.id] = z; });
+        zeichne(); if (!fertig) raf = requestAnimationFrame(schritt);
+      };
+      schritt();
+    }
     const svgPunkt = e => { const s = bild.querySelector("svg"), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); };
-    const ziel = e => { const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return {}; return { site: el.closest("[data-site]") && el.closest("[data-site]").dataset.site, med: !!(el.closest("[data-med]")), tok: el.closest("[data-tok]") && el.closest("[data-tok]").dataset.tok }; };
+    const ziel = e => { const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return {}; const si = el.closest("[data-site]"), tk = el.closest("[data-tok]"); return { site: si && si.dataset.site, med: !!el.closest("[data-med]"), tok: tk && tk.dataset.tok }; };
     function ablegen(id, z) {
       const t = tok.find(x => x.id === id); meldung = "";
-      if (z.med && t.site) { t.verb = !t.verb; gewaehlt = null; if (t.verb) meldung = (t.typ === "akt" ? "Aktivator" : "Repressor") + " über eine DNA-Schleife mit dem Mediator verbunden."; return true; }
-      if (z.med && !t.site) { meldung = "Erst an die DNA binden, dann mit dem Mediator verbinden."; return false; }
+      if (z.med) {
+        if (!t.site) { meldung = "Erst an Enhancer oder Silencer binden, dann mit dem Mediator verbinden."; return; }
+        t.verb = !t.verb; gewaehlt = null;
+        meldung = t.verb ? (t.typ === "akt" ? "Aktivator verbunden: Die DNA bildet eine Schleife zum Mediator." : "Repressor verbunden: Auch der Silencer wird über eine Schleife zum Mediator gebracht.") : "Verbindung gelöst, die Schleife öffnet sich.";
+        return;
+      }
       if (z.site) {
         const si = SITES.find(x => x.id === z.site);
-        if (tok.some(x => x.site === si.id && x.id !== id)) { meldung = "Diese Stelle ist schon besetzt."; return false; }
-        if ((t.typ === "akt") !== (si.typ === "enh")) { meldung = t.typ === "akt" ? "Passt nicht: Aktivatoren binden an Enhancer." : "Passt nicht: Repressoren binden an Silencer."; return false; }
-        t.site = si.id; t.verb = false; gewaehlt = null; return true;
+        if (tok.some(x => x.site === si.id && x.id !== id)) { meldung = "Diese Stelle ist schon besetzt."; return; }
+        if ((t.typ === "akt") !== (si.typ === "enh")) { meldung = t.typ === "akt" ? "Passt nicht: Aktivatoren binden an Enhancer." : "Passt nicht: Repressoren binden an Silencer."; return; }
+        t.site = si.id; t.verb = false; gewaehlt = null;
       }
-      return false;
     }
     bild.addEventListener("pointerdown", e => {
       const z = ziel(e);
       if (z.tok) { const p = svgPunkt(e); drag = { id: z.tok, x: p.x, y: p.y, x0: e.clientX, y0: e.clientY, bewegt: false }; bild.setPointerCapture(e.pointerId); return; }
-      if (gewaehlt && (z.site || z.med)) { ablegen(gewaehlt, z); zeichne(); }
+      if (gewaehlt && (z.site || z.med)) { ablegen(gewaehlt, z); animiere(); }
     });
     bild.addEventListener("pointermove", e => {
       if (!drag) return;
@@ -864,18 +879,15 @@
     bild.addEventListener("pointerup", e => {
       if (!drag) return;
       const d = drag; drag = null;
-      if (d.bewegt) {
-        const el = bild.querySelector(`[data-tok="${d.id}"]`); if (el) el.style.display = "none";
-        const z = ziel(e);
-        if (!ablegen(d.id, z) && !meldung) { /* zurück an alten Platz */ }
-      } else {
+      if (d.bewegt) { const el = bild.querySelector(`[data-tok="${d.id}"]`); if (el) el.style.display = "none"; ablegen(d.id, ziel(e)); }
+      else {
         const t = tok.find(x => x.id === d.id);
-        gewaehlt = gewaehlt === d.id ? null : d.id; meldung = gewaehlt ? (t.site ? "Jetzt auf den Mediator tippen (oder nochmal auf den TF, um ihn zu lösen)." : "Jetzt auf eine passende Bindestelle tippen.") : "";
-        if (!gewaehlt && t.site) { t.site = null; t.verb = false; meldung = "TF von der DNA gelöst."; }
+        if (gewaehlt === d.id && t.site) { t.site = null; t.verb = false; gewaehlt = null; meldung = "TF von der DNA gelöst."; }
+        else { gewaehlt = gewaehlt === d.id ? null : d.id; meldung = gewaehlt ? (t.site ? "Jetzt auf den Mediator tippen (nochmal auf den TF tippen löst ihn)." : "Jetzt auf eine passende Bindestelle tippen.") : ""; }
       }
-      zeichne();
+      animiere();
     });
-    reset.onclick = neu;
+    reset.onclick = () => { cancelAnimationFrame(raf); neu(); };
     neu();
   };
 
