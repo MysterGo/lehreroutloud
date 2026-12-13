@@ -280,7 +280,7 @@
     const intro = el("div", { class: "frage" }, `<h3>Mini-Check</h3><p>Zehn zufällige Fragen aus einem Pool von ${POOL.length} Fragen. Freiwillig, ohne Note. Fragen, die du falsch hattest, kommen öfter wieder. Bei jeder Frage gibt es eine Hilfe und die Lösung.</p>`);
     intro.appendChild(el("div", { class: "block-t" }, "Welche Fragen?"));
     const f = el("div", { class: "filter" });
-    const opts = [["alle", "Alle Klausurthemen"]].concat(K.themen.map(t => [t.id, t.nr + " " + t.titel + (t.wiederholung ? " (Wiederholung)" : "")]), [["gelbrot", "Meine gelben und roten Punkte"]]);
+    const opts = [["alle", "Alle Klausurthemen"]].concat(K.themen.map(t => [t.id, t.wiederholung ? t.titel : t.nr + " " + t.titel]), [["gelbrot", "Meine gelben und roten Punkte"]]);
     opts.forEach(([w, t]) => {
       const b = el("button", { class: "chip", "aria-pressed": auswahl === w ? "true" : "false" }, t);
       b.addEventListener("click", () => { auswahl = w; baueCheck(); });

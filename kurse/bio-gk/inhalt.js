@@ -6,77 +6,7 @@ window.KLAUSUR = {
   untertitel: "Molekulare Grundlagen der Vererbung",
   themen: [
   {
-    id: "dna", nr: "1", titel: "DNA", farbe: "t1",
-    wiederholung: "Nicht in der Klausur abgefragt – zur Wiederholung",
-    gruppen: [
-    {
-      titel: "Bau und Funktion",
-      karten: [
-      {
-        id: "dna-aufbau", titel: "Struktur und molekularer Aufbau",
-        merksatz: "Die DNA ist ein Doppelstrang aus Nukleotiden: Zucker-Phosphat-Rückgrat außen, komplementäre Basenpaare (A–T, G–C) innen, die Stränge laufen antiparallel.",
-        begriffe: [
-          ["Nukleotid", "Baustein der Nukleinsäuren aus Phosphatrest, Zucker (Desoxyribose bzw. Ribose) und einer organischen Base."],
-          ["Desoxyribose", "Zucker der DNA mit fünf C-Atomen (1' bis 5'). Am 1'-C sitzt die Base, am 5'-C das Phosphat, am 3'-C eine freie OH-Gruppe. Im Gegensatz zur Ribose fehlt am 2'-C die OH-Gruppe."],
-          ["Purin- / Pyrimidinbasen", "Purine (Adenin, Guanin) haben einen Doppelring, Pyrimidine (Thymin, Cytosin, in RNA Uracil) einen Einfachring. Ein Basenpaar besteht immer aus einem Purin und einem Pyrimidin, deshalb ist die Helix überall gleich breit."],
-          ["komplementär", "Zwei Basen passen zueinander: A paart mit T (2 Wasserstoffbrücken), G mit C (3 Wasserstoffbrücken). Die Sequenz eines Strangs legt damit den anderen fest."],
-          ["antiparallel", "Die beiden Stränge laufen in entgegengesetzter Richtung: Einem 5'-Ende liegt immer ein 3'-Ende gegenüber."],
-          ["Zucker-Phosphat-Rückgrat", "Die Nukleotide sind über Phosphodiesterbindungen zwischen dem 3'-C des einen und dem 5'-C des nächsten Zuckers verknüpft."],
-          ["Doppelhelix", "Räumliche Struktur der DNA nach Watson und Crick: zwei Stränge winden sich wie eine Wendeltreppe um eine Achse, etwa 10 Basenpaare pro Windung."],
-          ["Chargaff-Regel", "In doppelsträngiger DNA ist der Anteil von A gleich dem von T und der von G gleich dem von C. Das Verhältnis (A+T) : (G+C) ist artspezifisch."]
-        ],
-        erklaerung: "<p>Die DNA (Desoxyribonukleinsäure) speichert die Erbinformation in ihrer <b>Basensequenz</b>. Jedes Nukleotid besteht aus Phosphat, Desoxyribose und einer der Basen A, T, G oder C. Die Nukleotide eines Strangs hängen über das Zucker-Phosphat-Rückgrat zusammen, sodass jeder Strang ein <b>5'-Ende</b> (Phosphat) und ein <b>3'-Ende</b> (OH-Gruppe) hat.</p><p>Zwei Stränge lagern sich über Wasserstoffbrücken zwischen komplementären Basen zusammen. Weil G–C drei und A–T nur zwei Brücken bildet, ist GC-reiche DNA stabiler und trennt sich erst bei höherer Temperatur. Der Doppelstrang verdreht sich zur Doppelhelix.</p><p><b>DNA vs. RNA:</b> RNA enthält Ribose statt Desoxyribose und Uracil statt Thymin. Sie ist meist einsträngig und deutlich kürzer.</p>",
-        anim: "helix",
-        denk: {
-          op: "Berechnen und begründen",
-          frage: "Eine doppelsträngige DNA enthält 18 % Adenin. Gib die Anteile von Thymin, Guanin und Cytosin an. Zusatz: Diese DNA und eine zweite mit 32 % Adenin werden erhitzt. Welche trennt sich früher in Einzelstränge?",
-          loesung: "<p>Thymin = 18 % (komplementär zu A). Für G und C bleiben 100 − 36 = 64 %, also <b>G = C = 32 %</b>.</p><p>Die zweite DNA hat A = T = 32 % und nur G = C = 18 %. Sie hat weniger G–C-Paare mit drei Wasserstoffbrücken und schmilzt deshalb <b>früher</b>.</p>"
-        },
-        buch: "S. 340/341"
-      },
-      {
-        id: "dna-verpackung", titel: "Verpackungsstufen",
-        merksatz: "Rund 2 m DNA passen in einen Zellkern von etwa 10 µm, weil sie mit Histonen stufenweise bis zum Chromosom verpackt wird.",
-        begriffe: [
-          ["Histone", "Basische Proteine, um die sich die DNA wickelt. Je acht Histone bilden ein Oktamer."],
-          ["Nukleosom", "Ein Histon-Oktamer mit der darum gewickelten DNA (knapp zwei Windungen). Kleinste Verpackungseinheit."],
-          ["Perlenschnur (Nukleofilament)", "Viele Nukleosomen hintereinander, verbunden durch Linker-DNA, etwa 11 nm dick."],
-          ["30-nm-Faser (Chromatinfibrille)", "Die Perlenschnur ist zu einer dickeren Faser aufgewickelt."],
-          ["Schleifendomänen", "Die Faser bildet Schleifen, die an einem Proteingerüst befestigt sind."],
-          ["Chromatin", "Gesamtheit aus DNA und den daran gebundenen Proteinen im Zellkern."],
-          ["Chromosom", "Höchste Verpackungsstufe. Sichtbar ist es nur während der Zellteilung (Metaphase-Chromosom)."]
-        ],
-        erklaerung: "<p>Ausgestreckt wäre die DNA einer menschlichen Zelle rund 2 m lang. Damit sie in den Zellkern passt, wird sie in mehreren Stufen verdichtet: <b>Doppelhelix → Nukleosomen (Perlenschnur) → 30-nm-Faser → Schleifendomänen → gefaltete Schleifen → Chromosom</b>.</p><p><b>Vorteile:</b> platzsparend, geordnet, die DNA ist vor Schäden geschützt und lässt sich bei der Teilung sauber verteilen.<br><b>Nachteil:</b> Dicht gepackte DNA ist für Enzyme schlecht zugänglich und kann nicht abgelesen werden. Die Zelle nutzt genau das zur <b>Genregulation</b>: Gene in locker gepackten Bereichen sind aktiv, stark kondensierte bleiben stumm.</p><p>Prokaryoten haben keine Histone. Ihre ringförmige DNA liegt frei im Cytoplasma (Nucleoid).</p>",
-        anim: "verpackung",
-        denk: {
-          op: "Erläutern",
-          frage: "Erläutere, warum Gene in stark kondensierten Chromatinbereichen kaum abgelesen werden, und welchen Nutzen die Zelle daraus zieht.",
-          loesung: "<p>Damit ein Gen transkribiert wird, muss die RNA-Polymerase an den Promotor binden und die DNA öffnen. In stark kondensiertem Chromatin ist die DNA eng um Histone gewickelt und mehrfach gefaltet, die Bindestellen sind also <b>nicht zugänglich</b>.</p><p>Die Zelle kann so ganze Bereiche gezielt <b>abschalten</b>. Jede Zelle enthält zwar alle Gene, nutzt aber nur die, die sie gerade braucht (z. B. Leberzelle vs. Nervenzelle).</p>"
-        },
-        buch: "Kondensation der DNA (OneNote)"
-      },
-      {
-        id: "dna-skizze", titel: "Skizze anfertigen können",
-        merksatz: "Eine gute DNA-Skizze zeigt zwei antiparallele Stränge mit 5'/3'-Enden, das Zucker-Phosphat-Rückgrat außen, komplementäre Basenpaare innen und die Wasserstoffbrücken (2 bei A–T, 3 bei G–C).",
-        begriffe: [
-          ["Strickleitermodell", "Vereinfachte, „aufgedrehte“ Darstellung der DNA: Holme = Zucker-Phosphat-Rückgrat, Sprossen = Basenpaare."],
-          ["Leserichtung", "Wird immer von 5' nach 3' angegeben. Am Pfeil an jedem Strang muss die Richtung erkennbar sein."],
-          ["Nukleotid einkreisen", "Ein Nukleotid umfasst genau ein Phosphat, einen Zucker und eine Base desselben Strangs, nicht das Basenpaar."]
-        ],
-        erklaerung: "<p>In der Klausur kann verlangt werden, einen DNA-Abschnitt zu zeichnen oder eine Abbildung zu beschriften. Achte auf diese <b>Checkliste</b>:</p><ul><li>Zwei Stränge, einer mit 5' oben, der andere mit 3' oben (antiparallel).</li><li>Fünfeck = Desoxyribose, Kreis = Phosphat, Basen innen.</li><li>Nur A–T und G–C, mit 2 bzw. 3 Strichen für die Wasserstoffbrücken.</li><li>Das Phosphat verbindet das 3'-C eines Zuckers mit dem 5'-C des nächsten.</li><li>Beschriftung: Nukleotid, Basenpaar, Zucker-Phosphat-Rückgrat, 5'/3'-Enden.</li></ul>",
-        anim: "skizze",
-        denk: {
-          op: "Zeichnen",
-          frage: "Zeichne auf Papier zwei Basenpaare (A–T und G–C) als Strickleiter. Kennzeichne die 5'- und 3'-Enden, die Wasserstoffbrücken und kreise ein Nukleotid ein. Vergleiche danach mit der Musterskizze oben.",
-          loesung: "<p>Prüfe: Stehen 5' und 3' an beiden Strängen gegenläufig? Hat A–T zwei und G–C drei Striche? Umfasst dein Kreis Phosphat, Zucker und Base <b>eines</b> Strangs? Dann passt deine Skizze.</p>"
-        },
-        buch: "S. 340/341, AB „Bau der DNA“"
-      }]
-    }
-    ]
-  },
-  {
-    id: "gen", nr: "2", titel: "Genexpression", farbe: "t3",
+    id: "gen", nr: "1", titel: "Genexpression", farbe: "t3",
     gruppen: [
     {
       titel: "Der genetische Code",
@@ -200,7 +130,7 @@ window.KLAUSUR = {
       }]
     },
     {
-      titel: "Proteinbiosynthese bei Eukaryoten",
+      titel: "Proteinbiosynthese bei Eukaryoten (Prozessierung der prä-mRNA)",
       karten: [
       {
         id: "capping", titel: "Capping und Polyadenylierung",
@@ -262,10 +192,10 @@ window.KLAUSUR = {
     }]
   },
   {
-    id: "reg", nr: "3", titel: "Regulation der Genexpression", farbe: "t2",
+    id: "reg", nr: "2", titel: "Genregulation", farbe: "t2",
     gruppen: [
     {
-      titel: "Genregulation bei Eukaryoten",
+      titel: "Ebenen",
       karten: [
       {
         id: "reg-ebenen", titel: "Ebenen der Genregulation",
@@ -285,7 +215,11 @@ window.KLAUSUR = {
           loesung: "<p>Beide Zellen enthalten dieselben Gene, aber in jeder Zelle wird nur ein Teil davon <b>exprimiert</b>. Welche Gene abgelesen werden, hängt vor allem davon ab, welche <b>Transkriptionsfaktoren</b> in der Zelle vorhanden und aktiv sind. So entsteht in jedem Zelltyp ein eigenes Proteinmuster (differenzielle Genexpression).</p>"
         },
         buch: "Buchseite „Regulation der Proteinbiosynthese bei Eukaryoten“, B1"
-      },
+      }]
+    },
+    {
+      titel: "Transkriptionsfaktoren",
+      karten: [
       {
         id: "reg-tf", titel: "Transkriptionsfaktoren und Mediator",
         merksatz: "Transkriptionsfaktoren sind Proteine. Sie binden an regulatorische DNA-Sequenzen und wirken über einen Vermittler, den Mediator, auf die RNA-Polymerase. Ohne Transkriptionsfaktoren kann die RNA-Polymerase nicht am Promotor starten.",
@@ -326,6 +260,76 @@ window.KLAUSUR = {
         buch: "Buchseite B3, AB „Genregulation bei Eukaryoten“"
       }]
     }]
+  },
+  {
+    id: "dna", nr: "W", titel: "Zur Wiederholung: DNA", farbe: "t1",
+    wiederholung: "Nicht in der Klausur abgefragt – zur Wiederholung",
+    gruppen: [
+    {
+      titel: "Bau und Funktion",
+      karten: [
+      {
+        id: "dna-aufbau", titel: "Struktur und molekularer Aufbau",
+        merksatz: "Die DNA ist ein Doppelstrang aus Nukleotiden: Zucker-Phosphat-Rückgrat außen, komplementäre Basenpaare (A–T, G–C) innen, die Stränge laufen antiparallel.",
+        begriffe: [
+          ["Nukleotid", "Baustein der Nukleinsäuren aus Phosphatrest, Zucker (Desoxyribose bzw. Ribose) und einer organischen Base."],
+          ["Desoxyribose", "Zucker der DNA mit fünf C-Atomen (1' bis 5'). Am 1'-C sitzt die Base, am 5'-C das Phosphat, am 3'-C eine freie OH-Gruppe. Im Gegensatz zur Ribose fehlt am 2'-C die OH-Gruppe."],
+          ["Purin- / Pyrimidinbasen", "Purine (Adenin, Guanin) haben einen Doppelring, Pyrimidine (Thymin, Cytosin, in RNA Uracil) einen Einfachring. Ein Basenpaar besteht immer aus einem Purin und einem Pyrimidin, deshalb ist die Helix überall gleich breit."],
+          ["komplementär", "Zwei Basen passen zueinander: A paart mit T (2 Wasserstoffbrücken), G mit C (3 Wasserstoffbrücken). Die Sequenz eines Strangs legt damit den anderen fest."],
+          ["antiparallel", "Die beiden Stränge laufen in entgegengesetzter Richtung: Einem 5'-Ende liegt immer ein 3'-Ende gegenüber."],
+          ["Zucker-Phosphat-Rückgrat", "Die Nukleotide sind über Phosphodiesterbindungen zwischen dem 3'-C des einen und dem 5'-C des nächsten Zuckers verknüpft."],
+          ["Doppelhelix", "Räumliche Struktur der DNA nach Watson und Crick: zwei Stränge winden sich wie eine Wendeltreppe um eine Achse, etwa 10 Basenpaare pro Windung."],
+          ["Chargaff-Regel", "In doppelsträngiger DNA ist der Anteil von A gleich dem von T und der von G gleich dem von C. Das Verhältnis (A+T) : (G+C) ist artspezifisch."]
+        ],
+        erklaerung: "<p>Die DNA (Desoxyribonukleinsäure) speichert die Erbinformation in ihrer <b>Basensequenz</b>. Jedes Nukleotid besteht aus Phosphat, Desoxyribose und einer der Basen A, T, G oder C. Die Nukleotide eines Strangs hängen über das Zucker-Phosphat-Rückgrat zusammen, sodass jeder Strang ein <b>5'-Ende</b> (Phosphat) und ein <b>3'-Ende</b> (OH-Gruppe) hat.</p><p>Zwei Stränge lagern sich über Wasserstoffbrücken zwischen komplementären Basen zusammen. Weil G–C drei und A–T nur zwei Brücken bildet, ist GC-reiche DNA stabiler und trennt sich erst bei höherer Temperatur. Der Doppelstrang verdreht sich zur Doppelhelix.</p><p><b>DNA vs. RNA:</b> RNA enthält Ribose statt Desoxyribose und Uracil statt Thymin. Sie ist meist einsträngig und deutlich kürzer.</p>",
+        anim: "helix",
+        denk: {
+          op: "Berechnen und begründen",
+          frage: "Eine doppelsträngige DNA enthält 18 % Adenin. Gib die Anteile von Thymin, Guanin und Cytosin an. Zusatz: Diese DNA und eine zweite mit 32 % Adenin werden erhitzt. Welche trennt sich früher in Einzelstränge?",
+          loesung: "<p>Thymin = 18 % (komplementär zu A). Für G und C bleiben 100 − 36 = 64 %, also <b>G = C = 32 %</b>.</p><p>Die zweite DNA hat A = T = 32 % und nur G = C = 18 %. Sie hat weniger G–C-Paare mit drei Wasserstoffbrücken und schmilzt deshalb <b>früher</b>.</p>"
+        },
+        buch: "S. 340/341"
+      },
+      {
+        id: "dna-verpackung", titel: "Verpackungsstufen",
+        merksatz: "Rund 2 m DNA passen in einen Zellkern von etwa 10 µm, weil sie mit Histonen stufenweise bis zum Chromosom verpackt wird.",
+        begriffe: [
+          ["Histone", "Basische Proteine, um die sich die DNA wickelt. Je acht Histone bilden ein Oktamer."],
+          ["Nukleosom", "Ein Histon-Oktamer mit der darum gewickelten DNA (knapp zwei Windungen). Kleinste Verpackungseinheit."],
+          ["Perlenschnur (Nukleofilament)", "Viele Nukleosomen hintereinander, verbunden durch Linker-DNA, etwa 11 nm dick."],
+          ["30-nm-Faser (Chromatinfibrille)", "Die Perlenschnur ist zu einer dickeren Faser aufgewickelt."],
+          ["Schleifendomänen", "Die Faser bildet Schleifen, die an einem Proteingerüst befestigt sind."],
+          ["Chromatin", "Gesamtheit aus DNA und den daran gebundenen Proteinen im Zellkern."],
+          ["Chromosom", "Höchste Verpackungsstufe. Sichtbar ist es nur während der Zellteilung (Metaphase-Chromosom)."]
+        ],
+        erklaerung: "<p>Ausgestreckt wäre die DNA einer menschlichen Zelle rund 2 m lang. Damit sie in den Zellkern passt, wird sie in mehreren Stufen verdichtet: <b>Doppelhelix → Nukleosomen (Perlenschnur) → 30-nm-Faser → Schleifendomänen → gefaltete Schleifen → Chromosom</b>.</p><p><b>Vorteile:</b> platzsparend, geordnet, die DNA ist vor Schäden geschützt und lässt sich bei der Teilung sauber verteilen.<br><b>Nachteil:</b> Dicht gepackte DNA ist für Enzyme schlecht zugänglich und kann nicht abgelesen werden. Die Zelle nutzt genau das zur <b>Genregulation</b>: Gene in locker gepackten Bereichen sind aktiv, stark kondensierte bleiben stumm.</p><p>Prokaryoten haben keine Histone. Ihre ringförmige DNA liegt frei im Cytoplasma (Nucleoid).</p>",
+        anim: "verpackung",
+        denk: {
+          op: "Erläutern",
+          frage: "Erläutere, warum Gene in stark kondensierten Chromatinbereichen kaum abgelesen werden, und welchen Nutzen die Zelle daraus zieht.",
+          loesung: "<p>Damit ein Gen transkribiert wird, muss die RNA-Polymerase an den Promotor binden und die DNA öffnen. In stark kondensiertem Chromatin ist die DNA eng um Histone gewickelt und mehrfach gefaltet, die Bindestellen sind also <b>nicht zugänglich</b>.</p><p>Die Zelle kann so ganze Bereiche gezielt <b>abschalten</b>. Jede Zelle enthält zwar alle Gene, nutzt aber nur die, die sie gerade braucht (z. B. Leberzelle vs. Nervenzelle).</p>"
+        },
+        buch: "Kondensation der DNA (OneNote)"
+      },
+      {
+        id: "dna-skizze", titel: "Skizze anfertigen können",
+        merksatz: "Eine gute DNA-Skizze zeigt zwei antiparallele Stränge mit 5'/3'-Enden, das Zucker-Phosphat-Rückgrat außen, komplementäre Basenpaare innen und die Wasserstoffbrücken (2 bei A–T, 3 bei G–C).",
+        begriffe: [
+          ["Strickleitermodell", "Vereinfachte, „aufgedrehte“ Darstellung der DNA: Holme = Zucker-Phosphat-Rückgrat, Sprossen = Basenpaare."],
+          ["Leserichtung", "Wird immer von 5' nach 3' angegeben. Am Pfeil an jedem Strang muss die Richtung erkennbar sein."],
+          ["Nukleotid einkreisen", "Ein Nukleotid umfasst genau ein Phosphat, einen Zucker und eine Base desselben Strangs, nicht das Basenpaar."]
+        ],
+        erklaerung: "<p>In der Klausur kann verlangt werden, einen DNA-Abschnitt zu zeichnen oder eine Abbildung zu beschriften. Achte auf diese <b>Checkliste</b>:</p><ul><li>Zwei Stränge, einer mit 5' oben, der andere mit 3' oben (antiparallel).</li><li>Fünfeck = Desoxyribose, Kreis = Phosphat, Basen innen.</li><li>Nur A–T und G–C, mit 2 bzw. 3 Strichen für die Wasserstoffbrücken.</li><li>Das Phosphat verbindet das 3'-C eines Zuckers mit dem 5'-C des nächsten.</li><li>Beschriftung: Nukleotid, Basenpaar, Zucker-Phosphat-Rückgrat, 5'/3'-Enden.</li></ul>",
+        anim: "skizze",
+        denk: {
+          op: "Zeichnen",
+          frage: "Zeichne auf Papier zwei Basenpaare (A–T und G–C) als Strickleiter. Kennzeichne die 5'- und 3'-Enden, die Wasserstoffbrücken und kreise ein Nukleotid ein. Vergleiche danach mit der Musterskizze oben.",
+          loesung: "<p>Prüfe: Stehen 5' und 3' an beiden Strängen gegenläufig? Hat A–T zwei und G–C drei Striche? Umfasst dein Kreis Phosphat, Zucker und Base <b>eines</b> Strangs? Dann passt deine Skizze.</p>"
+        },
+        buch: "S. 340/341, AB „Bau der DNA“"
+      }]
+    }
+    ]
   }
 ]
 };
