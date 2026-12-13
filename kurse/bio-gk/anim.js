@@ -805,7 +805,9 @@
         const f = si.typ === "enh" ? "#16a34a" : "#dc2626", frei = !tok.some(t => t.site === si.id);
         g += `<path d="${si.seg}" stroke="${f}" stroke-width="12"/>` + txt(si.lab[0], si.lab[1], si.typ === "enh" ? "Enhancer" : "Silencer", { s: 11, f, a: si.lab[2] });
         const [bx, by] = si.b;
-        g += `<rect data-site="${si.id}" x="${bx - 40}" y="${by - 34}" width="80" height="58" rx="10" fill="${gewaehlt && frei ? f : "transparent"}" fill-opacity=".1" ${gewaehlt && frei ? `stroke="${f}" stroke-dasharray="5 4" stroke-width="2"` : ""}/>`;
+        const sn = si.seg.match(/-?\d+(\.\d+)?/g).map(Number);
+        const hx0 = Math.min(sn[0], sn[2], bx - 32) - 14, hx1 = Math.max(sn[0], sn[2], bx + 32) + 14, hy0 = Math.min(sn[1], sn[3], by - 16) - 14, hy1 = Math.max(sn[1], sn[3], by + 16) + 14;
+        g += `<rect data-site="${si.id}" x="${hx0}" y="${hy0}" width="${hx1 - hx0}" height="${hy1 - hy0}" rx="10" fill="${gewaehlt && frei ? f : "transparent"}" fill-opacity=".1" ${gewaehlt && frei ? `stroke="${f}" stroke-dasharray="5 4" stroke-width="2"` : ""}/>`;
       });
       // Promotor, Gen
       g += `<path d="M245,300 L283,300" stroke="#16a34a" stroke-width="12"/><path d="M283,300 L345,300" stroke="#e53e3e" stroke-width="12"/><path d="M345,300 L560,300" stroke="#e8c39e" stroke-width="12"/>`;
@@ -837,15 +839,15 @@
       if (!tok.some(t => t.site)) tx += "<p><b>1.</b> Ziehe die Transkriptionsfaktoren (Proteine) von unten an die passende regulatorische Sequenz: Aktivatoren an <b>Enhancer</b>, Repressoren an <b>Silencer</b>. (Oder erst TF antippen, dann die Stelle.)</p>";
       else if (tok.some(t => t.site && !t.verb)) tx += "<p><b>2.</b> Ziehe den gebundenen TF auf den <b>Mediator</b>. Durch die gefaltete DNA liegen Enhancer und Silencer, obwohl weit vom Gen entfernt, direkt am Mediator.</p>";
       tx += "<p>" + (s0 === 0 ? (r ? "Nur Repressoren sind mit dem Mediator verbunden: Die RNA-Polymerase bekommt <b>keinen Zugang</b> zum Promotor." : "Kein Aktivator ist mit dem Mediator verbunden: Die RNA-Polymerase bekommt <b>keinen Zugang</b> zum Promotor, das Gen wird nicht abgelesen.")
-        : s0 >= 3 ? `${a === 1 ? "Ein Aktivator" : "Zwei Aktivatoren"} wirken über den Mediator: Die RNA-Polymerase kann am Promotor andocken, das Gen wird <b>${a === 1 ? "häufig" : "sehr häufig"}</b> abgelesen.`
+        : s0 >= 3 ? `${a === 1 ? "Ein Aktivator wirkt" : "Zwei Aktivatoren wirken"} über den Mediator: Die RNA-Polymerase kann am Promotor andocken, das Gen wird <b>${a === 1 ? "häufig" : "sehr häufig"}</b> abgelesen.`
           : `Aktivator und ${r === 1 ? "ein Repressor" : "zwei Repressoren"} wirken gleichzeitig über den Mediator: Die RNA-Polymerase kommt nur <b>${r === 1 ? "ab und zu" : "sehr selten"}</b> an den Promotor.`) + "</p>";
       text.innerHTML = tx;
     }
     const svgPunkt = e => { const s = bild.querySelector("svg"), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); };
-    const ziel = e => { const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return {}; const si = el.closest("[data-site]"), tk = el.closest("[data-tok]"); return { site: si && si.dataset.site, med: !!el.closest("[data-med]"), tok: tk && tk.dataset.tok }; };
+    const ziel = e => { const els = document.elementsFromPoint(e.clientX, e.clientY), such = sel => { for (const el of els) { const x = el.closest && el.closest(sel); if (x && bild.contains(x)) return x; } return null; }; const si = such("[data-site]"), tk = such("[data-tok]"); return { site: si && si.dataset.site, med: !!such("[data-med]"), tok: tk && tk.dataset.tok }; };
     function ablegen(id, z) {
       const t = tok.find(x => x.id === id); meldung = "";
-      if (z.site) {
+      if (z.site && !(t.site && z.med)) {
         const si = SITES.find(x => x.id === z.site);
         if (t.site === si.id) return;
         if (tok.some(x => x.site === si.id && x.id !== id)) { meldung = "Diese Stelle ist schon besetzt."; return; }
