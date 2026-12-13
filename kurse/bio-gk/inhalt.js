@@ -231,7 +231,7 @@ window.KLAUSUR = {
           ["Transkriptionskomplex", "Gesamtheit aus RNA-Polymerase, Transkriptionsfaktoren und Mediator am Promotor. Er bestimmt die Transkriptionsrate."]
         ],
         erklaerung: "<p>Bei Prokaryoten kann die RNA-Polymerase selbst an den Promotor binden. Bei Eukaryoten geht das nicht: Erst müssen sich <b>Transkriptionsfaktoren</b> am Promotor anlagern, dann kann die RNA-Polymerase binden und starten.</p><p>Die Feinsteuerung läuft über weitere Transkriptionsfaktoren, die an <b>regulatorische Sequenzen</b> weiter weg binden (Enhancer und Silencer, nächste Karte). Sie berühren die RNA-Polymerase nicht direkt, sondern geben ihr Signal über den <b>Mediator</b> weiter. Der Mediator ist also der Vermittler zwischen „Schalter“ und Polymerase.</p><p><b>Bedeutung:</b> Jeder Zelltyp besitzt eine eigene Mischung aktiver Transkriptionsfaktoren. Deshalb werden in jeder Zelle andere Gene abgelesen. Transkriptionsfaktoren sind damit die Grundlage der <b>Zelldifferenzierung</b>.</p><table class='vgl'><tr><th>Was?</th><th>Stoffklasse</th><th>Aufgabe</th></tr><tr><td>Promotor, Enhancer, Silencer</td><td>DNA (regulatorische Sequenzen)</td><td>Bindestellen</td></tr><tr><td>Transkriptionsfaktoren</td><td>Proteine</td><td>binden an die Sequenzen und steuern</td></tr><tr><td>Mediator</td><td>Proteinkomplex</td><td>vermittelt zwischen TF und Polymerase</td></tr><tr><td>RNA-Polymerase</td><td>Enzym (Protein)</td><td>transkribiert das Gen</td></tr></table>",
-        anim: null,
+        anim: "tfzuordnung",
         denk: {
           op: "Erläutern",
           frage: "Erläutere, warum Transkriptionsfaktoren die Grundlage für die Zelldifferenzierung bilden.",
