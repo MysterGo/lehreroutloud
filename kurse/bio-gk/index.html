@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bio GK – Klausurbegleiter</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Klausurbegleiter Bio GK: Das kommt vor, mit Erklärungen, Animationen und Denkaufgaben.">
+<link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=1" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
+<meta name="theme-color" content="#2a5cad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bio GK">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Klassen &amp; Kurse</a>
+  <header>
+    <p class="kicker">Bio GK · Q2</p>
+    <h1 id="titel">Klausur 2 – Das kommt vor</h1>
+    <p>Tippe ein Thema an und klapp auf, was du brauchst. Du musst nicht alles machen. Mit der Ampel merkst du dir, wo du stehst. Das bleibt nur auf deinem Gerät gespeichert.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button role="tab" data-view="themen" aria-selected="true">Das kommt vor</button>
+    <button role="tab" data-view="stand" aria-selected="false">Mein Stand</button>
+    <button role="tab" data-view="glossar" aria-selected="false">Glossar</button>
+    <button role="tab" data-view="check" aria-selected="false">Mini-Check</button>
+  </nav>
+
+  <main>
+    <section id="view-themen" class="view"></section>
+    <section id="view-stand" class="view" hidden></section>
+    <section id="view-glossar" class="view" hidden></section>
+    <section id="view-check" class="view" hidden></section>
+  </main>
+
+  <footer>Erklärungen in eigenen Worten, angelehnt an Unterricht und Schulbuch. Fragen? Einfach im Unterricht melden.</footer>
+</div>
+<script src="inhalt.js?v=1"></script>
+<script src="fragen.js?v=1"></script>
+<script src="anim.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

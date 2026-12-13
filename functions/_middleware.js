@@ -3,6 +3,7 @@
 // Passwort. Es steht NICHT im Code, sondern als Secret in Cloudflare
 // (Pages-Projekt → Einstellungen → Variablen und Geheimnisse):
 //   /kurse/bio-lk/  →  KURS_PASSWORT_BIO_LK
+//   /kurse/bio-gk/  →  KURS_PASSWORT_BIO_GK
 // Name = KURS_PASSWORT_ + Ordnername in Großbuchstaben, Bindestrich wird Unterstrich.
 // Wird ein Passwort geändert, sind alle bisherigen Anmeldungen für diesen Kurs ungültig.
 // Ein Kurs ohne Secret bleibt zu.
@@ -37,7 +38,7 @@ function sichererPfad(p, basis) {
 }
 
 // Anzeigename auf der Passwortseite (neuen Kurs hier ergänzen)
-const KURSNAMEN = { "bio-lk": "Bio LK" };
+const KURSNAMEN = { "bio-lk": "Bio LK", "bio-gk": "Bio GK" };
 function kursName(kurs) {
   return KURSNAMEN[kurs] || kurs;
 }
