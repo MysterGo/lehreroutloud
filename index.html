@@ -65,7 +65,7 @@ body.home{background:#e7ebf0;min-height:100vh}
 .home .tile h2{font-size:3.9cqw;line-height:1.1}
 .home .tile p{font-size:2.15cqw;line-height:1.35}
 .home .go{display:none}
-@container (max-width:470px){.home .tile p{display:none}.home .tile h2{font-size:4.2cqw}.home .go{font-size:2.8cqw}}
+@container (max-width:470px){.home .tile p{font-size:2.3cqw;line-height:1.25}.home .tile h2{font-size:4cqw}}
 /* Tuer rechts im Bild (x 1233-1340, y 331-552) = Eingang zu "Klassen & Kurse" */
 .home{--x0:calc(50vw - var(--sw)/2);--y0:calc(var(--vh)*50 - var(--sh)/2);--iw:var(--sw);--ih:var(--sh)}
 .door{position:fixed;z-index:1;left:calc(var(--x0) + var(--iw)*1233/1824);top:calc(var(--y0) + var(--ih)*331/862);
@@ -94,12 +94,14 @@ body.home{background:#e7ebf0;min-height:100vh}
   .home header h1{font-size:calc(var(--mw)*.034);line-height:1.05}
   .home .wrap{padding-top:calc(var(--mt) + var(--mh)*.62)}
   .home .board{position:static;width:auto;height:auto;container-type:normal;grid-template-columns:1fr;gap:10px;padding:0 0 32px;margin:0 auto;max-width:min(78vw,340px)}
-  .home .tile{flex-direction:row;align-items:center;gap:12px;padding:9px 16px 9px 9px;border-radius:999px;min-height:0;
+  .home .tile{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:2px;align-items:center;padding:10px 16px 10px 10px;border-radius:18px;min-height:0;
     background:rgba(255,255,255,.96);border:0;box-shadow:0 10px 24px -12px rgba(10,20,50,.7)}
-  .home .tile p,.home .tile .go{display:none}
-  .home .tile h2{flex:1;font-size:17px}
-  .home .tile::after{content:"→";color:var(--c);font-weight:800;font-size:18px}
-  .home .ico{width:36px;height:36px;border-radius:999px}.home .ico svg{width:20px;height:20px}
+  .home .tile .go{display:none}
+  .home .tile .ico{grid-row:1/3}
+  .home .tile h2{font-size:17px;align-self:end}
+  .home .tile p{display:block;grid-column:2;font-size:13px;line-height:1.3;align-self:start}
+  .home .tile::after{content:"→";grid-column:3;grid-row:1/3;color:var(--c);font-weight:800;font-size:18px}
+  .home .ico{width:40px;height:40px;border-radius:12px}.home .ico svg{width:22px;height:22px}
   .home{--x0:var(--mx);--y0:var(--mt);--iw:var(--mw);--ih:var(--mh)}
 }
 </style>
@@ -121,13 +123,13 @@ body.home{background:#e7ebf0;min-height:100vh}
     <a class="tile cat" href="lernlabor/" style="--c:var(--t3);--cs:var(--t3s)">
       <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span>
       <h2>Lernlabor</h2>
-      <p>Kurse und Lernstationen zu einzelnen Themen. Kommt bald.</p>
+      <p>Kurse und Lernstationen zu einzelnen Themen, zum Beispiel Genetik.</p>
       <span class="go">Zum Lernlabor →</span>
     </a>
     <a class="tile cat" href="spiele/" style="--c:var(--t2);--cs:var(--t2s)">
       <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.8" cy="13.8" r="1" fill="currentColor"/></svg></span>
       <h2>Spiel &amp; Spaß</h2>
-      <p>Browserspiele und lustige Sachen rund um Schule. Kommt bald.</p>
+      <p>Browserspiele zum Lernen, zum Beispiel der Codon-Fänger.</p>
       <span class="go">Zu Spiel &amp; Spaß →</span>
     </a>
   </main>
