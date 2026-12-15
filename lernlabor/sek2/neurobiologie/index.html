@@ -31,6 +31,9 @@ a.tile:hover{transform:translateY(-2px);border-color:#b9c9e4;box-shadow:0 10px 2
 .cat{min-height:210px}
 .soon{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;color:var(--muted);min-height:180px}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--c,var(--accent));background:var(--cs,var(--accent-soft));border-radius:99px;padding:2px 10px;align-self:flex-start}
+.tile{position:relative}
+.seal{position:absolute;top:14px;right:14px;width:84px;height:84px;border-radius:50%;background:#fff7d6;border:2px solid #b45309;box-shadow:0 0 0 4px #fff7d6,0 0 0 5.5px #b45309;color:#92400e;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);font-weight:800;font-size:11.5px;line-height:1.15;letter-spacing:.02em;text-transform:uppercase}
+.seal small{display:block;font-size:15px;line-height:1;margin-bottom:2px}
 footer{margin-top:40px;color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -44,6 +47,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
   <main class="grid">
     <a class="tile cat" href="potenzialmessung/" style="--c:var(--t2);--cs:var(--t2s)">
       <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14h5l2-9 3 15 2-9h8"/></svg></span>
+      <span class="seal" title="Fachliches Verfahren laut Kernlehrplan – gezielt lernen!"><span><small>★</small>Fachliches<br>Verfahren</span></span>
       <span class="tag">Virtueller Versuch</span>
       <h2>Potenzialmessung</h2>
       <p>Virtuelles Neurolabor: Versuch aufbauen, Ruhe- und Aktionspotenzial messen, Leitungsgeschwindigkeit und Codierung untersuchen.</p>
