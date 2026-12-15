@@ -292,6 +292,17 @@ body{padding-bottom:84px}
 #mgDock .dtxt.mis{color:#8a3a10}
 @media (max-width:640px){ #mgBtn .face{width:64px;height:64px} .mgarea{gap:.65rem} .mgsay::before{top:20px} .mgsay::after{top:22px} .mgbtns{margin-left:0} }
 @media print{ #mgDock{display:none!important} }
+.membfloat{position:absolute;left:8px;top:8px;width:min(40%,410px);z-index:8;background:#fff;border:2px solid var(--navy);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.28);padding:.3rem .45rem .45rem}
+.membfloat[hidden]{display:none}
+.mfhead{display:flex;align-items:center;gap:.5rem;cursor:move;touch-action:none;font-size:.9rem;padding:.1rem 0 .25rem;user-select:none}
+.mfhead .muted{font-size:.72rem}
+.mfx{margin-left:auto;border:0;background:#eef1f4;border-radius:8px;min-width:34px;min-height:30px;font-weight:800;cursor:pointer}
+.membfloat canvas.memb{aspect-ratio:16/11;width:100%;margin:0}
+.membfloat h3,.membfloat #membInfo{font-size:.8rem!important;margin:.1rem 0 .2rem!important}
+.membphase{font-size:.82rem;line-height:1.35;margin-top:.3rem;min-height:2.7em}
+.membphase .slow{display:inline-block;background:#5b2a86;color:#fff;border-radius:6px;padding:0 .35rem;font-size:.72rem;font-weight:700}
+.dot.pulse{animation:tippulse 1s ease-in-out 3}
+@media (max-width:760px){ .membfloat{width:min(78%,420px)} }
 </style>
 </head>
 <body>
@@ -541,6 +552,15 @@ function ionShape(g, x, y, ion, a = 1) {
   else { g.fillStyle = '#2f73c9'; g.fillRect(x - 4.5, y - 4.5, 9, 9); g.strokeStyle = '#123f75'; g.lineWidth = 1; g.strokeRect(x - 4.5, y - 4.5, 9, 9); }
   g.globalAlpha = 1;
 }
+function dragFloat(box, handle) {
+  if (!box || !handle) return; let sx, sy, bx, by;
+  if (S.membPos) { box.style.left = S.membPos[0] + 'px'; box.style.top = S.membPos[1] + 'px'; }
+  handle.onpointerdown = e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; bx = box.offsetLeft; by = box.offsetTop; handle.setPointerCapture(e.pointerId); e.preventDefault(); };
+  handle.onpointermove = e => { if (sx == null) return; const p = box.parentElement;
+    const x = clamp(bx + e.clientX - sx, 0, p.clientWidth - box.offsetWidth), y = clamp(by + e.clientY - sy, 0, Math.max(0, p.clientHeight - 40));
+    box.style.left = x + 'px'; box.style.top = y + 'px'; S.membPos = [x, y]; };
+  handle.onpointerup = handle.onpointercancel = () => { sx = null; };
+}
 function renderMembrane(c, dt) {
   const s = c._ms; const { g, w, h } = fitCanvas(c); g.clearRect(0, 0, w, h);
   const fs = Math.max(11, Math.min(14, w / 30));
@@ -568,7 +588,7 @@ function renderMembrane(c, dt) {
   for (let i = 0; i < 7; i++) { const x = w * (0.08 + i * 0.14); g.fillStyle = pos ? '#1d5fa8' : '#c2410c'; g.fillText(pos ? '−' : '+', x, top - 6); g.fillStyle = pos ? '#c2410c' : '#1d5fa8'; g.fillText(pos ? '+' : '−', x, bot + fs + 2); }
   // Kanäle
   const cw = w * 0.13, naOpen = s.m ** 3 * s.h, naInact = s.h < 0.25, kOpen = s.n ** 4;
-  const naState = s.naBlock >= 0.99 ? 'blockiert' : naInact && s.m > 0.5 ? 'inaktiviert' : naOpen > 0.015 ? 'offen' : naInact ? 'inaktiviert' : 'geschlossen';
+  const naState = s.naBlock >= 0.99 ? 'blockiert' : naInact && s.m > 0.5 ? 'inaktiviert' : naOpen > 0.01 ? 'offen' : naInact ? 'inaktiviert' : 'geschlossen';
   const kState = kOpen > 0.1 ? 'offen' : 'geschlossen';
   const CH = { na: w * 0.18, k: w * 0.43, leak: w * 0.66, pump: w * 0.88 };
   const chan = (cx, label, col, state) => {
@@ -587,21 +607,21 @@ function renderMembrane(c, dt) {
   const pw2 = w * 0.12;
   g.fillStyle = s.pumpOn === false ? '#bbb' : '#6aa36f'; g.beginPath(); g.roundRect(CH.pump - pw2 / 2, top - 8, pw2, bot - top + 16, 10); g.fill();
   g.fillStyle = '#fff'; g.font = `700 ${fs * 0.75}px sans-serif`; g.textAlign = 'center'; g.fillText('ATP', CH.pump, mid + fs * 0.25);
-  g.fillStyle = '#222'; g.font = `600 ${fs * 0.8}px -apple-system,sans-serif`; g.fillText('Na⁺/K⁺-Pumpe', CH.pump, bot + fs * 2.4); g.fillText(s.pumpOn === false ? 'gehemmt' : '3 Na⁺ raus, 2 K⁺ rein', CH.pump, bot + fs * 3.3);
+  g.fillStyle = '#222'; g.font = `600 ${fs * 0.8}px -apple-system,sans-serif`; g.fillText('Na⁺/K⁺-Pumpe', CH.pump, bot + fs * 2.4); if (s.pumpOn === false) g.fillText('gehemmt', CH.pump, bot + fs * 3.3); else { g.fillText('3 Na⁺ raus,', CH.pump, bot + fs * 3.3); g.fillText('2 K⁺ rein', CH.pump, bot + fs * 4.2); }
   // Ionenströme als Teilchen (Raten aus den berechneten Strömen)
   const EK = s.EK ?? -80;
-  const rNa = naState === 'offen' ? clamp(3 - (s.INa || 0) / 6, 0, 30) : 0;
-  const rK = kState === 'offen' ? clamp(2 + (s.IK || 0) / 8, 0, 30) : 0;
-  const rL = clamp(0.7 + (s.V - EK) * 0.05, 0.4, 7);
+  const rNa = naState === 'offen' ? clamp(6 - (s.INa || 0) / 3, 0, 70) : 0;
+  const rK = kState === 'offen' ? clamp(4 + (s.IK || 0) / 4, 0, 50) : 0;
+  const rL = clamp(1.2 + (s.V - EK) * 0.08, 0.6, 10);
   const P = (c._pp ||= []), acc = (c._acc ||= { na: 0, k: 0, l: 0, p: 0 });
   const spawn = (x, ion, dir) => P.push({ x: x + (Math.random() - 0.5) * cw * 0.25, y: dir > 0 ? top - 22 - Math.random() * 14 : bot + 22 + Math.random() * 14, ion, dir, life: 0 });
-  acc.na += rNa * sec; acc.k += rK * sec; acc.l += rL * sec; if (s.pumpOn !== false) acc.p += sec / 1.8;
+  acc.na += rNa * sec; acc.k += rK * sec; acc.l += rL * sec; if (s.pumpOn !== false) acc.p += sec / 1.1;
   while (acc.na >= 1) { acc.na--; spawn(CH.na, 'Na', 1); }
   while (acc.k >= 1) { acc.k--; spawn(CH.k, 'K', -1); }
   while (acc.l >= 1) { acc.l--; spawn(CH.leak, 'K', -1); }
   while (acc.p >= 1) { acc.p--; for (let i = 0; i < 3; i++) P.push({ x: CH.pump - 8 + i * 8, y: bot + 20 + i * 4, ion: 'Na', dir: -1, life: 0, slow: 1 }); for (let i = 0; i < 2; i++) P.push({ x: CH.pump - 4 + i * 8, y: top - 20 - i * 4, ion: 'K', dir: 1, life: 0, slow: 1 }); }
-  if (P.length > 160) P.splice(0, P.length - 160);
-  const v = h * 0.35;
+  if (P.length > 240) P.splice(0, P.length - 240);
+  const v = h * 0.95;
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i]; p.y += p.dir * v * (p.slow ? 0.6 : 1) * sec; p.life += sec;
     const end = p.dir > 0 ? bot + 30 : top - 30; const past = p.dir > 0 ? p.y - end : end - p.y;
@@ -615,6 +635,21 @@ function renderMembrane(c, dt) {
   // Legende und Spannung
   g.textAlign = 'right'; g.font = `700 ${fs}px ui-monospace,Menlo,monospace`; g.fillStyle = '#111'; g.fillText(`U = ${fmt(s.V, 1)} mV`, w - 8, fs + 4);
   if (s.label) { g.font = `600 ${fs * 0.9}px -apple-system,sans-serif`; g.fillStyle = '#5b2a86'; g.fillText(s.label, w - 8, fs * 2.3 + 4); }
+  const ph = c.parentElement && c.parentElement.querySelector('.membphase');
+  if (ph) {
+    const Vr = s.Vrest ?? -70; let t;
+    const dV = s.dV ?? (c._lastV != null ? s.V - c._lastV : 0); c._lastV = s.V;
+    const moving = Math.abs(dV) > 0.03;
+    if (naState === 'blockiert') t = 'Na⁺-Kanäle blockiert: Es kann kein Aktionspotenzial entstehen.';
+    else if (moving && dV > 0 && s.V > Vr + 1 && naOpen < 0.02) t = '<b>Reiz:</b> Die Membran wird leicht depolarisiert. Erste spannungsgesteuerte Na⁺-Kanäle öffnen – wird der Schwellenwert erreicht?';
+    else if ((moving && dV > 0 && s.V > Vr + 1) || (!moving && naState === 'offen')) t = '<b>Depolarisation:</b> Viele spannungsgesteuerte Na⁺-Kanäle sind offen – Na⁺ strömt ein, innen wird es positiv.';
+    else if ((moving && dV < 0 && s.V > Vr + 1) || (!moving && naState === 'inaktiviert' && kState === 'offen')) t = '<b>Repolarisation:</b> Die Na⁺-Kanäle schließen (inaktiviert), die K⁺-Kanäle haben verzögert geöffnet – K⁺ strömt aus.';
+    else if (s.V < Vr - 1 && kOpen > 0.02) t = '<b>Hyperpolarisation:</b> Die K⁺-Kanäle schließen langsam – das Potenzial liegt kurz unter dem Ruhewert.';
+    else if (naState === 'inaktiviert') t = '<b>Refraktärzeit:</b> Die Na⁺-Kanäle sind noch inaktiviert.';
+    else t = '<b>Ruhe:</b> K⁺ sickert durch Leckkanäle aus, die Na⁺/K⁺-Pumpe hält die Konzentrationen aufrecht.';
+    t = (s.slow ? `<span class="slow">${s.slow}</span> ` : '') + t;
+    if (ph._t !== t) { ph._t = t; ph.innerHTML = t; }
+  }
   const lx = w - 8, ly = h - 8; g.font = `600 ${fs * 0.8}px -apple-system,sans-serif`; g.fillStyle = '#333'; g.textAlign = 'right';
   g.fillText('K⁺', lx, ly); ionShape(g, lx - g.measureText('K⁺').width - 10, ly - 4, 'K'); g.fillStyle = '#333';
   g.fillText('Na⁺', lx - 52, ly); ionShape(g, lx - 52 - g.measureText('Na⁺').width - 10, ly - 4, 'Na');
@@ -734,7 +769,23 @@ function markWrong(id) { WRONG[S.scen + ':' + S.level + ':' + id] = true; MG.wro
 function taskFb(id, html, ok) { FB[id] = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</b> ${gl(html)}</div>`; const el = $('#ui_' + id + '_fb'); if (el) el.innerHTML = FB[id]; if (!ok) markWrong(id); }
 function nextScenario() { const ks = Object.keys(SCEN), i = ks.indexOf(S.scen); return i >= 0 && i < ks.length - 1 ? ks[i + 1] : null; }
 function goScenario(id) { S.scen = id; S.viewStep = null; saveState(); MG.msgs = []; MG.hintLevel = 0; renderScenario(); MG.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function blockedBy(stepId) {
+  const list = stepsFor(S.scen); const i = list.findIndex(s => s.id === stepId); if (i < 0) return null;
+  return list.slice(0, i).find(s => !isDone(s.id)) || null;
+}
+let _gateT = 0; const _gateW = {};
+function gate(stepId, quiet) {
+  const b = blockedBy(stepId); if (!b) return true;
+  if (!quiet && Date.now() - _gateT > 2500 && !(Date.now() - (_gateW[S.scen + stepId] || 0) < 20000)) {
+    _gateT = _gateW[S.scen + stepId] = Date.now(); const list = stepsFor(S.scen); const k = list.indexOf(b) + 1;
+    S.viewStep = b.id; MG.hintLevel = 0; renderSteps();
+    MG.say(`Stopp, eins nach dem anderen! Erledige zuerst <b>Aufgabe ${k}</b> – dann geht es hier weiter.`);
+    const d = $(`[data-sv="${b.id}"]`); if (d) { d.classList.remove('pulse'); void d.offsetWidth; d.classList.add('pulse'); }
+  }
+  return false;
+}
 function done(stepId, silent) {
+  if (!gate(stepId, silent)) return;
   const k = S.scen + ':' + S.level; const arr = (S.done[k] ||= []);
   if (!stepsFor(S.scen).some(s => s.id === stepId) || arr.includes(stepId)) return;
   const av = activeStep(); if (av && av.id === stepId) S.viewStep = stepId;
@@ -1109,8 +1160,7 @@ function layout(sc, o) {
   <div class="card ctrlcard"><div class="ctrlbar">${o.ctrls}</div>${o.more ? `<details class="more"><summary>Weitere Einstellungen ▾</summary><div class="ctrlbar" style="margin-top:.3rem">${o.more}</div></details>` : ''}</div>
   <div class="panel benchbox">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${o.setupTitle || 'Versuchsaufbau'}</h3><span class="row" style="gap:.4rem">${o.membHTML ? `<button class="ibtn" id="membBtn" aria-pressed="${!!S.membOn}">🔬 Membranvorgänge</button>` : ''}${o.setupBtns || '<span class="muted" style="font-size:.8rem">Skizze nicht maßstäblich</span>'}</span></div>
-    ${o.tray || ''}<div class="stage">${o.setup || '<canvas class="setupc" id="setup" aria-label="Versuchsaufbau mit Elektroden, Verstärker und Oszilloskop"></canvas>'}<canvas class="scope inset" id="scope" aria-label="Bildschirm des Oszilloskops mit Messkurve"></canvas></div>
-    ${o.membHTML ? `<div class="membbox" id="membBox" ${S.membOn ? '' : 'hidden'}><div class="row" style="justify-content:space-between"><b>Membranvorgänge</b><span class="muted" style="font-size:.8rem">Ausschnitt der Axonmembran, stark vergrößert</span></div>${o.membHTML}</div>` : ''}
+    ${o.tray || ''}<div class="stage">${o.setup || '<canvas class="setupc" id="setup" aria-label="Versuchsaufbau mit Elektroden, Verstärker und Oszilloskop"></canvas>'}<canvas class="scope inset" id="scope" aria-label="Bildschirm des Oszilloskops mit Messkurve"></canvas>${o.membHTML ? `<div class="membfloat" id="membBox" ${S.membOn ? '' : 'hidden'}><div class="mfhead" id="mfHead"><b>🔬 Membranvorgänge</b><span class="muted">stark vergrößert · verschiebbar</span><button class="mfx" id="membX" aria-label="Schließen">✕</button></div>${o.membHTML}<div class="membphase" id="membPhase"></div></div>` : ''}</div>
     <div class="row scopebar"><span class="readout" id="readout">Tippe auf die Kurve, um Werte abzulesen.</span><span class="muted" id="scopeInfo" style="font-size:.8rem"></span><span id="scopeBtns" class="row" style="gap:.3rem;margin-left:auto">${o.scopeBtns || ''}</span></div>
   </div>
   <div class="card"><div class="tabbar" role="tablist">${tabs.map(([l, id]) => `<button role="tab" data-tab="${id}" aria-selected="${id === t}">${l}</button>`).join('')}</div>
@@ -1146,7 +1196,8 @@ function renderScenario() {
   sc.build($('#work'));
   $('#mgSlot').appendChild($('#mgBtn'));
   renderSteps(); renderLog(); bindTerms($('#work'));
-  if ($('#membBtn')) $('#membBtn').onclick = () => { S.membOn = !S.membOn; store.set('membOn', S.membOn); $('#membBtn').setAttribute('aria-pressed', S.membOn); $('#membBox').hidden = !S.membOn; sc.resize && sc.resize(); };
+  const membShow = on => { S.membOn = on; store.set('membOn', on); $('#membBtn').setAttribute('aria-pressed', on); $('#membBox').hidden = !on; };
+  if ($('#membBtn')) { $('#membBtn').onclick = () => membShow(!S.membOn); $('#membX').onclick = () => membShow(false); dragFloat($('#membBox'), $('#mfHead')); }
   $('#scenPick').onclick = scenMenu; $('#scenPick').innerHTML = `${typeof sc.nr === 'number' ? 'Szenario ' + sc.nr : sc.nr}: <b>${sc.short}</b> ▾`;
   setMgButton();
   $$('[data-tab]').forEach(b => b.onclick = () => {
@@ -1162,27 +1213,27 @@ SCEN.einstich = {
   knapp: 'Du baust eine Potenzialmessung auf, stichst in ein Axon und misst das Ruhepotenzial.', id: 'einstich', nr: 1, short: 'Einstich & Ruhepotenzial', sub: 'Grundversuch: Wie misst man?', title: 'Grundversuch: Einstechen und Ruhepotenzial messen', tags: ['GK Q1', 'Potenzialmessung'],
   leit: 'Wie lässt sich die Spannung an der Membran einer Nervenzelle messen – und was zeigt die Messung in Ruhe?',
   intro: 'Eine [[Glasmikroelektrode]] ist mit Kaliumchlorid-Lösung (KCl) gefüllt. Das ist eine leitende Salzlösung: Ihre Ionen leiten den Strom vom Zellinneren zum Messgerät. Diese Elektrode dient als [[Messelektrode]], eine zweite Elektrode bleibt als [[Bezugselektrode]] in der Salzlösung außen. Ein [[Verstärker]] und ein [[Oszilloskop]] zeigen die Spannung zwischen beiden an – das [[Membranpotenzial]] in Millivolt (mV).',
-  intro1: 'Hallo! Hier stechen wir virtuell in ein Axon. Beobachte zuerst genau, was das Oszilloskop zeigt, solange <b>beide</b> Elektroden in der Salzlösung stecken.',
+  intro1: 'Hallo! Hier stechen wir virtuell in ein Axon. Beobachte zuerst genau, was das Oszilloskop zeigt, solange <b>beide</b> Elektroden außerhalb der Zelle sind.',
   grenzen: '<ul><li>Der Einstich verläuft ideal: In echt kann die Membran beim Einstechen beschädigt werden, das gemessene Potenzial ist dann zu wenig negativ.</li><li>Das Elektrodenpotenzial (Spitzenpotenzial) ist im Modus „Schwierig“ ein zufälliger Wert, real hängt es von Elektrode und Lösung ab.</li><li>Die Zeitachse läuft in Echtzeit; das Aktionspotenzial erscheint deshalb als schmale Spitze.</li><li>Das Säugerneuron ist ein an Säugerwerte angepasstes Hodgkin-Huxley-Modell, kein detailliertes Modell eines bestimmten Neurons.</li></ul>',
   cols: ['Präparat', 'Elektrode', 'Anzeige (mV)', 'Bemerkung'],
   steps: {
     m: [
       { id: 'build', text: 'Baue zuerst den Versuch zusammen: Ziehe die Teile aus dem Materialkasten auf die passenden Plätze im Bild (oder Teil antippen, dann Platz antippen).', hints: ['Was braucht man, um eine Spannung zu messen? Zwei Messpunkte, Leitungen, ein Gerät zum Verstärken und eines zum Anzeigen.', 'Die Glaspipette wird erst zur Messelektrode, wenn sie mit leitender Lösung gefüllt ist. Kabel verbinden Elektroden mit dem Verstärker und den Verstärker mit dem Oszilloskop.', 'Glas-Mikropipette → Platz „Messelektrode“, dann KCl-Lösung hinein; Bezugselektrode → links in die Salzlösung; Verstärker → oben; Oszilloskop → rechts; drei Kabel → Elektroden–Verstärker und Verstärker–Oszilloskop; Reizelektrode → rechts am Axon. Das Netzgerät wird nicht gebraucht.'], after: 'Der Aufbau steht – das Oszilloskop zeigt jetzt ein Signal. Jetzt kann gemessen werden!' },
-      { id: 'bath', text: 'Beide Elektroden stecken in der Salzlösung. Welche Spannung zeigt das Oszilloskop?', ui: { type: 'num', ph: 'Anzeige', unit: 'mV', check: v => Math.abs(v) <= 2 ? { ok: true, msg: 'Richtig: 0 mV. Beide Elektroden stecken in derselben Lösung – es gibt keinen Potenzialunterschied. Gemessen wird immer eine <b>Differenz</b>.' } : { ok: false, msg: 'Schau noch einmal auf die gelbe Linie: Sie liegt auf der 0-mV-Linie. Beide Elektroden „sehen“ dieselbe Lösung.' } },
-        hints: ['Eine Spannung ist immer ein Unterschied zwischen zwei Punkten. Wo stecken die beiden Punkte gerade?', 'Beide Elektroden sind in derselben Salzlösung – gibt es dann einen Unterschied?', 'Die Anzeige ist 0 mV, weil zwischen zwei Punkten in derselben Lösung kein Potenzialunterschied besteht.'] },
+      { id: 'bath', text: 'Beide Elektroden sind außerhalb der Zelle. Welche Spannung zeigt das Oszilloskop?', ui: { type: 'num', ph: 'Anzeige', unit: 'mV', check: v => Math.abs(v) <= 2 ? { ok: true, msg: '0 mV. Beide Elektroden stecken in derselben Lösung – es gibt keinen Potenzialunterschied. Gemessen wird immer eine <b>Differenz</b>.' } : { ok: false, msg: 'Schau noch einmal auf die gelbe Linie: Sie liegt auf der 0-mV-Linie. Beide Elektroden „sehen“ dieselbe Lösung.' } },
+        hints: ['Eine Spannung ist immer ein Unterschied zwischen zwei Punkten. Wo stecken die beiden Punkte gerade?', 'Beide Elektroden sind außerhalb der Zelle, in derselben Salzlösung – gibt es dann einen Unterschied?', 'Die Anzeige ist 0 mV, weil zwischen zwei Punkten in derselben Lösung kein Potenzialunterschied besteht.'] },
       { id: 'pierce', text: 'Stich die Messelektrode in das Axon ein: Tippe im Aufbau auf die Messelektrode.', hints: ['Die Elektroden siehst du links im Versuchsaufbau.', 'Tippe auf die Messelektrode mit der Glasspitze und beobachte die Kurve.', 'Nach dem Einstich springt die Kurve schlagartig auf einen negativen Wert – das ist das Ruhepotenzial.'],
         after: 'Die Kurve springt nach unten! Die Elektrodenspitze ist jetzt im Zellinneren. Innen ist es gegenüber außen negativ geladen – direkt an der Membran.' },
       { id: 'rp', text: 'Lies das [[Ruhepotenzial]] ab und trage es ein.', ui: { type: 'num', ph: 'Ruhepotenzial', unit: 'mV', check: v => SCEN.einstich.checkRP(v) },
         hints: ['Wo liegt die gelbe Linie jetzt auf der senkrechten Achse?', 'Die Digitalanzeige unter dem Oszilloskop zeigt den Wert. Achte auf das Vorzeichen!', 'Das Ruhepotenzial liegt bei etwa −70 mV.'] },
       { id: 'stim', text: 'Gib über die Reizelektrode einen Reiz und beobachte die Kurve.', hints: ['Die Messelektrode muss dafür im Axon stecken.', 'Tippe im Aufbau auf die rote ⚡-Reizelektrode. Wenn das Bild zu schnell läuft, halte es an.', 'Es entsteht ein [[Aktionspotenzial]]: Das Potenzial schnellt kurz bis über 0 mV und kehrt dann zurück.'],
         after: 'Das war ein Aktionspotenzial! Hier ist es nur eine schmale Spitze, weil die Zeitachse in Echtzeit läuft. Im Szenario 2 schaust du es dir in Zeitlupe genau an.' },
-      { id: 'out', text: 'Ziehe die Messelektrode wieder heraus. Was erwartest du – und stimmt es?', hints: ['Wo befinden sich danach beide Elektroden?', 'Beide sind wieder in der Salzlösung.', 'Die Anzeige geht wieder auf 0 mV zurück – das Ruhepotenzial existiert nur über der Membran.'] },
+      { id: 'out', text: 'Ziehe die Messelektrode wieder heraus. Was erwartest du – und stimmt es?', hints: ['Wo befinden sich danach beide Elektroden?', 'Beide sind wieder außerhalb der Zelle.', 'Die Anzeige geht wieder auf 0 mV zurück – das Ruhepotenzial existiert nur über der Membran.'] },
       { id: 'cmp', text: 'Miss auch am Säugerneuron und vergleiche. Die K⁺-Konzentrationen: Riesenaxon innen 400 mM, außen 20 mM; Säugerneuron innen 140 mM, außen 5 mM.', ui: { type: 'mc', opts: ['Beide Ruhepotenziale liegen bei etwa −70 mV, obwohl die Konzentrationen sehr verschieden sind.', 'Das Säugerneuron hat ein viel positiveres Ruhepotenzial, weil es weniger K⁺ enthält.', 'Das Riesenaxon hat ein Ruhepotenzial von 0 mV, weil es so groß ist.'], correct: 0, yes: 'Genau. Die absoluten Konzentrationen sind sehr verschieden – für das Potenzial zählt vor allem das Verhältnis innen zu außen (20 : 1 bzw. 28 : 1) und wie durchlässig die Membran in Ruhe für K⁺ und Na⁺ ist.', no: [, 'Miss nach: Wechsle das Präparat und stich erneut ein.', 'Miss nach: Wechsle das Präparat und stich erneut ein.'] },
         hints: ['Wechsle das Präparat in der Steuerung und stich erneut ein.', 'Vergleiche die Verhältnisse 400 : 20 und 140 : 5.', 'Beide ≈ −70 mV. Die Verhältnisse innen zu außen (20 : 1 bzw. 28 : 1) sind ähnlich, die absoluten Werte nicht.'] }
     ],
     s: [
       { id: 'build', text: 'Baue zuerst den Versuch zusammen: Ziehe die Teile aus dem Materialkasten auf die passenden Plätze im Bild (oder Teil antippen, dann Platz antippen).', hints: ['Was braucht man, um eine Spannung zu messen? Zwei Messpunkte, Leitungen, ein Gerät zum Verstärken und eines zum Anzeigen.', 'Die Glaspipette wird erst zur Messelektrode, wenn sie mit leitender Lösung gefüllt ist. Kabel verbinden Elektroden mit dem Verstärker und den Verstärker mit dem Oszilloskop.', 'Glas-Mikropipette → Platz „Messelektrode“, dann KCl-Lösung hinein; Bezugselektrode → links in die Salzlösung; Verstärker → oben; Oszilloskop → rechts; drei Kabel → Elektroden–Verstärker und Verstärker–Oszilloskop; Reizelektrode → rechts am Axon. Das Netzgerät wird nicht gebraucht.'], after: 'Der Aufbau steht – das Oszilloskop zeigt jetzt ein Signal. Jetzt kann gemessen werden!' },
-      { id: 'hyp', text: 'Stelle eine Hypothese auf: Welchen Wert zeigt das Gerät, wenn beide Elektroden in der Salzlösung stecken, und welchen nach dem Einstich? Begründe.', ui: { type: 'hyp' }, hints: ['Was misst ein Voltmeter eigentlich?', 'Denke an „Differenz zwischen zwei Punkten“ und an die Ladungsverteilung an der Membran.', 'Beispiel: „Ich vermute 0 mV vor und einen negativen Wert nach dem Einstich, weil die Spannung die Differenz zwischen innen und außen ist und das Zellinnere an der Membran negativ geladen ist.“'] },
+      { id: 'hyp', text: 'Stelle eine Hypothese auf: Welchen Wert zeigt das Gerät, wenn beide Elektroden außerhalb der Zelle sind, und welchen nach dem Einstich? Begründe.', ui: { type: 'hyp' }, hints: ['Was misst ein Voltmeter eigentlich?', 'Denke an „Differenz zwischen zwei Punkten“ und an die Ladungsverteilung an der Membran.', 'Beispiel: „Ich vermute 0 mV vor und einen negativen Wert nach dem Einstich, weil die Spannung die Differenz zwischen innen und außen ist und das Zellinnere an der Membran negativ geladen ist.“'] },
       { id: 'zero', text: 'Führe vor dem Einstich einen [[Nullabgleich]] durch. (Die Elektrode erzeugt hier ein eigenes Spitzenpotenzial.)', hints: ['Steht die Linie in der Salzlösung wirklich bei 0 mV?', 'Ein Elektrodenpotenzial verschiebt alle Messwerte um denselben Betrag.', 'Elektrode in der Salzlösung lassen und im Aufbau auf den Verstärker tippen (Nullabgleich): Der Versatz wird kompensiert, erst dann einstechen.'],
         after: 'Nullabgleich erledigt. Ohne ihn wäre jeder Messwert um denselben Betrag verschoben – ein systematischer Fehler.' },
       { id: 'pierce', text: 'Stich ein und halte das Bild an.', hints: ['Der Knopf „❚❚ Anhalten“ unter dem Oszilloskop friert die Anzeige ein.', 'Danach kannst du auf die Kurve tippen und den Wert ablesen.', 'Einstechen → ❚❚ Anhalten → auf die waagerechte Linie tippen.'] },
@@ -1251,14 +1302,15 @@ SCEN.einstich = {
       if (isS() && !st.zeroed && !st.inside) H.amp = 'Tippen: Nullabgleich';
       drawSetup($('#setup'), { prep: st.prep, elecFrac: st.frac, hints: st.parts ? {} : H, parts: st.parts, zoneLabels: true, reizOn: st.apT0 != null && st.roll.simT - st.apT0 < 4, label: isS() && st.zeroed ? 'Nullabgleich ✓' : '' });
     };
-    bindSeg('prep', v => { st.prep = v; newPrep(); st.roll = makeRoller(500, 0.25); upd(); MG.say(isS() ? 'Neues Präparat, neue Elektrode: Denk an den Nullabgleich!' : `Präparat gewechselt: ${PREP[v].name}. Stich ein und miss das Ruhepotenzial.`); });
+    bindSeg('prep', v => { if (!gate('cmp')) { $$('#prep button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === st.prep)); return; } st.prep = v; newPrep(); st.roll = makeRoller(500, 0.25); upd(); MG.say(isS() ? 'Neues Präparat, neue Elektrode: Denk an den Nullabgleich!' : `Präparat gewechselt: ${PREP[v].name}. Stich ein und miss das Ruhepotenzial.`); });
     const pierce = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; }
+      if (!gate(st.inside ? 'out' : 'pierce')) return;
       st.inside = !st.inside; st.used.add(st.inside ? 'mess' : 'out');
       if (st.inside) { done('pierce'); addLog([PREP[st.prep].name, 'eingestochen', fmt(st.vr + (st.zeroed ? 0 : st.offset), 1), st.zeroed ? '' : 'ohne Nullabgleich!']); if (isS() && !st.zeroed) MG.say('Du hast ohne Nullabgleich eingestochen. Dein Messwert enthält jetzt das Elektrodenpotenzial – ist er dann noch vertrauenswürdig?', { mis: false }); }
       else { done('out'); MG.say('Elektrode wieder außen: Die Anzeige geht zurück. Das Ruhepotenzial gibt es nur <b>über der Membran</b>, nicht „in der Zelle als Ganzes“.'); }
     };
-    const zero = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } if (st.inside) { MG.say('Ein Nullabgleich geht nur, solange beide Elektroden in der Salzlösung stecken.'); return; } if (!isS()) { MG.say('Im Modus „Normal“ ist das Gerät bereits abgeglichen. Im Modus „Schwierig“ musst du das selbst erledigen.'); return; } st.zeroed = true; upd(); addLog([PREP[st.prep].name, 'außen', '0,0', `Nullabgleich (Versatz ${fmt(st.offset, 0)} mV kompensiert)`]); done('zero'); };
-    const stim = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } st.used.add('reiz'); st.apT0 = st.roll.simT; if (st.inside) { done('stim'); addLog([PREP[st.prep].name, 'innen', '–', 'Reiz → Aktionspotenzial']); } else MG.say('Du reizt, aber die Messelektrode ist außen. Das Axon reagiert vielleicht – messen kannst du das Membranpotenzial so aber nicht.'); };
+    const zero = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } if (st.inside) { MG.say('Ein Nullabgleich geht nur, solange beide Elektroden außerhalb der Zelle sind.'); return; } if (!isS()) { MG.say('Im Modus „Normal“ ist das Gerät bereits abgeglichen. Im Modus „Schwierig“ musst du das selbst erledigen.'); return; } if (!gate('zero')) return; st.zeroed = true; upd(); addLog([PREP[st.prep].name, 'außen', '0,0', `Nullabgleich (Versatz ${fmt(st.offset, 0)} mV kompensiert)`]); done('zero'); };
+    const stim = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } if (!gate('stim')) return; st.used.add('reiz'); st.apT0 = st.roll.simT; st.membT0 = performance.now(); if (st.inside) { done('stim'); addLog([PREP[st.prep].name, 'innen', '–', 'Reiz → Aktionspotenzial']); } else MG.say('Du reizt, aber die Messelektrode ist außen. Das Axon reagiert vielleicht – messen kannst du das Membranpotenzial so aber nicht.'); };
     $('#freeze').onclick = () => { st.roll.frozen = !st.roll.frozen; $('#freeze').textContent = st.roll.frozen ? '▶ Weiter' : '❚❚ Anhalten'; $('#freeze').setAttribute('aria-pressed', st.roll.frozen); if (!st.roll.frozen) st.tap = null; };
     bindScopeTap((t, v) => { if (!st.roll.frozen) { $('#readout').textContent = 'Halte das Bild an (❚❚), um genau abzulesen.'; return; } st.tap = { t, v }; });
     bindHot($('#setup'), { mess: pierce, amp: zero, reiz: stim, _key: 'mess' });
@@ -1300,9 +1352,16 @@ SCEN.einstich = {
       const last = s.V[s.V.length - 1] ?? 0; if (st.tap && st.roll.frozen) $('#readout').textContent = `Ablesemarke: U ≈ ${fmt(st.tap.v, 1)} mV`; else if (!isS()) $('#readout').textContent = `U = ${fmt(last, 1)} mV`; else if (!st.roll.frozen) $('#readout').textContent = `Elektrode ${st.inside ? 'im Axon' : 'außen'} · zum Ablesen anhalten und antippen`;
       if (!st.inside && !isS()) st.bathTime += dt;
       $('#scopeInfo').textContent = `${st.roll.frozen ? 'angehalten · ' : ''}y: 10 mV · x: 50 ms je Kästchen`;
-      const o = st.apO; let i = 0; const dtA = st.roll.simT - (st.apT0 ?? -1e9);
-      if (st.apT0 != null && dtA >= 0 && dtA < o.t[o.t.length - 1]) i = idxAt(o, dtA);
-      drawMembrane($('#memb'), { V: o.V[i], m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true, label: st.inside ? (i ? 'Aktionspotenzial läuft' : 'Ruhezustand') : 'Elektrode außen – Membran trotzdem geladen' });
+      const o = st.apO; let i = 0;
+      const tEnd = Math.min(o.t[o.t.length - 1], st.prep === 'squid' ? 9 : 6);
+      if (st.membT0 != null) { // adaptive Zeitlupe: schnelle Phasen stärker verlangsamt
+        if (st.mt == null || st.membT0 !== st._mt0) { st.mt = 0; st._mt0 = st.membT0; }
+        const j = idxAt(o, st.mt), j2 = Math.min(j + 1, o.V.length - 1), slope = Math.abs(o.V[j2] - o.V[j]) / Math.max(1e-6, o.t[j2] - o.t[j]);
+        st.mt += dt / 1000 * 2.2 / (1 + slope / 35);
+        if (st.mt < tEnd) i = idxAt(o, st.mt); else st.membT0 = null;
+      }
+      const tm = st.mt ?? 0;
+      drawMembrane($('#memb'), { V: o.V[i], dV: (o.V[Math.min(i + 1, o.V.length - 1)] - o.V[Math.max(i - 1, 0)]) / 2, m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true, slow: i ? `Zeitlupe · t = ${fmt(Math.max(0, tm - 0.2), 2)} ms nach dem Reiz` : '', label: '' });
     };
   }
 };
@@ -1390,7 +1449,7 @@ SCEN.ap = {
     };
     const setAmp = v => { const a = $('#amp'); st.amp = clamp(Math.round(v * 2) / 2, 0, +a.max); a.value = st.amp; $('#amp_o').textContent = `${fmt(st.amp, 1)} µA/cm²`; draw(); };
     bindHot($('#setup'), { reiz: () => { st.used = true; run(); }, minus: () => setAmp(st.amp - (st.prep === 'mammal' ? 5 : 1)), plus: () => setAmp(st.amp + (st.prep === 'mammal' ? 5 : 1)), _key: 'reiz' });
-    const membAt = i => { const o = st.o; if (!o) { drawMembrane($('#memb'), { V: restPotential(PREP[st.prep]), m: 0.05, h: 0.6, n: 0.32, INa: 0, IK: 0, pumpOn: true, label: 'Ruhezustand' }); return; } drawMembrane($('#memb'), { V: o.V[i], m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true, label: (st.phases || !isS()) && o.ph ? phaseAt(o.ph, o.t[i]) : '' }); };
+    const membAt = i => { const o = st.o; if (!o) { drawMembrane($('#memb'), { V: restPotential(PREP[st.prep]), m: 0.05, h: 0.6, n: 0.32, INa: 0, IK: 0, pumpOn: true, label: 'Ruhezustand' }); return; } drawMembrane($('#memb'), { V: o.V[i], dV: (o.V[Math.min(i + 1, o.V.length - 1)] - o.V[Math.max(i - 1, 0)]) / 2, m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true, label: (st.phases || !isS()) && o.ph ? phaseAt(o.ph, o.t[i]) : '' }); };
     const draw = () => {
       const o = st.o, p = PREP[st.prep];
       drawSetup($('#setup'), { prep: st.prep, inside: true, label: o ? `Reiz: ${fmt(o.amp, 1)} µA/cm²` : '', hints: st.used ? {} : { reiz: 'Tippen: Reiz' }, stimCtl: { amp: st.amp } });
@@ -1465,7 +1524,7 @@ SCEN.hist = {
     const kv = () => { const p = { ...PREP.squid, Nao: st.Nao, T: st.T }; $('#scopeInfo').textContent = `[Na⁺]i = 50 mM · E_Na = ${!isS() || isDone('enA') ? fmt(nernst(1, st.Nao, 50, st.T), 1) + ' mV' : 'selbst berechnen'} · E_K = ${fmt(nernst(1, p.Ko, p.Ki, st.T), 1)} mV`; };
     bindRange('nao', v => { st.Nao = v; kv(); }, 'mM'); bindRange('temp', v => { st.T = v; kv(); }, '°C', 1); if (isS()) bindRange('amp', v => { st.amp = v; drawR(); }, 'µA/cm²', 0);
     $('#reset').onclick = () => { st.Nao = 440; st.T = 6.3; $('#nao').value = 440; $('#temp').value = 6.3; $('#nao_o').textContent = '440 mM'; $('#temp_o').textContent = '6,3 °C'; kv(); };
-    const drawR = () => { drawSetup($('#setup'), { prep: 'squid', inside: true, axial: true, label: 'Elektrode längs im Axon', hints: st.used ? {} : { reiz: 'Tippen: Reiz' }, stimCtl: { amp: st.amp } }); { const o = st.o; const i = o && st.cur != null ? idxAt(o, st.cur) : 0; if (o) drawMembrane($('#memb'), { V: o.V[i], m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true }); else drawMembrane($('#memb'), { V: -70, m: .05, h: .6, n: .32, INa: 0, IK: 0 }); } };
+    const drawR = () => { drawSetup($('#setup'), { prep: 'squid', inside: true, axial: true, label: 'Elektrode längs im Axon', hints: st.used ? {} : { reiz: 'Tippen: Reiz' }, stimCtl: { amp: st.amp } }); { const o = st.o; const i = o && st.cur != null ? idxAt(o, st.cur) : 0; if (o) drawMembrane($('#memb'), { V: o.V[i], dV: (o.V[Math.min(i + 1, o.V.length - 1)] - o.V[Math.max(i - 1, 0)]) / 2, m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], pumpOn: true }); else drawMembrane($('#memb'), { V: -70, m: .05, h: .6, n: .32, INa: 0, IK: 0 }); } };
     const draw = () => {
       const cols = ['#9be7ff', '#ff9bd2', '#b7ff9b', '#ffb37a']; const dashes = [[6, 4], [2, 3], [10, 3, 2, 3], [12, 4]];
       const series = st.runs.slice(1).map((r, k) => ({ t: r.t, V: r.Vshow, col: cols[k], dash: dashes[k], w: 1.8, alpha: .85, label: `${r.Nao} mM, ${fmt(r.T, 1)} °C` }));
@@ -1612,7 +1671,7 @@ SCEN.ruhe = {
       drSet();
       const c = conc(); $('#readout').textContent = isS() ? 'Ablesen: Kurve antippen oder im Aufbau aufs Oszilloskop tippen' : `U = ${fmt(st.V, 1)} mV`;
       drawIons($('#ions'), { Ki: c.Ki, Ko: st.Ko, Nai: c.Nai, Nao: st.Nao, EK: nernst(1, st.Ko, c.Ki, p.T), ENa: nernst(1, st.Nao, c.Nai, p.T), pumpOn: !st.oua, Vr: st.V });
-      { const [n, m, hh] = ssGates(st.V, p.vs || 0); drawMembrane($('#memb'), { V: st.V, m, h: hh, n, INa: 0, IK: 0, pumpOn: !st.oua, EK: nernst(1, st.Ko, c.Ki, p.T), label: st.oua ? 'Pumpe gehemmt' : 'Ruhezustand' }); }
+      { const [n, m, hh] = ssGates(st.V, p.vs || 0); drawMembrane($('#memb'), { V: st.V, Vrest: st.V, m, h: hh, n, INa: 0, IK: 0, pumpOn: !st.oua, EK: nernst(1, st.Ko, c.Ki, p.T), label: st.oua ? 'Pumpe gehemmt' : 'Ruhezustand' }); }
     };
     bindScopeTap((t, v) => { $('#readout').textContent = `Ablesemarke: U ≈ ${fmt(v, 1)} mV`; });
     this.plot = () => {
@@ -1793,7 +1852,7 @@ SCEN.med = {
       drawScope($('#scope'), { x0: 0, x1: 10, y0: -100, y1: 60, ystep: 20, series: o ? [{ t: o.t, V: o.Vshow, col: '#ffd23f' }] : [], cursor: st.cur, stims: o ? [1] : [], hlines: o ? [{ v: o.Vrest, label: `Ruhepotenzial ${fmt(o.Vrest, 1)} mV` }] : [], note: o ? '' : 'Reiz auslösen.' });
       $('#scopeInfo').textContent = 'Säugerneuron (Modell) · Reiz 70 µA/cm², 0,3 ms';
       const bf = blockFrac();
-      if (o && i != null) { drawMembrane($('#memb'), { V: o.V[i], m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], naBlock: bf, pumpOn: true }); $('#readout').textContent = `t = ${fmt(o.t[i], 2)} ms · U = ${fmt(o.Vshow[i], 1)} mV`; }
+      if (o && i != null) { drawMembrane($('#memb'), { V: o.V[i], dV: (o.V[Math.min(i + 1, o.V.length - 1)] - o.V[Math.max(i - 1, 0)]) / 2, m: o.m[i], h: o.h[i], n: o.n[i], INa: o.INa[i], IK: o.IK[i], naBlock: bf, pumpOn: true }); $('#readout').textContent = `t = ${fmt(o.t[i], 2)} ms · U = ${fmt(o.Vshow[i], 1)} mV`; }
       else drawMembrane($('#memb'), { V: o ? o.Vrest : -70, m: .05, h: .6, n: .32, INa: 0, IK: 0, naBlock: bf >= 0.99 ? 1 : bf, pumpOn: true, label: bf > 0 ? `${fmt(bf * 100, 0)} % der Na⁺-Kanäle blockiert` : '' });
     };
     const hm = { reiz: () => { st.used = true; runM(); }, _key: 'reiz' }; bindHot($('#setup'), hm); bindHot($('#axon'), hm);
