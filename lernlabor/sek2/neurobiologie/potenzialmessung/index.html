@@ -194,7 +194,23 @@ details.intro summary,details.more summary{cursor:pointer;font-weight:700;min-he
 .tray .chips{border:0;background:none;padding:.3rem 0 0;min-height:0}
 .chip.part{font-weight:650;cursor:grab}
 .chip.part.sel{background:var(--amber);border-color:#d9a300}
-.leitrow3{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr);gap:1rem;align-items:center}
+.leitrow3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:center}
+.mgarea{display:flex;align-items:flex-start;gap:.9rem;min-width:0}
+.mgsay{position:relative;flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:.6rem .85rem;box-shadow:0 4px 12px rgba(0,0,0,.08);margin-top:.3rem;animation:pop .2s ease-out}
+.mgsay::before{content:"";position:absolute;left:-13px;top:26px;border:12px solid transparent;border-right-color:var(--navy);border-left:0}
+.mgsay::after{content:"";position:absolute;left:-9px;top:28px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.mgsay.mis{border-color:#d9662f}.mgsay.mis::before{border-right-color:#d9662f}
+.mgsay.quiet{border-color:var(--line);box-shadow:none}.mgsay.quiet::before{border-right-color:var(--line)}
+.mglab{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a6a00}
+.leitq{margin:.15rem 0 0;font-weight:700;font-size:1.02rem;line-height:1.35;color:var(--navy)}
+.mgmsg{font-size:.95rem;line-height:1.4}
+.mgrow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.5rem}
+.mgswitch{display:flex;align-items:center;gap:.35rem;cursor:pointer;font-size:.8rem;font-weight:700;color:var(--navy);min-height:36px;user-select:none}
+.mgswitch input{position:absolute;opacity:0;width:1px;height:1px}
+.mgswitch .sw{width:38px;height:22px;border-radius:99px;background:#b8bec6;position:relative;transition:background .2s;flex:none}
+.mgswitch .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.mgswitch input:checked+.sw{background:#2e7d32}.mgswitch input:checked+.sw::after{left:19px}
+.mgswitch input:focus-visible+.sw{outline:3px solid var(--amber);outline-offset:2px}
 .mgcol{display:flex;flex-direction:column;align-items:center;position:relative;gap:.2rem}
 .mgtoggle{border:0;background:none;color:var(--navy);font-weight:700;font-size:.82rem;text-decoration:underline;min-height:32px;padding:0 .3rem}
 #mgBtn.off .face{filter:grayscale(1);opacity:.45}
@@ -232,8 +248,8 @@ header.top nav.main{margin-left:auto}
   .instr{grid-template-columns:1fr}
   canvas.memb{aspect-ratio:16/10.5}
 }
-@media (max-width:900px){ .brand>div:last-child{display:none} nav.main button,.lvl button{padding:.3rem .45rem;font-size:.85rem} .scenpick.top{max-width:36vw;font-size:.85rem} .leitrow3{grid-template-columns:minmax(0,1fr) auto} .taskcol{grid-column:1 / -1} }
-@media (max-width:640px){ .leitrow3{grid-template-columns:1fr}  nav.main button{padding:.4rem .5rem;font-size:.85rem} .brand small{display:none} }
+@media (max-width:900px){ .brand>div:last-child{display:none} nav.main button,.lvl button{padding:.3rem .45rem;font-size:.85rem} .scenpick.top{max-width:36vw;font-size:.85rem} .leitrow3{grid-template-columns:1fr} }
+@media (max-width:640px){ #mgBtn .face,#mgBtn .face svg{width:70px!important;height:70px!important} .mgarea{gap:.7rem}  nav.main button{padding:.4rem .5rem;font-size:.85rem} .brand small{display:none} }
 .sr{position:absolute;left:-9999px}
 .phaselegend{display:flex;gap:.6rem;flex-wrap:wrap;font-size:.8rem;margin-top:.35rem}
 .phaselegend span{display:inline-flex;align-items:center;gap:.25rem}
@@ -578,10 +594,10 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 
 /* ---------------- Zustand ---------------- */
 const S = {
-  membOn: store.get('membOn', false), level: store.get('level', 'm'), scen: store.get('scen', 'einstich'), mg: true, mgOn: store.get('mgOn', false), fs: store.get('fs', 1),
+  membOn: store.get('membOn', false), level: store.get('level', 'm'), scen: store.get('scen', 'einstich'), mg: true, mgOn: store.get('mgOn2', true), fs: store.get('fs', 1),
   done: store.get('done', {}), proto: store.get('proto', {}), log: {}, lastCurve: null
 };
-const saveState = () => { store.set('level', S.level); store.set('scen', S.scen); store.set('mgOn', S.mgOn); store.set('fs', S.fs); store.set('done', S.done); store.set('proto', S.proto); };
+const saveState = () => { store.set('level', S.level); store.set('scen', S.scen); store.set('mgOn2', S.mgOn); store.set('fs', S.fs); store.set('done', S.done); store.set('proto', S.proto); };
 const isS = () => S.level === 's';
 const proto = id => (S.proto[id] ||= { hyp: '', res: '', deut: '', notes: [] });
 
@@ -610,32 +626,78 @@ const MG_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
 <path d="M45 68.6 Q50 69.8 55 68.6" fill="none" stroke="#a4664f" stroke-width="1.6" stroke-linecap="round"/>
 <text x="50" y="98" text-anchor="middle" font-size="15" font-weight="900" fill="#ffc000" font-family="Arial Black,Arial,sans-serif">G</text>
 </g></svg>`;
+const QUIPS = [
+  'Mein Ruhepotenzial liegt montags in der ersten Stunde bei ungefähr −90 mV.',
+  'Alles-oder-Nichts – so funktioniert ein Aktionspotenzial. Und meine Kaffeemaschine.',
+  'Tintenfische haben ein Riesenaxon. Ich hab einen Riesenkaffeebecher. Jeder hat seine Stärken.',
+  'Refraktärzeit kenne ich: Das ist das Lehrerzimmer nach der sechsten Stunde.',
+  'Die Na⁺/K⁺-Pumpe arbeitet ohne Pause und ohne Ferien. Respekt.',
+  'Mein Myelin ist heute etwas dünn. Deshalb rede ich so langsam.',
+  'Na⁺ rein, K⁺ raus … und schon ist das Aktionspotenzial fast erklärt. Fast!',
+  'Schon gewusst? Fachbegriffe mit Unterstrich sind anklickbar und öffnen das Glossar.',
+  'Erst überlegen, dann klicken: Was erwartest du, bevor du misst? Das nennt man Hypothese.',
+  'Brauchst du einen Tipp? Ein Tipp auf mich genügt – erst Denkanstoß, dann Hinweis, dann Lösung.',
+  'Saltatorisch heißt springend. Die Erregung hüpft von Schnürring zu Schnürring. Ich hüpfe nur in den Pausen.',
+  'Ich bin nicht faul, ich bin nur unterschwellig gereizt.',
+  'Wer misst, misst Mist? Nicht hier: Elektrode richtig einstechen, dann stimmt’s.',
+  'Kleiner Tipp: Lies die Leitfrage noch mal. Sie ist der rote Faden durch das Szenario.'
+];
 const MG = {
   msgs: [], open: false,
   say(text, opt = {}) {
     this.msgs.unshift({ text: gl(text), mis: !!opt.mis, time: Date.now() }); this.msgs = this.msgs.slice(0, 6);
-    if (!S.mgOn) return;
-    if (!this.open) {
-      $('#mgBadge').style.display = 'block';
-      const inl = $('#mgInline'), slot = $('#mgSlot'), sw = $('#scope');
-      const vis = slot && slot.getBoundingClientRect().bottom > 64 && slot.getBoundingClientRect().top < innerHeight;
-      const bb = vis ? inl : $('#mgBubble'); const other = vis ? $('#mgBubble') : inl;
-      if (other) other.className = other.id === 'mgInline' ? 'mgbub' : '';
-      if (!vis && sw) { const r = sw.getBoundingClientRect(); bb.style.maxWidth = Math.max(220, r.width) + 'px'; bb.style.right = Math.max(14, innerWidth - r.right) + 'px'; }
-      bb.innerHTML = gl(text); bb.className = (vis ? 'mgbub on' : 'on') + (opt.mis ? ' mis' : ''); bindTerms(bb);
+    this.lastSay = Date.now();
+    if (!S.mgOn || this.open) { this.render(); return; }
+    $('#mgBadge').style.display = 'block';
+    const inl = $('#mgInline'); const r = inl && inl.getBoundingClientRect();
+    const vis = r && r.bottom > 70 && r.top < innerHeight - 40;
+    clearTimeout(this._t);
+    if (vis) {
+      $('#mgBubble').className = '';
+      inl.innerHTML = `<div class="mgmsg">${gl(text)}</div><div class="mgrow"><button class="linkbtn" id="mgBack">↩ Leitfrage</button>${opt.tip ? '<button class="btn sm amb" id="mgTip">Ja, Tipp bitte</button>' : ''}</div>`;
+      inl.className = 'mgsay talk' + (opt.mis ? ' mis' : ''); bindTerms(inl);
+      $('#mgBack').onclick = e => { e.stopPropagation(); MG.base(SCEN[S.scen]); };
+      if ($('#mgTip')) $('#mgTip').onclick = e => { e.stopPropagation(); MG.hintLevel = Math.max(MG.hintLevel, 1); MG.toggle(true); };
+      this._t = setTimeout(() => MG.base(SCEN[S.scen]), clamp(5000 + text.length * 55, 7000, 16000));
+    } else {
+      const bb = $('#mgBubble'), sw = $('#scope');
+      if (sw) { const q = sw.getBoundingClientRect(); bb.style.maxWidth = Math.max(220, q.width) + 'px'; bb.style.right = Math.max(14, innerWidth - q.right) + 'px'; }
+      bb.innerHTML = gl(text); bb.className = 'on' + (opt.mis ? ' mis' : ''); bindTerms(bb);
       bb.onclick = () => MG.toggle(true);
-      clearTimeout(this._t); this._t = setTimeout(() => { bb.className = vis ? 'mgbub' : ''; }, clamp(4000 + text.length * 50, 5000, 14000));
+      this._t = setTimeout(() => { bb.className = ''; }, clamp(4000 + text.length * 50, 5000, 14000));
     }
     this.render();
   },
-  toggle(on) { this.open = on ?? !this.open; $('#mgPanel').classList.toggle('on', this.open); if (this.open) { $('#mgBubble').className = ''; if ($('#mgInline')) $('#mgInline').className = 'mgbub'; } if (this.open) $('#mgBadge').style.display = 'none'; this.render(); },
+  toggle(on) { this.open = on ?? !this.open; $('#mgPanel').classList.toggle('on', this.open); if (this.open) { $('#mgBubble').className = ''; } if (this.open) $('#mgBadge').style.display = 'none'; this.render(); },
   hintLevel: 0,
-  intro(sc) {
+  // Grundzustand der Sprechblase: Leitfrage + „Worum geht’s?“ / „Alles klar“
+  base(sc, keep = true) {
     const inl = $('#mgInline'); if (!inl) return; clearTimeout(this._t);
-    inl.innerHTML = `<b>Worum geht’s?</b><div>${gl(sc.knapp || '')}</div><div class="row" style="margin-top:.5rem;gap:.4rem;flex-wrap:wrap"><button class="btn sm" id="mgAlone">Erst allein probieren</button><button class="btn sm amb" id="mgHelp">Mister G, hilf mir</button></div>`;
-    inl.className = 'mgbub on'; inl.onclick = null; bindTerms(inl);
-    $('#mgAlone').onclick = e => { e.stopPropagation(); inl.className = 'mgbub'; if (S.mgOn) mgSet(false); };
-    $('#mgHelp').onclick = e => { e.stopPropagation(); inl.className = 'mgbub'; if (!S.mgOn) mgSet(true); else MG.say(sc.intro1 || 'Ich bin dabei! Tippe auf mich, wenn du Hilfe zur Aufgabe brauchst.'); };
+    const ok = (S.leitOk ||= {})[sc.id];
+    inl.innerHTML = `<div class="mglab">Leitfrage</div><p class="leitq">${sc.leit}</p>${ok ? `<div class="mgrow"><button class="linkbtn" id="mgWorum">💬 Worum geht’s?</button></div>` : `<div class="mgrow"><button class="btn sm" id="mgWorum">💬 Worum geht’s?</button><button class="btn sm amb" id="mgOk">Alles klar</button></div>`}`;
+    inl.className = 'mgsay' + (S.mgOn ? '' : ' quiet'); inl.onclick = null; bindTerms(inl);
+    $('#mgWorum').onclick = e => { e.stopPropagation(); MG.worum(sc); };
+    if ($('#mgOk')) $('#mgOk').onclick = e => { e.stopPropagation(); MG.allesKlar(sc); };
+  },
+  worum(sc) {
+    const inl = $('#mgInline'); clearTimeout(this._t);
+    inl.innerHTML = `<div class="mglab">Worum geht’s?</div><div class="mgmsg">${gl(sc.knapp || '')}</div><div class="mgrow"><button class="btn sm" id="mgMore">Mehr dazu …</button><button class="btn sm amb" id="mgOk">Alles klar</button></div>`;
+    inl.className = 'mgsay talk' + (S.mgOn ? '' : ' quiet'); bindTerms(inl);
+    $('#mgMore').onclick = e => { e.stopPropagation(); openModal(`<h2>Worum geht’s?</h2><div class="lead">${gl(sc.intro)}</div><button class="btn pri" data-close>Verstanden</button>`); };
+    $('#mgOk').onclick = e => { e.stopPropagation(); MG.allesKlar(sc); };
+  },
+  allesKlar(sc) {
+    (S.leitOk ||= {})[sc.id] = true; this.base(sc);
+    if (S.mgOn) setTimeout(() => { if (S.scen === sc.id) MG.say(sc.intro1 || 'Dann los! Wenn du hängst: Tipp auf mich.'); }, 400);
+  },
+  lastSay: Date.now(), lastAct: Date.now(), quipN: 0,
+  idle() { // ab und zu ein Spruch oder ein Tipp-Angebot
+    if (!S.mgOn || this.open || document.hidden || $('#modal').classList.contains('on')) return;
+    const now = Date.now(); if (now - this.lastSay < 75000 || now - this.lastAct < 8000) return;
+    const st = activeStep(), stuck = st && this.quipN % 2 === 1;
+    this.quipN++;
+    if (stuck) MG.say(`Hängst du gerade bei Aufgabe ${stepsFor(S.scen).indexOf(st) + 1}? Ich hätte einen Denkanstoß für dich.`, { tip: true });
+    else MG.say(QUIPS[Math.floor(Math.random() * QUIPS.length)]);
   },
   render() {
     const p = $('#mgPanel'); if (!p) return;
@@ -650,11 +712,10 @@ const MG = {
       h += `<div class="hintbtns" style="margin-top:.45rem">${['Denkanstoß', 'Hinweis', 'Lösung'].map((l, i) => `<button class="btn sm ${this.hintLevel > i ? 'on' : ''}" data-hint="${i}" ${H[i] ? '' : 'disabled'}>${i + 1} · ${l}</button>`).join('')}</div>`;
       for (let i = 0; i < this.hintLevel; i++) if (H[i]) h += `<div class="bubble"><span class="tag">${['Denkanstoß', 'Hinweis', 'Lösung'][i]}</span>${gl(H[i])}</div>`;
     } else h += `<div class="bubble">Alle Schritte in diesem Szenario sind erledigt. Stark! Probier ein anderes Szenario, den Schwierigkeitsgrad „Schwierig“ oder das Quiz.</div>`;
-    h += `<div class="row" style="margin-top:.6rem"><button class="btn sm" id="mgOff">Mister G ausschalten</button></div>`;
+
     p.innerHTML = h;
     $('#mgClose').onclick = () => this.toggle(false);
     $$('[data-hint]', p).forEach(b => b.onclick = () => { this.hintLevel = Math.max(this.hintLevel, +b.dataset.hint + 1); this.render(); });
-    $('#mgOff').onclick = () => mgSet(false);
     bindTerms(p);
   }
 };
@@ -662,13 +723,14 @@ function setMgButton() {
   const b = $('#mgBtn'); b.innerHTML = `<span class="badge" id="mgBadge">!</span><span class="face">${MG_SVG}</span>`; b.classList.toggle('off', !S.mgOn);
   const f = $('#mgBtn .face svg'); if (f) { f.style.width = '96px'; f.style.height = '96px'; }
   b.setAttribute('aria-label', S.mgOn ? 'Lernbegleiter Mister G öffnen' : 'Mister G einschalten');
-  const t = $('#mgToggle'); if (t) { t.textContent = S.mgOn ? 'Mister G ausschalten' : 'Mister G einschalten'; t.onclick = () => mgSet(!S.mgOn); }
+  const t = $('#mgToggle'); if (t) { t.checked = S.mgOn; t.setAttribute('aria-checked', S.mgOn); t.onchange = () => mgSet(t.checked); }
+  const i = $('#mgInline'); if (i) i.classList.toggle('quiet', !S.mgOn);
   const m = $('#menuMg'); if (m) m.checked = S.mgOn;
 }
 function mgSet(on) {
   S.mgOn = on; saveState(); setMgButton();
-  if (on) MG.say(`Prima, ich bin dabei! ${SCEN[S.scen].intro1 || ''} Wenn du nicht weiterkommst, tippe auf mich: erst Denkanstoß, dann Hinweis, zuletzt die Lösung.`);
-  else { MG.toggle(false); $('#mgBubble').className = ''; const i = $('#mgInline'); if (i) i.className = 'mgbub'; }
+  if (on) MG.say(`Da bin ich wieder! Wenn du nicht weiterkommst, tippe auf mich: erst Denkanstoß, dann Hinweis, zuletzt die Lösung.`);
+  else { MG.toggle(false); $('#mgBubble').className = ''; MG.base(SCEN[S.scen]); }
 }
 
 /* ---------------- Schritte ---------------- */
@@ -1029,9 +1091,10 @@ function layout(sc, o) {
   const t = S.tab?.[sc.id] && tabs.some(x => x[1] === S.tab[sc.id]) ? S.tab[sc.id] : tabs[0][1];
   return `<div class="card headcard">
    <div class="leitrow3">
-     <div class="leftcol"><p class="leit" style="margin:0">Leitfrage: ${sc.leit}</p>
-       <div><button class="linkbtn" id="worumBtn">💬 Worum geht’s?</button> · <button class="linkbtn" id="moreIntro">ausführlich …</button></div></div>
-     <div class="mgcol"><div id="mgSlot"></div><button class="mgtoggle" id="mgToggle"></button><div id="mgInline" class="mgbub" role="status" aria-live="polite"></div></div>
+     <div class="mgarea">
+       <div class="mgcol"><div id="mgSlot"></div><label class="mgswitch" title="Mister G ein- oder ausschalten"><input type="checkbox" id="mgToggle" role="switch"><span class="sw" aria-hidden="true"></span><span class="swl">Mister G</span></label></div>
+       <div id="mgInline" class="mgsay" role="status" aria-live="polite"></div>
+     </div>
      <div class="taskcol" id="taskCard" aria-live="polite"></div>
    </div></div>
   <div class="card ctrlcard"><div class="ctrlbar">${o.ctrls}</div>${o.more ? `<details class="more"><summary>Weitere Einstellungen ▾</summary><div class="ctrlbar" style="margin-top:.3rem">${o.more}</div></details>` : ''}</div>
@@ -1076,7 +1139,6 @@ function renderScenario() {
   renderSteps(); renderLog(); bindTerms($('#work'));
   if ($('#membBtn')) $('#membBtn').onclick = () => { S.membOn = !S.membOn; store.set('membOn', S.membOn); $('#membBtn').setAttribute('aria-pressed', S.membOn); $('#membBox').hidden = !S.membOn; sc.resize && sc.resize(); };
   $('#scenPick').onclick = scenMenu; $('#scenPick').innerHTML = `${typeof sc.nr === 'number' ? 'Szenario ' + sc.nr : sc.nr}: <b>${sc.short}</b> ▾`;
-  $('#moreIntro').onclick = () => openModal(`<h2>Worum geht’s?</h2><div class="lead">${gl(sc.intro)}</div><button class="btn pri" data-close>Verstanden</button>`);
   setMgButton();
   $$('[data-tab]').forEach(b => b.onclick = () => {
     $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.tabpane').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
@@ -1084,8 +1146,7 @@ function renderScenario() {
   });
   $('#csvLog').onclick = () => { const rows = S.log[S.scen] || []; downloadCSV(`Messwerte_${sc.short.replace(/\W+/g, '_')}.csv`, [['Nr', ...sc.cols], ...rows.map((r, i) => [i + 1, ...r])]); };
   $('#clearLog').onclick = () => { S.log[S.scen] = []; renderLog(); sc.plot && sc.plot(); };
-  $('#worumBtn').onclick = () => MG.intro(sc);
-  setTimeout(() => MG.intro(sc), 250);
+  MG.base(sc, false);
 }
 
 /* ---------- Szenario 1: Einstich & Ruhepotenzial ---------- */
@@ -2226,6 +2287,10 @@ let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setT
   const loop = now => { const dt = Math.min(100, now - last); last = now; if (S.view === 'versuch' && !document.hidden) { try { if (ACT && ACT.sc.tick) ACT.sc.tick(dt); renderMembranes(dt); } catch (e) { console.error(e); } } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 })();
+</script>
+<script>
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { MG.lastAct = Date.now(); }, { passive: true }));
+setInterval(() => MG.idle(), 15000);
 </script>
 </body>
 </html>
