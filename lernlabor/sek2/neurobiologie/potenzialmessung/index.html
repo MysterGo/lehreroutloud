@@ -186,9 +186,6 @@ details.intro summary,details.more summary{cursor:pointer;font-weight:700;min-he
 .dot.v{box-shadow:0 0 0 3px var(--amber);border-color:var(--navy);color:var(--navy)}
 .dot.d.v{color:#fff}
 .taskbody{font-size:1.02rem}
-#mgBubble{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));z-index:59;max-width:min(360px,calc(100vw - 28px));background:#fff;border:2px solid var(--navy);border-radius:16px 4px 16px 16px;padding:.55rem .75rem;box-shadow:0 8px 20px rgba(0,0,0,.2);font-size:.92rem;display:none;cursor:pointer}
-#mgBubble.on{display:block;animation:pop .2s ease-out}
-#mgBubble.mis{border-color:#d9662f}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 .tray{margin-top:.5rem;border:2px dashed #c9a227;background:#fffaf0;border-radius:12px;padding:.5rem .6rem}
 .tray .chips{border:0;background:none;padding:.3rem 0 0;min-height:0}
@@ -257,6 +254,44 @@ header.top nav.main{margin-left:auto}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.4rem}
 .kpi div{background:#f4f2ec;border-radius:10px;padding:.35rem .5rem;font-size:.82rem}
 .kpi b{display:block;font-size:1.05rem;font-family:ui-monospace,Menlo,monospace}
+
+/* --- Mister G führt (v12) --- */
+.headcard{padding:.7rem .9rem}
+.leitline{font-size:.88rem;color:var(--muted);margin:0 0 .45rem .2rem}
+.leitline:empty{display:none}
+.leitline b{color:#8a6a00}
+.mgarea{display:flex;align-items:flex-start;gap:.9rem}
+.mgcol{display:flex;flex-direction:column;align-items:center;gap:.1rem;flex:none}
+.mgname{font-size:.75rem;font-weight:800;color:var(--navy)}
+#mgBtn .face{display:block;width:92px;height:92px}
+#mgBtn.talk .face{animation:mgnod .5s ease-out}
+@keyframes mgnod{0%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-3px)}60%{transform:rotate(4deg)}100%{transform:rotate(0)}}
+.mgsay{position:relative;flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:.65rem .9rem .6rem;box-shadow:0 4px 12px rgba(0,0,0,.08);margin-top:.2rem}
+.mgsay::before{content:"";position:absolute;left:-13px;top:30px;border:12px solid transparent;border-right-color:var(--navy);border-left:0}
+.mgsay::after{content:"";position:absolute;left:-9px;top:32px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.mglab{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a6a00;margin-bottom:.15rem}
+.leitq{margin:0 0 .3rem;font-weight:700;font-size:1.05rem;line-height:1.35;color:var(--navy)}
+.mgmsg{font-size:.97rem;line-height:1.45}
+.mgrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.6rem}
+.mgcom:empty{display:none}
+.mgc{background:#fff6d6;border-radius:10px;padding:.45rem .65rem;margin-bottom:.55rem;font-size:.93rem;animation:pop .2s ease-out}
+.mgc.mis{background:#fdeee6;border-left:4px solid #d9662f}
+.mgc .tag,.hint .tag{display:inline-block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-right:.35rem;color:#8a4a12}
+.hint{background:#eef4fb;border-left:4px solid #5b84c4;border-radius:8px;padding:.4rem .6rem;margin-top:.5rem;font-size:.93rem}
+.mgfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;margin-top:.6rem;border-top:1px solid var(--line);padding-top:.5rem}
+.mgfoot .dotrow{margin:0;gap:.25rem}
+.mgfoot .dot{width:28px;height:28px;font-size:.75rem}
+.mgbtns{display:flex;gap:.4rem;margin-left:auto;flex-wrap:wrap}
+.tipbtn.pulse{animation:tippulse 1.1s ease-in-out 3}
+@keyframes tippulse{0%,100%{box-shadow:0 0 0 0 rgba(255,192,0,.0)}50%{box-shadow:0 0 0 7px rgba(255,192,0,.55)}}
+#mgDock{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(760px,calc(100vw - 20px));z-index:58;display:flex;align-items:center;gap:.55rem;background:#fff;border:2px solid var(--navy);border-radius:999px;padding:.3rem .45rem .3rem .3rem;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s}
+#mgDock.on{transform:translate(-50%,0)}
+body{padding-bottom:84px}
+#mgDock .dface svg{width:44px;height:44px;display:block}
+#mgDock .dtxt{flex:1;min-width:0;border:0;background:none;text-align:left;font-size:.9rem;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0;min-height:40px}
+#mgDock .dtxt.mis{color:#8a3a10}
+@media (max-width:640px){ #mgBtn .face{width:64px;height:64px} .mgarea{gap:.65rem} .mgsay::before{top:20px} .mgsay::after{top:22px} .mgbtns{margin-left:0} }
+@media print{ #mgDock{display:none!important} }
 </style>
 </head>
 <body>
@@ -270,7 +305,7 @@ header.top nav.main{margin-left:auto}
     <button data-nav="quiz">Quiz</button>
   </nav>
   <div class="lvl" role="group" aria-label="Schwierigkeitsgrad">
-    <button id="lvM" aria-pressed="true">Mittel</button><button id="lvS" aria-pressed="false">Schwierig</button>
+    <button id="lvM" aria-pressed="true">Normal</button><button id="lvS" aria-pressed="false">Schwierig</button>
   </div>
   <button class="hbtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menü">☰</button>
   <div id="menu" role="menu">
@@ -278,7 +313,6 @@ header.top nav.main{margin-left:auto}
     <button data-nav="protokoll" role="menuitem">Versuchsprotokoll</button>
     <button data-nav="info" role="menuitem">Info für Lehrkräfte</button>
     <div class="mrow"><span>Schriftgröße</span><span><button id="fsMinus" aria-label="Schrift kleiner">A−</button><button id="fsPlus" aria-label="Schrift größer">A+</button></span></div>
-    <label class="mrow"><span>Mister G (Hilfen)</span><input type="checkbox" id="menuMg"></label>
     <button id="menuReset" role="menuitem" class="warn">Fortschritt löschen</button>
   </div>
 </header>
@@ -297,9 +331,9 @@ header.top nav.main{margin-left:auto}
   <section class="view" id="v-quiz"><div class="qwrap" id="quiz"></div></section>
 </main>
 
-<button id="mgBtn" aria-label="Lernbegleiter Mister G öffnen"><span class="badge" id="mgBadge">!</span></button>
+<button id="mgBtn" aria-label="Mister G"></button>
 <div id="mgPanel" role="dialog" aria-label="Lernbegleiter"></div>
-<div id="mgBubble" role="status" aria-live="polite"></div>
+<div id="mgDock" role="status" aria-live="polite"></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div id="printArea"></div>
@@ -594,10 +628,10 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 
 /* ---------------- Zustand ---------------- */
 const S = {
-  membOn: store.get('membOn', false), level: store.get('level', 'm'), scen: store.get('scen', 'einstich'), mg: true, mgOn: store.get('mgOn2', true), fs: store.get('fs', 1),
+  membOn: store.get('membOn', false), level: store.get('level', 'm'), scen: store.get('scen', 'einstich'), mg: true, mgOn: true, started: store.get('started', {}), fs: store.get('fs', 1),
   done: store.get('done', {}), proto: store.get('proto', {}), log: {}, lastCurve: null
 };
-const saveState = () => { store.set('level', S.level); store.set('scen', S.scen); store.set('mgOn2', S.mgOn); store.set('fs', S.fs); store.set('done', S.done); store.set('proto', S.proto); };
+const saveState = () => { store.set('level', S.level); store.set('scen', S.scen); store.set('started', S.started); store.set('fs', S.fs); store.set('done', S.done); store.set('proto', S.proto); };
 const isS = () => S.level === 's';
 const proto = id => (S.proto[id] ||= { hyp: '', res: '', deut: '', notes: [] });
 
@@ -633,105 +667,62 @@ const QUIPS = [
   'Refraktärzeit kenne ich: Das ist das Lehrerzimmer nach der sechsten Stunde.',
   'Die Na⁺/K⁺-Pumpe arbeitet ohne Pause und ohne Ferien. Respekt.',
   'Mein Myelin ist heute etwas dünn. Deshalb rede ich so langsam.',
-  'Na⁺ rein, K⁺ raus … und schon ist das Aktionspotenzial fast erklärt. Fast!',
-  'Schon gewusst? Fachbegriffe mit Unterstrich sind anklickbar und öffnen das Glossar.',
-  'Erst überlegen, dann klicken: Was erwartest du, bevor du misst? Das nennt man Hypothese.',
-  'Brauchst du einen Tipp? Ein Tipp auf mich genügt – erst Denkanstoß, dann Hinweis, dann Lösung.',
   'Saltatorisch heißt springend. Die Erregung hüpft von Schnürring zu Schnürring. Ich hüpfe nur in den Pausen.',
   'Ich bin nicht faul, ich bin nur unterschwellig gereizt.',
-  'Wer misst, misst Mist? Nicht hier: Elektrode richtig einstechen, dann stimmt’s.',
-  'Kleiner Tipp: Lies die Leitfrage noch mal. Sie ist der rote Faden durch das Szenario.'
+  'Das war überschwellig gut!',
+  'Wenn das so weitergeht, feuere ich gleich vor Freude ein Aktionspotenzial.'
 ];
+const PRAISE = ['Stark!', 'Sauber gelöst!', 'Genau so!', 'Läuft bei dir!', 'Richtig!'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
 const MG = {
-  msgs: [], open: false,
+  msgs: [], hintLevel: 0, comment: null, open: false,
+  stepT: Date.now(), wrongN: 0, pulsed: false, lastStep: null,
+  // Mister G kommentiert nur bei Ereignissen: Aufgabe gelöst, falsche Antwort, Fehlvorstellung, Bedienhinweis
   say(text, opt = {}) {
     this.msgs.unshift({ text: gl(text), mis: !!opt.mis, time: Date.now() }); this.msgs = this.msgs.slice(0, 6);
-    this.lastSay = Date.now();
-    if (!S.mgOn || this.open) { this.render(); return; }
-    $('#mgBadge').style.display = 'block';
-    const inl = $('#mgInline'); const r = inl && inl.getBoundingClientRect();
-    const vis = r && r.bottom > 70 && r.top < innerHeight - 40;
-    clearTimeout(this._t);
-    if (vis) {
-      $('#mgBubble').className = '';
-      inl.innerHTML = `<div class="mgmsg">${gl(text)}</div><div class="mgrow"><button class="linkbtn" id="mgBack">↩ Leitfrage</button>${opt.tip ? '<button class="btn sm amb" id="mgTip">Ja, Tipp bitte</button>' : ''}</div>`;
-      inl.className = 'mgsay talk' + (opt.mis ? ' mis' : ''); bindTerms(inl);
-      $('#mgBack').onclick = e => { e.stopPropagation(); MG.base(SCEN[S.scen]); };
-      if ($('#mgTip')) $('#mgTip').onclick = e => { e.stopPropagation(); MG.hintLevel = Math.max(MG.hintLevel, 1); MG.toggle(true); };
-      this._t = setTimeout(() => MG.base(SCEN[S.scen]), clamp(5000 + text.length * 55, 7000, 16000));
-    } else {
-      const bb = $('#mgBubble'), sw = $('#scope');
-      if (sw) { const q = sw.getBoundingClientRect(); bb.style.maxWidth = Math.max(220, q.width) + 'px'; bb.style.right = Math.max(14, innerWidth - q.right) + 'px'; }
-      bb.innerHTML = gl(text); bb.className = 'on' + (opt.mis ? ' mis' : ''); bindTerms(bb);
-      bb.onclick = () => MG.toggle(true);
-      this._t = setTimeout(() => { bb.className = ''; }, clamp(4000 + text.length * 50, 5000, 14000));
-    }
-    this.render();
+    this.comment = { text, mis: !!opt.mis }; clearTimeout(this._t);
+    const sc = SCEN[S.scen]; if (sc && !(S.started ||= {})[sc.id] && $('#taskCard')) { S.started[sc.id] = true; saveState(); renderSteps(); }
+    this._t = setTimeout(() => { this.comment = null; this.showComment(); }, clamp(6000 + text.replace(/<[^>]+>/g, '').length * 55, 8000, 18000));
+    this.showComment();
+    const b = $('#mgBtn'); if (b) { b.classList.remove('talk'); void b.offsetWidth; b.classList.add('talk'); }
   },
-  toggle(on) { this.open = on ?? !this.open; $('#mgPanel').classList.toggle('on', this.open); if (this.open) { $('#mgBubble').className = ''; } if (this.open) $('#mgBadge').style.display = 'none'; this.render(); },
-  hintLevel: 0,
-  // Grundzustand der Sprechblase: Leitfrage + „Worum geht’s?“ / „Alles klar“
-  base(sc, keep = true) {
-    const inl = $('#mgInline'); if (!inl) return; clearTimeout(this._t);
-    const ok = (S.leitOk ||= {})[sc.id];
-    inl.innerHTML = `<div class="mglab">Leitfrage</div><p class="leitq">${sc.leit}</p>${ok ? `<div class="mgrow"><button class="linkbtn" id="mgWorum">💬 Worum geht’s?</button></div>` : `<div class="mgrow"><button class="btn sm" id="mgWorum">💬 Worum geht’s?</button><button class="btn sm amb" id="mgOk">Alles klar</button></div>`}`;
-    inl.className = 'mgsay' + (S.mgOn ? '' : ' quiet'); inl.onclick = null; bindTerms(inl);
-    $('#mgWorum').onclick = e => { e.stopPropagation(); MG.worum(sc); };
-    if ($('#mgOk')) $('#mgOk').onclick = e => { e.stopPropagation(); MG.allesKlar(sc); };
+  showComment() {
+    const el = $('#mgComment'); const cm = this.comment;
+    if (el) { el.innerHTML = cm ? `<div class="mgc ${cm.mis ? 'mis' : ''}">${cm.mis ? '<span class="tag">Typische Fehlvorstellung</span>' : ''}${gl(cm.text)}</div>` : ''; bindTerms(el); }
+    this.renderDock();
   },
-  worum(sc) {
-    const inl = $('#mgInline'); clearTimeout(this._t);
-    inl.innerHTML = `<div class="mglab">Worum geht’s?</div><div class="mgmsg">${gl(sc.knapp || '')}</div><div class="mgrow"><button class="btn sm" id="mgMore">Mehr dazu …</button><button class="btn sm amb" id="mgOk">Alles klar</button></div>`;
-    inl.className = 'mgsay talk' + (S.mgOn ? '' : ' quiet'); bindTerms(inl);
-    $('#mgMore').onclick = e => { e.stopPropagation(); openModal(`<h2>Worum geht’s?</h2><div class="lead">${gl(sc.intro)}</div><button class="btn pri" data-close>Verstanden</button>`); };
-    $('#mgOk').onclick = e => { e.stopPropagation(); MG.allesKlar(sc); };
+  // Avatar antippen oder „Hilfe“: zur Blase scrollen und den Tipp-Knopf zeigen – verrät nichts
+  toggle() { const h = $('.headcard'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); this.pulse(true); },
+  pulse(force) {
+    const st = activeStep(); if (!st || !(st.hints || []).length) return;
+    if (!force && this.pulsed) return; this.pulsed = true;
+    $$('.tipbtn').forEach(b => { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); });
   },
-  allesKlar(sc) {
-    (S.leitOk ||= {})[sc.id] = true; this.base(sc);
-    if (S.mgOn) setTimeout(() => { if (S.scen === sc.id) MG.say(sc.intro1 || 'Dann los! Wenn du hängst: Tipp auf mich.'); }, 400);
+  tip() { const st = activeStep(); if (!st) return; this.hintLevel = Math.min((st.hints || []).length, this.hintLevel + 1); renderSteps(); },
+  wrong() { this.wrongN++; if (this.wrongN >= 2) this.pulse(); },
+  idle() {
+    if (S.view !== 'versuch' || document.hidden || $('#modal').classList.contains('on')) return;
+    const st = activeStep(); if (!st || isDone(st.id)) return;
+    if (Date.now() - this.stepT > 120000) this.pulse();
   },
-  lastSay: Date.now(), lastAct: Date.now(), quipN: 0,
-  idle() { // ab und zu ein Spruch oder ein Tipp-Angebot
-    if (!S.mgOn || this.open || document.hidden || $('#modal').classList.contains('on')) return;
-    const now = Date.now(); if (now - this.lastSay < 75000 || now - this.lastAct < 8000) return;
-    const st = activeStep(), stuck = st && this.quipN % 2 === 1;
-    this.quipN++;
-    if (stuck) MG.say(`Hängst du gerade bei Aufgabe ${stepsFor(S.scen).indexOf(st) + 1}? Ich hätte einen Denkanstoß für dich.`, { tip: true });
-    else MG.say(QUIPS[Math.floor(Math.random() * QUIPS.length)]);
-  },
-  render() {
-    const p = $('#mgPanel'); if (!p) return;
-    const sc = SCEN[S.scen]; const st = activeStep();
-    const name = S.mg ? 'Mister G' : 'Hilfe';
-    let h = `<div class="mghead">${S.mg ? MG_SVG : ''}<div><b>${name}</b><div class="muted" style="font-size:.85rem">${S.mg ? 'Dein Lernbegleiter' : 'Lernbegleiter (Figur ausgeblendet)'} · ${sc.title}</div></div>
-      <button class="btn sm" style="margin-left:auto" id="mgClose" aria-label="Schließen">✕</button></div>`;
-    if (this.msgs.length) h += this.msgs.slice(0, 3).map(m => `<div class="bubble ${m.mis ? 'mis' : ''}">${m.mis ? '<span class="tag">Typische Fehlvorstellung</span>' : ''}${m.text}</div>`).join('');
-    if (st) {
-      h += `<hr style="border:0;border-top:1px solid var(--line)"><div style="font-size:.9rem"><b>Aufgabe:</b> ${gl(st.text)}</div>`;
-      const H = st.hints || [];
-      h += `<div class="hintbtns" style="margin-top:.45rem">${['Denkanstoß', 'Hinweis', 'Lösung'].map((l, i) => `<button class="btn sm ${this.hintLevel > i ? 'on' : ''}" data-hint="${i}" ${H[i] ? '' : 'disabled'}>${i + 1} · ${l}</button>`).join('')}</div>`;
-      for (let i = 0; i < this.hintLevel; i++) if (H[i]) h += `<div class="bubble"><span class="tag">${['Denkanstoß', 'Hinweis', 'Lösung'][i]}</span>${gl(H[i])}</div>`;
-    } else h += `<div class="bubble">Alle Schritte in diesem Szenario sind erledigt. Stark! Probier ein anderes Szenario, den Schwierigkeitsgrad „Schwierig“ oder das Quiz.</div>`;
-
-    p.innerHTML = h;
-    $('#mgClose').onclick = () => this.toggle(false);
-    $$('[data-hint]', p).forEach(b => b.onclick = () => { this.hintLevel = Math.max(this.hintLevel, +b.dataset.hint + 1); this.render(); });
-    bindTerms(p);
+  stepChanged(st) { const id = st ? S.scen + st.id : null; if (id !== this.lastStep) { this.lastStep = id; this.stepT = Date.now(); this.wrongN = 0; this.pulsed = false; } },
+  render() { this.renderDock(); },
+  renderDock() {
+    const d = $('#mgDock'); if (!d) return; const sc = SCEN[S.scen]; const st = activeStep(); const list = stepsFor(S.scen);
+    const started = (S.started ||= {})[sc.id];
+    const txt = this.comment ? gl(this.comment.text) : !started ? `<b>Leitfrage:</b> ${sc.leit}` : st ? `<b>Aufgabe ${list.indexOf(st) + 1}/${list.length}:</b> ${gl(st.text)}` : 'Alle Aufgaben erledigt!';
+    d.innerHTML = `<span class="dface">${MG_SVG}</span><button class="dtxt ${this.comment && this.comment.mis ? 'mis' : ''}" id="dockTxt" aria-label="Zur Aufgabe">${txt}</button>${started && st && (st.hints || []).length && this.hintLevel < st.hints.length ? `<button class="btn sm amb tipbtn" id="dockTip">💡 Tipp</button>` : ''}`;
+    $('#dockTxt').onclick = e => { if (e.target.closest('.term')) return; MG.toggle(); };
+    if ($('#dockTip')) $('#dockTip').onclick = () => { MG.tip(); MG.toggle(); };
+    bindTerms(d);
   }
 };
 function setMgButton() {
-  const b = $('#mgBtn'); b.innerHTML = `<span class="badge" id="mgBadge">!</span><span class="face">${MG_SVG}</span>`; b.classList.toggle('off', !S.mgOn);
-  const f = $('#mgBtn .face svg'); if (f) { f.style.width = '96px'; f.style.height = '96px'; }
-  b.setAttribute('aria-label', S.mgOn ? 'Lernbegleiter Mister G öffnen' : 'Mister G einschalten');
-  const t = $('#mgToggle'); if (t) { t.checked = S.mgOn; t.setAttribute('aria-checked', S.mgOn); t.onchange = () => mgSet(t.checked); }
-  const i = $('#mgInline'); if (i) i.classList.toggle('quiet', !S.mgOn);
-  const m = $('#menuMg'); if (m) m.checked = S.mgOn;
+  const b = $('#mgBtn'); b.innerHTML = `<span class="face">${MG_SVG}</span>`;
+  const f = $('#mgBtn .face svg'); if (f) { f.style.width = '100%'; f.style.height = '100%'; }
+  b.setAttribute('aria-label', 'Mister G – zur aktuellen Aufgabe');
 }
-function mgSet(on) {
-  S.mgOn = on; saveState(); setMgButton();
-  if (on) MG.say(`Da bin ich wieder! Wenn du nicht weiterkommst, tippe auf mich: erst Denkanstoß, dann Hinweis, zuletzt die Lösung.`);
-  else { MG.toggle(false); $('#mgBubble').className = ''; MG.base(SCEN[S.scen]); }
-}
+function mgSet() {}
 
 /* ---------------- Schritte ---------------- */
 function stepsFor(id) { const sc = SCEN[id]; return (sc.steps[S.level] || []); }
@@ -739,7 +730,7 @@ function isDone(stepId, id = S.scen) { return !!(S.done[id + ':' + S.level] || [
 function currentStep() { return stepsFor(S.scen).find(s => !isDone(s.id)); }
 function activeStep() { const l = stepsFor(S.scen); return l.find(s => s.id === S.viewStep) || currentStep(); }
 const FB = {}, WRONG = {};
-function markWrong(id) { WRONG[S.scen + ':' + S.level + ':' + id] = true; const d = $(`[data-sv="${id}"]`); if (d && !isDone(id)) { d.classList.add('x'); d.textContent = '✗'; } }
+function markWrong(id) { WRONG[S.scen + ':' + S.level + ':' + id] = true; MG.wrong(); const d = $(`[data-sv="${id}"]`); if (d && !isDone(id)) { d.classList.add('x'); d.textContent = '✗'; } }
 function taskFb(id, html, ok) { FB[id] = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</b> ${gl(html)}</div>`; const el = $('#ui_' + id + '_fb'); if (el) el.innerHTML = FB[id]; if (!ok) markWrong(id); }
 function nextScenario() { const ks = Object.keys(SCEN), i = ks.indexOf(S.scen); return i >= 0 && i < ks.length - 1 ? ks[i + 1] : null; }
 function goScenario(id) { S.scen = id; S.viewStep = null; saveState(); MG.msgs = []; MG.hintLevel = 0; renderScenario(); MG.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -749,27 +740,49 @@ function done(stepId, silent) {
   const av = activeStep(); if (av && av.id === stepId) S.viewStep = stepId;
   arr.push(stepId); saveState(); MG.hintLevel = 0; renderSteps(); MG.render();
   const st = stepsFor(S.scen).find(s => s.id === stepId);
+  const all = stepsFor(S.scen).every(s => isDone(s.id));
   if (!silent && st && st.after) MG.say(st.after, { mis: st.afterMis });
+  else if (all) MG.say(`${pick(PRAISE)} Alle Aufgaben geschafft. ${pick(QUIPS)}`);
+  else if (!silent && Math.random() < .45) MG.say(`${pick(PRAISE)} ${pick(QUIPS)}`);
 }
 function renderSteps() {
   const box = $('#taskCard'); if (!box) return;
+  const sc = SCEN[S.scen]; const started = (S.started ||= {})[sc.id];
+  const ll = $('#leitLine');
+  if (!started) {
+    if (ll) ll.innerHTML = '';
+    box.innerHTML = `<div class="mglab">Leitfrage</div><p class="leitq">${sc.leit}</p><div class="mgmsg">${gl(sc.knapp || '')}</div>
+      <div class="mgrow"><button class="btn pri" id="tStart">Los geht’s →</button><button class="linkbtn" id="tMore">Mehr dazu …</button></div>`;
+    $('#tStart').onclick = () => { S.started[sc.id] = true; saveState(); renderSteps(); if (sc.intro1) MG.say(sc.intro1); };
+    $('#tMore').onclick = () => openModal(`<h2>Worum geht’s?</h2><div class="lead">${gl(sc.intro)}</div><button class="btn pri" data-close>Verstanden</button>`);
+    bindTerms(box); MG.renderDock(); return;
+  }
+  if (ll) { ll.innerHTML = `<b>Leitfrage:</b> ${sc.leit}`; bindTerms(ll); }
   const list = stepsFor(S.scen); const view = activeStep(); const n = list.filter(s => isDone(s.id)).length;
-  const idx = view ? list.indexOf(view) : -1;
-  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${view ? `Aufgabe ${idx + 1} von ${list.length}` : 'Alle Aufgaben erledigt'}</h3><span class="muted" style="font-size:.85rem">${isS() ? 'Schwierig' : 'Mittel'} · ${n}/${list.length} ✓</span></div>
-  <div class="dotrow">${list.map((s, i) => `<button class="dot ${isDone(s.id) ? 'd' : WRONG[S.scen + ':' + S.level + ':' + s.id] ? 'x' : ''} ${view && s.id === view.id ? 'v' : ''}" data-sv="${s.id}" aria-label="Aufgabe ${i + 1}${isDone(s.id) ? ', erledigt' : WRONG[S.scen + ':' + S.level + ':' + s.id] ? ', falsch beantwortet' : ''}">${isDone(s.id) ? '✓' : WRONG[S.scen + ':' + S.level + ':' + s.id] ? '✗' : i + 1}</button>`).join('')}</div>`;
+  const idx = view ? list.indexOf(view) : -1; MG.stepChanged(view);
+  const W = id => WRONG[S.scen + ':' + S.level + ':' + id];
+  const dots = `<div class="dotrow">${list.map((s, i) => `<button class="dot ${isDone(s.id) ? 'd' : W(s.id) ? 'x' : ''} ${view && s.id === view.id ? 'v' : ''}" data-sv="${s.id}" aria-label="Aufgabe ${i + 1}${isDone(s.id) ? ', erledigt' : W(s.id) ? ', falsch beantwortet' : ''}">${isDone(s.id) ? '✓' : W(s.id) ? '✗' : i + 1}</button>`).join('')}</div>`;
+  let h = `<div class="mgcom" id="mgComment"></div>`;
   if (view) {
     const dn = isDone(view.id), nxt = list.slice(idx + 1).find(s => !isDone(s.id)) || list.find(s => !isDone(s.id));
-    h += `<div class="taskbody">${dn ? '<span class="pill" style="background:#e7f5ea;border-color:#9fd1ab;color:#1f5b2e">✓ erledigt</span> ' : ''}${gl(view.text)}${stepUI(view)}${view.ui ? '' : `<div id="ui_${view.id}_fb">${FB[view.id] || ''}</div>`}</div>
-    <div class="row" style="margin-top:.7rem;justify-content:space-between"><button class="btn sm" id="tPrev" ${idx > 0 ? '' : 'disabled'}>← Zurück</button>
-    ${dn && nxt ? `<button class="btn pri" id="tNext">Nächste Aufgabe →</button>` : !nxt && n === list.length && nextScenario() ? `<button class="btn pri" id="tScen">Weiter zum nächsten Szenario →</button>` : `<button class="btn sm" id="tSkip" ${idx < list.length - 1 ? '' : 'disabled'}>Weiter →</button>`}</div>`;
-  } else h += `<div class="fb ok">Alle Aufgaben in diesem Szenario sind erledigt. Sichere deine Ergebnisse im Versuchsprotokoll (Menü ☰).</div>${nextScenario() ? `<div class="row" style="margin-top:.6rem;justify-content:flex-end"><button class="btn pri" id="tScen">Weiter zum nächsten Szenario →</button></div>` : ''}`;
-  box.innerHTML = h;
-  $$('[data-sv]', box).forEach(b => b.onclick = () => { S.viewStep = b.dataset.sv; MG.hintLevel = 0; renderSteps(); MG.render(); });
-  const goTo = s => { S.viewStep = s ? s.id : null; MG.hintLevel = 0; renderSteps(); MG.render(); };
+    const H = view.hints || [], TL = ['Denkanstoß', 'Hinweis', 'Lösung'];
+    h += `<div class="mglab">Aufgabe ${idx + 1} von ${list.length}${dn ? ' · <span style="color:var(--ok)">✓ erledigt</span>' : ''}</div>
+    <div class="taskbody">${gl(view.text)}${stepUI(view)}${view.ui ? '' : `<div id="ui_${view.id}_fb">${FB[view.id] || ''}</div>`}</div>
+    ${H.slice(0, MG.hintLevel).map((t, i) => `<div class="hint"><span class="tag">${TL[i] || 'Hinweis'}</span>${gl(t)}</div>`).join('')}
+    <div class="mgfoot">${dots}<div class="mgbtns">
+      ${!dn && MG.hintLevel < H.length ? `<button class="btn sm amb tipbtn" id="tTip">💡 ${['Tipp', 'Noch ein Hinweis', 'Lösung zeigen'][MG.hintLevel] || 'Tipp'}</button>` : ''}
+      <button class="btn sm" id="tPrev" ${idx > 0 ? '' : 'disabled'} aria-label="Vorherige Aufgabe">←</button>
+      ${dn && nxt ? `<button class="btn pri sm" id="tNext">Nächste Aufgabe →</button>` : !nxt && n === list.length && nextScenario() ? `<button class="btn pri sm" id="tScen">Nächstes Szenario →</button>` : `<button class="btn sm" id="tSkip" ${idx < list.length - 1 ? '' : 'disabled'}>Weiter →</button>`}</div></div>`;
+  } else h += `<div class="mglab">Geschafft</div><div class="mgmsg">Alle Aufgaben in diesem Szenario sind erledigt. Sichere deine Ergebnisse im Versuchsprotokoll (Menü ☰).</div>
+    <div class="mgfoot">${dots}<div class="mgbtns">${nextScenario() ? `<button class="btn pri sm" id="tScen">Nächstes Szenario →</button>` : ''}</div></div>`;
+  box.innerHTML = h; MG.showComment();
+  const goTo = s => { S.viewStep = s ? s.id : null; MG.hintLevel = 0; renderSteps(); };
+  $$('[data-sv]', box).forEach(b => b.onclick = () => goTo(list.find(s => s.id === b.dataset.sv)));
   if ($('#tPrev')) $('#tPrev').onclick = () => goTo(list[idx - 1]);
   if ($('#tSkip')) $('#tSkip').onclick = () => goTo(list[idx + 1]);
   if ($('#tNext')) $('#tNext').onclick = () => { S.viewStep = null; goTo(currentStep()); };
   if ($('#tScen')) $('#tScen').onclick = () => goScenario(nextScenario());
+  if ($('#tTip')) $('#tTip').onclick = () => MG.tip();
   if (view) bindStepUI(view);
   bindTerms(box);
 }
@@ -1090,13 +1103,9 @@ function layout(sc, o) {
   const tabs = [...(o.right ? [[o.rightTab || 'Anzeige', 'tR']] : []), [`Messwerte <span id="logN"></span>`, 'tL'], ...(o.plot ? [['Diagramm', 'tP']] : [])];
   const t = S.tab?.[sc.id] && tabs.some(x => x[1] === S.tab[sc.id]) ? S.tab[sc.id] : tabs[0][1];
   return `<div class="card headcard">
-   <div class="leitrow3">
-     <div class="mgarea">
-       <div class="mgcol"><div id="mgSlot"></div><label class="mgswitch" title="Mister G ein- oder ausschalten"><input type="checkbox" id="mgToggle" role="switch"><span class="sw" aria-hidden="true"></span><span class="swl">Mister G</span></label></div>
-       <div id="mgInline" class="mgsay" role="status" aria-live="polite"></div>
-     </div>
-     <div class="taskcol" id="taskCard" aria-live="polite"></div>
-   </div></div>
+   <div class="leitline" id="leitLine"></div>
+   <div class="mgarea"><div class="mgcol"><div id="mgSlot"></div><span class="mgname">Mister G</span></div>
+     <div class="mgsay" aria-live="polite"><div id="taskCard"></div></div></div></div>
   <div class="card ctrlcard"><div class="ctrlbar">${o.ctrls}</div>${o.more ? `<details class="more"><summary>Weitere Einstellungen ▾</summary><div class="ctrlbar" style="margin-top:.3rem">${o.more}</div></details>` : ''}</div>
   <div class="panel benchbox">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${o.setupTitle || 'Versuchsaufbau'}</h3><span class="row" style="gap:.4rem">${o.membHTML ? `<button class="ibtn" id="membBtn" aria-pressed="${!!S.membOn}">🔬 Membranvorgänge</button>` : ''}${o.setupBtns || '<span class="muted" style="font-size:.8rem">Skizze nicht maßstäblich</span>'}</span></div>
@@ -1146,7 +1155,6 @@ function renderScenario() {
   });
   $('#csvLog').onclick = () => { const rows = S.log[S.scen] || []; downloadCSV(`Messwerte_${sc.short.replace(/\W+/g, '_')}.csv`, [['Nr', ...sc.cols], ...rows.map((r, i) => [i + 1, ...r])]); };
   $('#clearLog').onclick = () => { S.log[S.scen] = []; renderLog(); sc.plot && sc.plot(); };
-  MG.base(sc, false);
 }
 
 /* ---------- Szenario 1: Einstich & Ruhepotenzial ---------- */
@@ -1249,7 +1257,7 @@ SCEN.einstich = {
       if (st.inside) { done('pierce'); addLog([PREP[st.prep].name, 'eingestochen', fmt(st.vr + (st.zeroed ? 0 : st.offset), 1), st.zeroed ? '' : 'ohne Nullabgleich!']); if (isS() && !st.zeroed) MG.say('Du hast ohne Nullabgleich eingestochen. Dein Messwert enthält jetzt das Elektrodenpotenzial – ist er dann noch vertrauenswürdig?', { mis: false }); }
       else { done('out'); MG.say('Elektrode wieder außen: Die Anzeige geht zurück. Das Ruhepotenzial gibt es nur <b>über der Membran</b>, nicht „in der Zelle als Ganzes“.'); }
     };
-    const zero = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } if (st.inside) { MG.say('Ein Nullabgleich geht nur, solange beide Elektroden in der Salzlösung stecken.'); return; } if (!isS()) { MG.say('Im Modus „Mittel“ ist das Gerät bereits abgeglichen. Im Modus „Schwierig“ musst du das selbst erledigen.'); return; } st.zeroed = true; upd(); addLog([PREP[st.prep].name, 'außen', '0,0', `Nullabgleich (Versatz ${fmt(st.offset, 0)} mV kompensiert)`]); done('zero'); };
+    const zero = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } if (st.inside) { MG.say('Ein Nullabgleich geht nur, solange beide Elektroden in der Salzlösung stecken.'); return; } if (!isS()) { MG.say('Im Modus „Normal“ ist das Gerät bereits abgeglichen. Im Modus „Schwierig“ musst du das selbst erledigen.'); return; } st.zeroed = true; upd(); addLog([PREP[st.prep].name, 'außen', '0,0', `Nullabgleich (Versatz ${fmt(st.offset, 0)} mV kompensiert)`]); done('zero'); };
     const stim = () => { if (st.parts) { MG.say('Baue zuerst den Versuch vollständig zusammen – dann kannst du messen.'); return; } st.used.add('reiz'); st.apT0 = st.roll.simT; if (st.inside) { done('stim'); addLog([PREP[st.prep].name, 'innen', '–', 'Reiz → Aktionspotenzial']); } else MG.say('Du reizt, aber die Messelektrode ist außen. Das Axon reagiert vielleicht – messen kannst du das Membranpotenzial so aber nicht.'); };
     $('#freeze').onclick = () => { st.roll.frozen = !st.roll.frozen; $('#freeze').textContent = st.roll.frozen ? '▶ Weiter' : '❚❚ Anhalten'; $('#freeze').setAttribute('aria-pressed', st.roll.frozen); if (!st.roll.frozen) st.tap = null; };
     bindScopeTap((t, v) => { if (!st.roll.frozen) { $('#readout').textContent = 'Halte das Bild an (❚❚), um genau abzulesen.'; return; } st.tap = { t, v }; });
@@ -2038,11 +2046,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 function startDialog(step = 0) {
   const pages = [
     `<h2>Virtuelles Neurolabor: Potenzialmessung <span style="font-weight:500">(fachliches Verfahren)</span></h2><p class="lead">Nervenzellen arbeiten mit winzigen elektrischen Spannungen von wenigen Millivolt. Im Schullabor lassen sie sich nicht messen – hier schon.</p><p class="lead">Du baust den Messversuch auf, stichst mit einer feinen Elektrode in ein Axon, reizt es und beobachtest die Spannung auf dem Oszilloskop. So findest du heraus, wie Ruhe- und Aktionspotenzial entstehen und wie die Erregung weitergeleitet wird.</p>`,
-    `<h2>So funktioniert das Neurolabor</h2><ul class="lead"><li><b>Oben wählst du das Szenario</b> – sechs Versuche, die aufeinander aufbauen: vom Ruhepotenzial bis zur Codierung von Reizen.</li><li><b>Bedient wird direkt im Bild:</b> Teile in den Aufbau ziehen, Elektroden antippen, den Reiz drücken oder gedrückt halten.</li><li><b>Deine aktuelle Aufgabe</b> steht oben rechts. Über die Punkte kannst du zwischen den Aufgaben springen.</li><li>Die Kurven werden von einem <b>Computermodell berechnet</b> – du siehst also, was bei deinen Einstellungen tatsächlich passieren würde.</li><li><b>Mittel</b> führt dich Schritt für Schritt, <b>Schwierig</b> verlangt eigene Hypothesen, Rechnungen und Auswertungen.</li><li>Unterstrichene Begriffe öffnen das <b>Glossar</b>. Im <b>Menü ☰</b> findest du das Versuchsprotokoll und die Schriftgröße.</li></ul>`,
-    `<h2>Leitfrage</h2><p class="leit">Wie lässt sich das Membranpotenzial von Nervenzellen messen – und wie erklären die Vorgänge an der Membran die Messkurven?</p><div class="row" style="align-items:center;gap:.8rem"><div style="width:70px">${MG_SVG}</div><p style="flex:1;margin:0"><b>Mister G</b> steht neben der Leitfrage. Zuerst ist er ausgeschaltet (grau). Tippe auf ihn oder auf „Mister G einschalten“: Dann meldet er sich im Versuch und gibt dir gestufte Hilfen – erst einen Denkanstoß, dann einen Hinweis, zuletzt die Lösung.</p></div>`
+    `<h2>So funktioniert das Neurolabor</h2><ul class="lead"><li><b>Oben wählst du das Szenario</b> – sechs Versuche, die aufeinander aufbauen: vom Ruhepotenzial bis zur Codierung von Reizen.</li><li><b>Bedient wird direkt im Bild:</b> Teile in den Aufbau ziehen, Elektroden antippen, den Reiz drücken oder gedrückt halten.</li><li><b>Deine aktuelle Aufgabe</b> steht oben rechts. Über die Punkte kannst du zwischen den Aufgaben springen.</li><li>Die Kurven werden von einem <b>Computermodell berechnet</b> – du siehst also, was bei deinen Einstellungen tatsächlich passieren würde.</li><li><b>Normal</b> führt dich Schritt für Schritt, <b>Schwierig</b> verlangt eigene Hypothesen, Rechnungen und Auswertungen.</li><li>Unterstrichene Begriffe öffnen das <b>Glossar</b>. Im <b>Menü ☰</b> findest du das Versuchsprotokoll und die Schriftgröße.</li></ul>`,
+    `<h2>Leitfrage</h2><p class="leit">Wie lässt sich das Membranpotenzial von Nervenzellen messen – und wie erklären die Vorgänge an der Membran die Messkurven?</p><div class="row" style="align-items:center;gap:.8rem"><div style="width:70px">${MG_SVG}</div><p style="flex:1;margin:0"><b>Mister G</b> führt dich durch jedes Szenario: In seiner Sprechblase stehen die Leitfrage und deine aktuelle Aufgabe. Er verrät nichts von allein – wenn du nicht weiterkommst, tippe auf <b>💡 Tipp</b>: erst Denkanstoß, dann Hinweis, zuletzt die Lösung.</p></div>`
   ];
   openModal(`${pages[step]}<div class="dots">${pages.map((_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('')}</div>
-   <div class="row" style="justify-content:space-between"><button class="btn" data-close>Überspringen</button><span class="row">${step > 0 ? '<button class="btn" id="stBack">Zurück</button>' : ''}${step < 2 ? '<button class="btn pri" id="stNext">Weiter</button>' : '<button class="btn amb" id="stGo">Los geht’s im Mittel-Modus</button><button class="btn pri" id="stGoS">Schwierig</button>'}</span></div>`);
+   <div class="row" style="justify-content:space-between"><button class="btn" data-close>Überspringen</button><span class="row">${step > 0 ? '<button class="btn" id="stBack">Zurück</button>' : ''}${step < 2 ? '<button class="btn pri" id="stNext">Weiter</button>' : '<button class="btn amb" id="stGo">Los geht’s im Modus „Normal“</button><button class="btn pri" id="stGoS">Schwierig</button>'}</span></div>`);
   $('#stNext') && ($('#stNext').onclick = () => startDialog(step + 1)); $('#stBack') && ($('#stBack').onclick = () => startDialog(step - 1));
   $('#stGo') && ($('#stGo').onclick = () => { setLevel('m'); closeModal(); });
   $('#stGoS') && ($('#stGoS').onclick = () => { setLevel('s'); closeModal(); });
@@ -2058,7 +2066,7 @@ function infoDialog() {
   <li><b>Basiskonzepte:</b> Steuerung und Regelung (positive Rückkopplung), Individuelle und evolutive Entwicklung (Myelinisierung), Stoff- und Energieumwandlung (Pumpe, ATP).</li>
   <li>Potenzialmessungen an der <b>Synapse</b> sind nicht Teil dieses Tools (eigenes Tool geplant). Rezeptorpotenzial und Summation an Synapsen sind LK-Inhalte und nur im Glossar als Ausblick markiert; Szenario 6 zeigt die Wirkung von Reizdauer und Reizfolge an der Axonmembran (Schwellenwert, Frequenzcodierung). Multiple Sklerose (Zusatz A, Fall C) dient als Anwendungskontext der Erregungsleitung.</li></ul>
   <h3>Lernziele</h3><p>Die SuS beschreiben Aufbau und Durchführung einer Potenzialmessung, lesen Ruhe- und Aktionspotenziale aus Messkurven ab, ordnen Kurvenabschnitten molekulare Vorgänge zu, prüfen Hypothesen zum Ruhepotenzial experimentell und berechnen Leitungsgeschwindigkeiten.</p>
-  <h3>Einsatzvorschlag</h3><ul><li><b>Erarbeitung (1–2 Doppelstunden):</b> Szenarien 1–3 im Mittel-Modus (Aufbau, Ruhepotenzial, Aktionspotenzial), Partnerarbeit am iPad, Protokoll als Sicherung.</li><li><b>Vertiefung:</b> Szenarien 4 und 5 (Erregungsleitung), Präsentation der Messreihen (CSV-Export).</li><li><b>Übung/Abivorbereitung:</b> Szenario 6 und die Zusätze im Schwierig-Modus, offene Operator-Aufgaben, Quiz.</li></ul>
+  <h3>Einsatzvorschlag</h3><ul><li><b>Erarbeitung (1–2 Doppelstunden):</b> Szenarien 1–3 im Modus „Normal“ (Aufbau, Ruhepotenzial, Aktionspotenzial), Partnerarbeit am iPad, Protokoll als Sicherung.</li><li><b>Vertiefung:</b> Szenarien 4 und 5 (Erregungsleitung), Präsentation der Messreihen (CSV-Export).</li><li><b>Übung/Abivorbereitung:</b> Szenario 6 und die Zusätze im Schwierig-Modus, offene Operator-Aufgaben, Quiz.</li></ul>
   <h3>Mögliche Arbeitsaufträge</h3><ol><li>Beschreiben Sie den Versuchsaufbau einer Potenzialmessung und begründen Sie die Notwendigkeit einer Bezugselektrode.</li><li>Erklären Sie den Verlauf der Messkurve eines AP mithilfe der Vorgänge an den Ionenkanälen.</li><li>Werten Sie die Messreihe zur Na⁺-Konzentration aus (Zusatz B) und deuten Sie sie im Sinne der Na⁺-Hypothese.</li><li>Beurteilen Sie die Aussage „Die Na⁺/K⁺-Pumpe erzeugt das Ruhepotenzial“ (Szenario 2).</li><li>Vergleichen Sie kriteriengeleitet kontinuierliche und saltatorische Erregungsleitung (Szenarien 4 und 5).</li></ol>
   <h3>Modell und Modellgrenzen</h3><ul><li>Hodgkin-Huxley-Modell (1952) mit Nernst-Potenzialen aus den eingestellten Konzentrationen; Leckleitfähigkeit aufgeteilt in K⁺- und Na⁺-Anteil, sodass das Ruhepotenzial auf [K⁺]a reagiert. Beide Präparate sind auf ein Ruhepotenzial von −70 mV abgestimmt (Riesenaxon: kleiner Na⁺-Leckanteil, Kanal-Kinetik um −5 mV verschoben; das Original-Modell liegt bei −65 mV). Temperatur über Q₁₀ = 3.</li><li>„Säugerneuron“ = HH-Kinetik mit Säuger-Konzentrationen und beschleunigter Kinetik, Ruhepotenzial ≈ −70 mV, AP-Halbwertsbreite ≈ 0,5 ms, Spitze ≈ +50 mV (etwas höher als der Lehrbuchwert von +30 bis +40 mV). Kein Modell eines bestimmten Neurontyps.</li><li>Leitungsgeschwindigkeit aus Faustregeln (markhaltig ≈ 6 m/s pro µm, Hursh 1939; marklos ∝ √d, kalibriert auf Riesenaxon ≈ 21 m/s und C-Faser ≈ 1 m/s).</li><li>Geschätzte Annahmen (bitte als Modellwerte behandeln): Zeitkonstanten des Gradientenabbaus nach Ouabain, TTX-Halbblockade bei 5 nM, Blockschwelle bei MS.</li></ul>
   <h3>Quellen</h3><ul><li>Hodgkin, A. L. & Huxley, A. F. (1952): A quantitative description of membrane current … J Physiol 117: 500–544.</li><li>Hodgkin, A. L. & Katz, B. (1949): The effect of sodium ions on the electrical activity of the giant axon of the squid. J Physiol 108: 37–77.</li><li>Hursh, J. B. (1939): Conduction velocity and diameter of nerve fibers. Am J Physiol 127: 131–139.</li><li>Kandel, E. R. et al.: Principles of Neural Science (Kap. zu Membranpotenzial und AP).</li><li>MSB NRW: Kernlehrplan Biologie GOSt; Operatorenübersicht ab Abitur 2025.</li></ul>
@@ -2072,7 +2080,7 @@ function resetProgress() { { if (confirm('Fortschritt, Protokolle und Einstellun
 /* ================= PROTOKOLL ================= */
 function protoDialog() {
   const sc = SCEN[S.scen], pr = proto(S.scen), rows = S.log[S.scen] || [];
-  openModal(`<h2>Versuchsprotokoll</h2><p class="muted">${sc.title} · Schwierigkeitsgrad ${isS() ? 'Schwierig' : 'Mittel'}</p>
+  openModal(`<h2>Versuchsprotokoll</h2><p class="muted">${sc.title} · Schwierigkeitsgrad ${isS() ? 'Schwierig' : 'Normal'}</p>
   <h3>Fragestellung</h3><p>${sc.leit}</p>
   <h3>Hypothese</h3><textarea id="pHyp" placeholder="Ich vermute, dass …, weil …">${esc(pr.hyp)}</textarea>
   <h3>Durchführung / Messwerte</h3>${rows.length ? `<div class="tablewrap"><table class="tab"><tr><th>#</th>${sc.cols.map(c => `<th>${c}</th>`).join('')}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="muted">Noch keine Messwerte.</p>'}
@@ -2090,7 +2098,7 @@ function protoDialog() {
   };
   $('#pPrint').onclick = () => {
     sv(); let img = ''; try { const c = $('#scope'); if (c) img = `<img src="${c.toDataURL('image/png')}" alt="Messkurve">`; } catch (e) { }
-    $('#printArea').innerHTML = `<h1>Versuchsprotokoll: ${sc.title}</h1><p>Name: ______________________ Datum: ${new Date().toLocaleDateString('de-DE')} · Schwierigkeitsgrad: ${isS() ? 'Schwierig' : 'Mittel'}</p>
+    $('#printArea').innerHTML = `<h1>Versuchsprotokoll: ${sc.title}</h1><p>Name: ______________________ Datum: ${new Date().toLocaleDateString('de-DE')} · Schwierigkeitsgrad: ${isS() ? 'Schwierig' : 'Normal'}</p>
       <h2>Fragestellung</h2><p>${sc.leit}</p><h2>Hypothese</h2><p>${esc(pr.hyp) || '—'}</p>
       <h2>Durchführung</h2><p>${sc.intro.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => b || a)}</p>${img}
       <h2>Messwerte</h2>${rows.length ? `<table><tr><th>#</th>${sc.cols.map(c => `<th>${c}</th>`).join('')}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>` : '<p>—</p>'}
@@ -2144,7 +2152,7 @@ const TYPENAME = { mc: 'Multiple Choice', multi: 'Mehrfachauswahl', tf: 'Richtig
 const Q = { list: [], i: 0, score: 0, res: [] };
 let REF_AP = null;
 function quizHome() {
-  $('#quiz').innerHTML = `<div class="card"><h2>Quiz: Potenzialmessung</h2><p class="lead">10 Fragen aus einem Pool von ${QPOOL.length}, passend zum Schwierigkeitsgrad <b>${isS() ? 'Schwierig' : 'Mittel'}</b>. Fragen und Antworten werden jedes Mal neu gemischt. Nach jeder Antwort bekommst du eine Erklärung.</p>
+  $('#quiz').innerHTML = `<div class="card"><h2>Quiz: Potenzialmessung</h2><p class="lead">10 Fragen aus einem Pool von ${QPOOL.length}, passend zum Schwierigkeitsgrad <b>${isS() ? 'Schwierig' : 'Normal'}</b>. Fragen und Antworten werden jedes Mal neu gemischt. Nach jeder Antwort bekommst du eine Erklärung.</p>
   <p class="muted">Freiwillig – nichts wird gespeichert oder übertragen.</p><button class="btn amb" id="qStart">Quiz starten</button></div>`;
   $('#qStart').onclick = startQuiz;
 }
@@ -2246,7 +2254,7 @@ function go(v) {
   if (v === 'protokoll') return protoDialog();
   if (v === 'info') return infoDialog();
   $$('.view').forEach(x => x.classList.remove('on')); $('#v-' + v).classList.add('on');
-  $$('nav.main button').forEach(b => b.classList.toggle('active', b.dataset.nav === v)); $('#mgBubble').className = '';
+  $$('nav.main button').forEach(b => b.classList.toggle('active', b.dataset.nav === v)); $('#mgDock').classList.toggle('on', false);
   if (v === 'glossar') renderGlossar($('#gSearch').value);
   if (v === 'quiz' && !Q.list.length) quizHome();
   if (v === 'versuch') setTimeout(() => ACT && ACT.sc.resize && ACT.sc.resize(), 30);
@@ -2255,25 +2263,23 @@ function go(v) {
 function setLevel(l) {
   S.level = l; saveState(); $('#lvM').setAttribute('aria-pressed', l === 'm'); $('#lvS').setAttribute('aria-pressed', l === 's');
   renderScenario(); MG.hintLevel = 0; MG.render();
-  MG.say(l === 's' ? 'Modus <b>Schwierig</b>: eigene Hypothesen, Messrauschen, weniger Anzeigen, Rechnen und Auswerten auf Abiturniveau. Deine Messwerte bleiben erhalten.' : 'Modus <b>Mittel</b>: Du wirst Schritt für Schritt geführt. Deine Messwerte bleiben erhalten.');
+  MG.say(l === 's' ? 'Modus <b>Schwierig</b>: eigene Hypothesen, Messrauschen, weniger Anzeigen, Rechnen und Auswerten auf Abiturniveau. Deine Messwerte bleiben erhalten.' : 'Modus <b>Normal</b>: Du wirst Schritt für Schritt geführt. Deine Messwerte bleiben erhalten.');
   if (S.view === 'quiz') { Q.list = []; quizHome(); }
 }
 function setFs(f) { S.fs = clamp(Math.round(f * 100) / 100, 0.85, 1.4); document.documentElement.style.setProperty('--fs', S.fs); saveState(); setTimeout(() => ACT && ACT.sc.resize && ACT.sc.resize(), 50); ACT && ACT.sc.plot && ACT.sc.plot(); }
 
 $$('nav.main button').forEach(b => b.onclick = () => go(b.dataset.nav));
 const menuSet = on => { $('#menu').classList.toggle('on', on); $('#menuBtn').setAttribute('aria-expanded', on); };
-$('#menuBtn').onclick = e => { e.stopPropagation(); $('#menuMg').checked = S.mgOn; menuSet(!$('#menu').classList.contains('on')); };
+$('#menuBtn').onclick = e => { e.stopPropagation(); menuSet(!$('#menu').classList.contains('on')); };
 $$('#menu [data-nav]').forEach(b => b.onclick = () => { menuSet(false); go(b.dataset.nav); });
 $('#menu').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('click', () => menuSet(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') menuSet(false); });
-$('#menuMg').onchange = e => mgSet(e.target.checked);
 $('#menuReset').onclick = () => { menuSet(false); resetProgress(); };
 $('#brandBtn').onclick = () => startDialog(0);
-$('#mgBubble').onclick = () => MG.toggle(true);
 $('#lvM').onclick = () => setLevel('m'); $('#lvS').onclick = () => setLevel('s');
 $('#fsPlus').onclick = () => setFs(S.fs + 0.1); $('#fsMinus').onclick = () => setFs(S.fs - 0.1);
-$('#mgBtn').onclick = () => { if (!S.mgOn) mgSet(true); else MG.toggle(); };
+$('#mgBtn').onclick = () => MG.toggle();
 $('#gSearch').oninput = e => renderGlossar(e.target.value);
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { ACT && ACT.sc.resize && ACT.sc.resize(); ACT && ACT.sc.plot && ACT.sc.plot(); }, 120); });
 
@@ -2289,8 +2295,12 @@ let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setT
 })();
 </script>
 <script>
-['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { MG.lastAct = Date.now(); }, { passive: true }));
-setInterval(() => MG.idle(), 15000);
+setInterval(() => MG.idle(), 10000);
+(function dock() {
+  const io = new IntersectionObserver(es => { const v = es[0].isIntersecting; $('#mgDock').classList.toggle('on', !v && S.view === 'versuch'); });
+  const watch = () => { const h = $('.headcard'); io.disconnect(); if (h) io.observe(h); };
+  watch(); new MutationObserver(watch).observe($('#work'), { childList: true });
+})();
 </script>
 </body>
 </html>
